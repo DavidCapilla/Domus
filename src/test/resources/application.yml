@@ -2,3 +2,6 @@ domus:
   persistence:
     csv:
       path: ./target/test-chores.csv
+      bowel-movements: ./target/test-bowel-movements.csv
+      daily-contexts: ./target/test-daily-contexts.csv
+      irritant-exposures: ./target/test-irritant-exposures.csv

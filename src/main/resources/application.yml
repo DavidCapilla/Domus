@@ -9,3 +9,6 @@ domus:
   persistence:
     csv:
       path: ./data/chores.csv
+      bowel-movements: ./data/stool/bowel-movements.csv
+      daily-contexts: ./data/stool/daily-contexts.csv
+      irritant-exposures: ./data/stool/irritant-exposures.csv
