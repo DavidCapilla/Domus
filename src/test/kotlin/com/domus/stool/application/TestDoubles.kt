@@ -34,6 +34,10 @@ class InMemoryBowelMovementRepository : BowelMovementRepository {
             .sortedBy { it.occurredAt }
 
     fun all(): List<BowelMovement> = items.values.toList()
+
+    fun reset() {
+        items.clear()
+    }
 }
 
 class InMemoryDailyContextRepository : DailyContextRepository {
@@ -53,6 +57,10 @@ class InMemoryDailyContextRepository : DailyContextRepository {
         items.values.filter { !it.date.isBefore(from) && !it.date.isAfter(to) }
 
     fun all(): List<DailyContext> = items.values.toList()
+
+    fun reset() {
+        items.clear()
+    }
 }
 
 class InMemoryIrritantExposureRepository : IrritantExposureRepository {
@@ -86,6 +94,10 @@ class InMemoryIrritantExposureRepository : IrritantExposureRepository {
         items.remove(date to irritant) != null
 
     fun all(): List<IrritantExposure> = items.values.toList()
+
+    fun reset() {
+        items.clear()
+    }
 }
 
 class MutableClock(
