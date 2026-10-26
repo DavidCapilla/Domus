@@ -2,30 +2,30 @@ package com.domus.stool.application.dto
 
 import com.domus.stool.core.BowelMovement
 
-data class BowelMovementView(
+data class BowelMovementDto(
     val id: String,
     val occurredAt: String,
-    val stoolForm: StoolFormView,
-    val urgency: UrgencyView,
+    val stoolForm: StoolFormDto,
+    val urgency: UrgencyDto,
     val explosive: Boolean,
     val wipesNeeded: Int?,
     val floating: Boolean?,
     val mucusObserved: Boolean?,
-    val odor: OdorView?,
+    val odor: OdorDto?,
     val bloating: Boolean?,
     val notes: String?,
 ) {
     companion object {
-        fun fromDomain(bowelMovement: BowelMovement) = BowelMovementView(
+        fun fromDomain(bowelMovement: BowelMovement) = BowelMovementDto(
             id = bowelMovement.id.value.toString(),
             occurredAt = bowelMovement.occurredAt.toString(),
-            stoolForm = StoolFormView.fromDomain(bowelMovement.stoolForm),
-            urgency = UrgencyView.fromDomain(bowelMovement.urgency),
+            stoolForm = StoolFormDto.fromDomain(bowelMovement.stoolForm),
+            urgency = UrgencyDto.fromDomain(bowelMovement.urgency),
             explosive = bowelMovement.explosive,
             wipesNeeded = bowelMovement.wipesNeeded,
             floating = bowelMovement.floating,
             mucusObserved = bowelMovement.mucusObserved,
-            odor = bowelMovement.odor?.let(OdorView::fromDomain),
+            odor = bowelMovement.odor?.let(OdorDto::fromDomain),
             bloating = bowelMovement.bloating,
             notes = bowelMovement.notes,
         )

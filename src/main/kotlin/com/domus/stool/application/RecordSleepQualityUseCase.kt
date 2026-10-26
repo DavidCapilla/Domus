@@ -1,6 +1,6 @@
 package com.domus.stool.application
 
-import com.domus.stool.application.dto.DailyContextView
+import com.domus.stool.application.dto.DailyContextDto
 import com.domus.stool.application.exception.translatingDomainErrors
 import com.domus.stool.core.DailyContext
 import com.domus.stool.core.DailyContextRepository
@@ -20,13 +20,13 @@ class RecordSleepQualityUseCase(
         private val log = LoggerFactory.getLogger(RecordSleepQualityUseCase::class.java)
     }
 
-    fun recordSleepQuality(date: LocalDate, quality: SleepQuality): DailyContextView {
+    fun recordSleepQuality(date: LocalDate, quality: SleepQuality): DailyContextDto {
         val now = clock.instant()
         val context = dailyContextRepository.findByDate(date)
             ?.let { translatingDomainErrors { it.withSleepQuality(quality, now) } }
             ?: translatingDomainErrors { DailyContext.first(date, now, sleepQuality = quality) }
         dailyContextRepository.save(context)
         log.info("Sleep quality recorded [date={}, quality={}]", date, quality)
-        return DailyContextView.fromDomain(context)
+        return DailyContextDto.fromDomain(context)
     }
 }

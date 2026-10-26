@@ -1,6 +1,6 @@
 package com.domus.stool.application
 
-import com.domus.stool.application.dto.DailyContextView
+import com.domus.stool.application.dto.DailyContextDto
 import com.domus.stool.application.exception.translatingDomainErrors
 import com.domus.stool.core.DailyContext
 import com.domus.stool.core.DailyContextRepository
@@ -19,7 +19,7 @@ class RecordDailyContextNotesUseCase(
         private val log = LoggerFactory.getLogger(RecordDailyContextNotesUseCase::class.java)
     }
 
-    fun recordDailyContextNotes(date: LocalDate, text: String?): DailyContextView? {
+    fun recordDailyContextNotes(date: LocalDate, text: String?): DailyContextDto? {
         val now = clock.instant()
         val existing = dailyContextRepository.findByDate(date)
         if (text.isNullOrBlank()) {
@@ -35,7 +35,7 @@ class RecordDailyContextNotesUseCase(
             val cleared = translatingDomainErrors { existing.withNotes(null, now) }
             dailyContextRepository.save(cleared)
             log.info("Daily context notes cleared [date={}]", date)
-            return DailyContextView.fromDomain(cleared)
+            return DailyContextDto.fromDomain(cleared)
         }
 
         val context = existing
@@ -43,6 +43,6 @@ class RecordDailyContextNotesUseCase(
             ?: translatingDomainErrors { DailyContext.first(date, now, notes = text) }
         dailyContextRepository.save(context)
         log.info("Daily context notes recorded [date={}]", date)
-        return DailyContextView.fromDomain(context)
+        return DailyContextDto.fromDomain(context)
     }
 }

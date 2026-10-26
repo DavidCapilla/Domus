@@ -1,6 +1,6 @@
 package com.domus.stool.application
 
-import com.domus.stool.application.dto.DailyContextView
+import com.domus.stool.application.dto.DailyContextDto
 import com.domus.stool.application.exception.translatingDomainErrors
 import com.domus.stool.core.DailyContext
 import com.domus.stool.core.DailyContextRepository
@@ -19,13 +19,13 @@ class RecordStressLevelUseCase(
         private val log = LoggerFactory.getLogger(RecordStressLevelUseCase::class.java)
     }
 
-    fun recordStressLevel(date: LocalDate, level: Int): DailyContextView {
+    fun recordStressLevel(date: LocalDate, level: Int): DailyContextDto {
         val now = clock.instant()
         val context = dailyContextRepository.findByDate(date)
             ?.let { translatingDomainErrors { it.withStressLevel(level, now) } }
             ?: translatingDomainErrors { DailyContext.first(date, now, stressLevel = level) }
         dailyContextRepository.save(context)
         log.info("Stress level recorded [date={}, level={}]", date, level)
-        return DailyContextView.fromDomain(context)
+        return DailyContextDto.fromDomain(context)
     }
 }

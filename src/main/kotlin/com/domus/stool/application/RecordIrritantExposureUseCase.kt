@@ -1,6 +1,6 @@
 package com.domus.stool.application
 
-import com.domus.stool.application.dto.IrritantExposureView
+import com.domus.stool.application.dto.IrritantExposureDto
 import com.domus.stool.core.ExposureState
 import com.domus.stool.core.Irritant
 import com.domus.stool.core.IrritantExposure
@@ -26,7 +26,7 @@ class RecordIrritantExposureUseCase(
         date: LocalDate,
         irritant: Irritant,
         state: ExposureState,
-    ): IrritantExposureView {
+    ): IrritantExposureDto {
         val now = clock.instant()
         val exposure = irritantExposureRepository.findByDateAndIrritant(date, irritant)
             ?.changeState(state, now)
@@ -39,6 +39,6 @@ class RecordIrritantExposureUseCase(
             )
         irritantExposureRepository.save(exposure)
         log.info("Irritant exposure recorded [date={}, irritant={}, state={}]", date, irritant, state)
-        return IrritantExposureView.fromDomain(exposure)
+        return IrritantExposureDto.fromDomain(exposure)
     }
 }

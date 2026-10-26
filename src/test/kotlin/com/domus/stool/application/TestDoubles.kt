@@ -89,7 +89,7 @@ class InMemoryIrritantExposureRepository : IrritantExposureRepository {
 }
 
 class MutableClock(
-    var current: Instant = Instant.parse("2026-06-08T10:00:00Z"),
+    var current: Instant = DEFAULT_NOW,
 ) : Clock() {
 
     override fun getZone(): ZoneId = ZoneOffset.UTC

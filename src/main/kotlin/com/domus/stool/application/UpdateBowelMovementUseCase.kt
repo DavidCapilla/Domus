@@ -1,6 +1,6 @@
 package com.domus.stool.application
 
-import com.domus.stool.application.dto.BowelMovementView
+import com.domus.stool.application.dto.BowelMovementDto
 import com.domus.stool.application.exception.BowelMovementNotFoundException
 import com.domus.stool.application.exception.translatingDomainErrors
 import com.domus.stool.core.BowelMovementId
@@ -35,7 +35,7 @@ class UpdateBowelMovementUseCase(
         odor: Odor? = null,
         bloating: Boolean? = null,
         notes: String? = null,
-    ): BowelMovementView {
+    ): BowelMovementDto {
         val existing = bowelMovementRepository.findById(id)
             ?: throw BowelMovementNotFoundException(id)
         val updated = translatingDomainErrors {
@@ -55,6 +55,6 @@ class UpdateBowelMovementUseCase(
         }
         bowelMovementRepository.save(updated)
         log.info("Bowel movement updated [id={}]", id.value)
-        return BowelMovementView.fromDomain(updated)
+        return BowelMovementDto.fromDomain(updated)
     }
 }

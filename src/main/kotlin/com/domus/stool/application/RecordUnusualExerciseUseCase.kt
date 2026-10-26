@@ -1,6 +1,6 @@
 package com.domus.stool.application
 
-import com.domus.stool.application.dto.DailyContextView
+import com.domus.stool.application.dto.DailyContextDto
 import com.domus.stool.application.exception.translatingDomainErrors
 import com.domus.stool.core.DailyContext
 import com.domus.stool.core.DailyContextRepository
@@ -19,7 +19,7 @@ class RecordUnusualExerciseUseCase(
         private val log = LoggerFactory.getLogger(RecordUnusualExerciseUseCase::class.java)
     }
 
-    fun recordUnusualExercise(date: LocalDate, unusualExercise: Boolean): DailyContextView {
+    fun recordUnusualExercise(date: LocalDate, unusualExercise: Boolean): DailyContextDto {
         val now = clock.instant()
         val context = dailyContextRepository.findByDate(date)
             ?.let { translatingDomainErrors { it.withUnusualExercise(unusualExercise, now) } }
@@ -28,6 +28,6 @@ class RecordUnusualExerciseUseCase(
             }
         dailyContextRepository.save(context)
         log.info("Unusual exercise recorded [date={}, unusualExercise={}]", date, unusualExercise)
-        return DailyContextView.fromDomain(context)
+        return DailyContextDto.fromDomain(context)
     }
 }
