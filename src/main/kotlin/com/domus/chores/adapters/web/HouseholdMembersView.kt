@@ -19,7 +19,7 @@ class ConfiguredHouseholdMembersView(
             id = it.id,
             displayName = it.displayName,
             emoji = it.emoji,
-            color = it.color,
+            colour = it.colour,
         )
     }
 

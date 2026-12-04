@@ -7,8 +7,8 @@ domus:
       - id: david
         display-name: David
         emoji: "🙂"
-        color: "#2563eb"
+        colour: "#2563eb"
       - id: partner
         display-name: Partner
         emoji: "🌷"
-        color: "#db2777"
+        colour: "#db2777"

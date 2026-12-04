@@ -4,8 +4,8 @@ import com.domus.chores.adapters.web.dto.HouseholdMemberDto
 
 class FakeHouseholdMembersView(
     private val members: List<HouseholdMemberDto> = listOf(
-        HouseholdMemberDto(id = "david", displayName = "David", emoji = "🙂", color = "#2563eb"),
-        HouseholdMemberDto(id = "partner", displayName = "Partner", emoji = "🌷", color = "#db2777"),
+        HouseholdMemberDto(id = "david", displayName = "David", emoji = "🙂", colour = "#2563eb"),
+        HouseholdMemberDto(id = "partner", displayName = "Partner", emoji = "🌷", colour = "#db2777"),
     ),
 ) : HouseholdMembersView {
 

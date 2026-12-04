@@ -76,7 +76,7 @@ data class HouseholdMemberDto(
     val id: String,
     val displayName: String,
     val emoji: String?,
-    val color: String?,
+    val colour: String?,
 )
 
 data class ChoreRequest(

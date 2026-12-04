@@ -20,7 +20,7 @@ data class HouseholdMemberProperties(
     val id: String = "",
     val displayName: String = "",
     val emoji: String? = null,
-    val color: String? = null,
+    val colour: String? = null,
 )
 
 @Component

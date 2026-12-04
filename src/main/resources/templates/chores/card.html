@@ -29,7 +29,7 @@
                     title="Rotate assignee"
                     class="absolute bottom-2 left-2 flex items-center gap-1 rounded hover:bg-gray-100">
                 <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-white"
-                      th:style="|background-color: ${chore.assignee.color != null ? chore.assignee.color : '#6b7280'}|"
+                      th:style="|background-color: ${chore.assignee.colour != null ? chore.assignee.colour : '#6b7280'}|"
                       th:text="${chore.assignee.emoji != null ? chore.assignee.emoji : #strings.substring(chore.assignee.displayName, 0, 1)}">D</span>
                 <span class="text-xs text-gray-600" th:text="${chore.assignee.displayName}">David</span>
             </button>
