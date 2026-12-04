@@ -46,6 +46,9 @@ class ChoreCompletionTest {
         val outcome = ChoreCompletion.complete(chore, on, testHouseholdMembers)
 
         val continued = outcome as CompletionOutcome.Continued
+        assertEquals(LocalDate.of(2026, 6, 11), continued.chore.dueDate)
+        assertEquals(chore.id, continued.chore.id)
+        assertEquals(chore.name, continued.chore.name)
         assertEquals("david", continued.chore.assigneeId)
     }
 

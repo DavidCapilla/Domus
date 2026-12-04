@@ -9,7 +9,7 @@ object ChoreCompletion {
         on: LocalDate,
         householdMembers: List<HouseholdMember>,
     ): CompletionOutcome {
-        val outcome = chore.complete(on)
+        val outcome = chore.nextOccurrence(on)
         return when (outcome) {
             is CompletionOutcome.Finished -> outcome
             is CompletionOutcome.Continued -> {
@@ -21,5 +21,10 @@ object ChoreCompletion {
                 }
             }
         }
+    }
+
+    private fun Chore.nextOccurrence(on: LocalDate): CompletionOutcome = when (schedule) {
+        is Schedule.OneTime -> CompletionOutcome.Finished
+        is Schedule.EveryNDays -> CompletionOutcome.Continued(copy(dueDate = on.plusDays(schedule.days.toLong())))
     }
 }
