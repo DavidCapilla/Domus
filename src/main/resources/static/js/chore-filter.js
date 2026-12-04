@@ -1,8 +1,14 @@
 var currentArea = 'ALL';
+var currentAssignee = 'ALL';
 
 function filterByArea(area) {
     currentArea = area || 'ALL';
-    applyAreaFilter();
+    applyFilters();
+}
+
+function filterByAssignee(assignee) {
+    currentAssignee = assignee || 'ALL';
+    applyFilters();
 }
 
 function toggleClass(element, className, enabled) {
@@ -17,21 +23,25 @@ function hasClass(element, className) {
     return (element.getAttribute('class') || '').split(/\s+/).indexOf(className) !== -1;
 }
 
-function applyAreaFilter() {
+function matchesFilters(card) {
+    var areaMatches = currentArea === 'ALL' || card.getAttribute('data-area') === currentArea;
+    var assigneeMatches = currentAssignee === 'ALL' || card.getAttribute('data-assignee') === currentAssignee;
+    return areaMatches && assigneeMatches;
+}
+
+function applyFilters() {
     var list = document.getElementById('chore-list');
     if (!list) return;
 
     var cards = list.querySelectorAll('[data-area]');
     for (var i = 0; i < cards.length; i++) {
-        var card = cards[i];
-        var matches = currentArea === 'ALL' || card.getAttribute('data-area') === currentArea;
-        toggleClass(card, 'hidden', !matches);
+        toggleClass(cards[i], 'hidden', !matchesFilters(cards[i]));
     }
 
     var sections = list.querySelectorAll('[data-section]');
     for (var j = 0; j < sections.length; j++) {
         var section = sections[j];
-        if (currentArea === 'ALL') {
+        if (currentArea === 'ALL' && currentAssignee === 'ALL') {
             toggleClass(section, 'hidden', false);
             continue;
         }
@@ -46,10 +56,15 @@ function applyAreaFilter() {
         toggleClass(section, 'hidden', !hasVisibleCard);
     }
 
-    var buttons = list.querySelectorAll('[data-filter-area]');
+    updateFilterButtons(list, 'data-filter-area', currentArea);
+    updateFilterButtons(list, 'data-filter-assignee', currentAssignee);
+}
+
+function updateFilterButtons(list, attribute, current) {
+    var buttons = list.querySelectorAll('[' + attribute + ']');
     for (var b = 0; b < buttons.length; b++) {
         var button = buttons[b];
-        var active = button.getAttribute('data-filter-area') === currentArea;
+        var active = button.getAttribute(attribute) === current;
         toggleClass(button, 'bg-blue-600', active);
         toggleClass(button, 'text-white', active);
         toggleClass(button, 'border-blue-600', active);
@@ -65,6 +80,6 @@ document.addEventListener('htmx:afterSwap', function (e) {
     if (target.id === 'chore-list' ||
         target.closest('#chore-list') ||
         target.querySelector('#chore-list')) {
-        applyAreaFilter();
+        applyFilters();
     }
 });
