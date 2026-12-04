@@ -10,6 +10,8 @@ import com.domus.chores.application.ListChoresUseCase
 import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
+import com.domus.chores.core.HouseholdMembers
+import com.domus.chores.core.UnknownAssigneeException
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -32,11 +34,13 @@ class ChoreController(
     private val updateChoreUseCase: UpdateChoreUseCase,
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
+    private val householdMembers: HouseholdMembers,
 ) {
 
     @GetMapping
     fun getChores(): List<ChoreResponse> {
-        return listChoresUseCase.getChores().map(ChoreResponse::fromDomain)
+        return listChoresUseCase.getChores()
+            .map { ChoreResponse.fromDomain(it, householdMembers) }
     }
 
     @PostMapping
@@ -46,6 +50,7 @@ class ChoreController(
             dueDate = request.dueDate,
             schedule = request.schedule.toDomain(),
             area = request.area.toDomain(),
+            assigneeId = request.assigneeId,
         )
     }
 
@@ -57,13 +62,15 @@ class ChoreController(
     @PutMapping("/{id}")
     fun updateChore(@PathVariable id: UUID, @Valid @RequestBody request: ChoreRequest): ChoreResponse {
         return ChoreResponse.fromDomain(
-            updateChoreUseCase.updateChore(
+            chore = updateChoreUseCase.updateChore(
                 id = id,
                 name = request.name,
                 dueDate = request.dueDate,
                 schedule = request.schedule.toDomain(),
                 area = request.area.toDomain(),
-            )
+                assigneeId = request.assigneeId,
+            ),
+            householdMembers = householdMembers,
         )
     }
 
@@ -79,4 +86,8 @@ class ChoreController(
     @ExceptionHandler(ChoreNotFoundException::class)
     fun handleChoreNotFound(): ResponseEntity<String> =
         ResponseEntity("Chore not found", HttpStatus.NOT_FOUND)
+
+    @ExceptionHandler(UnknownAssigneeException::class)
+    fun handleUnknownAssignee(exception: UnknownAssigneeException): ResponseEntity<String> =
+        ResponseEntity("Unknown assignee: ${exception.assigneeId}", HttpStatus.BAD_REQUEST)
 }

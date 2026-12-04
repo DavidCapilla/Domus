@@ -64,6 +64,37 @@ class ChoreControllerTest {
     }
 
     @Test
+    fun `addChore with assignee exposes resolved assignee`() {
+        val dueDate = LocalDate.now().plusDays(14).toString()
+        val json = """{"name":"Assigned chore","dueDate":"$dueDate","assigneeId":"david"}"""
+
+        mockMvc.perform(
+            post("/api/chores")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json)
+        )
+            .andExpect(status().isOk)
+
+        mockMvc.perform(get("/api/chores"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[?(@.name=='Assigned chore')].assignee.id").value("david"))
+            .andExpect(jsonPath("$[?(@.name=='Assigned chore')].assignee.displayName").value("David"))
+    }
+
+    @Test
+    fun `addChore with unknown assignee returns 400`() {
+        val dueDate = LocalDate.now().plusDays(14).toString()
+        val json = """{"name":"Bad assignee","dueDate":"$dueDate","assigneeId":"unknown"}"""
+
+        mockMvc.perform(
+            post("/api/chores")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json)
+        )
+            .andExpect(status().isBadRequest)
+    }
+
+    @Test
     fun `addChore returns 409 for duplicate chore`() {
         val dueDate = LocalDate.now().plusDays(21).toString()
         val json = """{"name":"Placeholder chore","dueDate":"$dueDate"}"""

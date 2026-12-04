@@ -73,6 +73,48 @@ class ChoreIntegrationTest {
     }
 
     @Test
+    fun `addChore with assignee stores it`() {
+        val headers = HttpHeaders().apply {
+            contentType = MediaType.APPLICATION_JSON
+        }
+        val dueDate = LocalDate.now().plusDays(30).toString()
+        val response = restTemplate.postForEntity(
+            "/api/chores",
+            HttpEntity("""{"name":"Assigned via api","dueDate":"$dueDate","assigneeId":"david"}""", headers),
+            String::class.java,
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(repository.findByName(ChoreName.of("Assigned via api"))!!.assigneeId).isEqualTo("david")
+    }
+
+    @Test
+    fun `getChores returns the resolved assignee`() {
+        repository.save(createChore(name = "Assigned chore", assigneeId = "david"))
+
+        val response = restTemplate.getForEntity("/api/chores", Array<ChoreResponse>::class.java)
+
+        val assigned = response.body!!.first { it.name == "Assigned chore" }
+        assertThat(assigned.assignee!!.id).isEqualTo("david")
+        assertThat(assigned.assignee!!.displayName).isEqualTo("David")
+    }
+
+    @Test
+    fun `addChore with unknown assignee returns 400`() {
+        val headers = HttpHeaders().apply {
+            contentType = MediaType.APPLICATION_JSON
+        }
+        val dueDate = LocalDate.now().plusDays(30).toString()
+        val response = restTemplate.postForEntity(
+            "/api/chores",
+            HttpEntity("""{"name":"Bad assignee","dueDate":"$dueDate","assigneeId":"unknown"}""", headers),
+            String::class.java,
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+    }
+
+    @Test
     fun `addChore returns 409 for duplicate chore`() {
         val headers = HttpHeaders().apply {
             contentType = MediaType.APPLICATION_JSON
