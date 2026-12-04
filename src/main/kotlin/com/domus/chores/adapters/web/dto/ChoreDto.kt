@@ -31,14 +31,14 @@ sealed interface ScheduleDto {
         get() = this is OneTime
 }
 
-enum class AreaDto(val displayName: String) {
-    KITCHEN("Kitchen"),
-    BATHROOM("Bathroom"),
-    EXTERIOR("Exterior"),
-    LIVING_ROOM("Living room"),
-    BEDROOM("Bedroom"),
-    ENTIRE_HOUSE("Entire house"),
-    NONE("No Area"),
+enum class AreaDto(val displayName: String, val emoji: String) {
+    KITCHEN("Kitchen", "🔪"),
+    BATHROOM("Bathroom", "🚽"),
+    EXTERIOR("Exterior", "🪴"),
+    LIVING_ROOM("Living room", "🛋️"),
+    BEDROOM("Bedroom", "🛌"),
+    ENTIRE_HOUSE("Entire house", "🏠"),
+    NONE("No Area", ""),
 }
 
 fun ScheduleDto.toDomain() = when (this) {

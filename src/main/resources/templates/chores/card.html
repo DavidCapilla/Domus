@@ -15,9 +15,11 @@
                     <th:block th:replace="~{chores/schedule-icon :: schedule-icon(chore=${chore})}"></th:block>
                     <div class="flex flex-col min-w-0">
                         <span class="font-semibold text-base leading-tight break-words line-clamp-2" th:text="${chore.name}">name</span>
-                        <span class="text-xs text-gray-500 leading-tight"
+                        <span class="text-sm leading-none"
                               th:if="${chore.area.name() != 'NONE'}"
-                              th:text="${chore.area.displayName}">area</span>
+                              th:text="${chore.area.emoji}"
+                              th:title="${chore.area.displayName}"
+                              th:attr="aria-label=${chore.area.displayName}">area</span>
                     </div>
                 </div>
             </div>
