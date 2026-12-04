@@ -14,9 +14,19 @@
         <label class="block text-sm font-medium text-gray-600 mb-1">Schedule</label>
         <div th:text="${chore.schedule.displayName}">schedule</div>
     </div>
-    <div class="mb-6" th:if="${chore.area != null}">
+    <div class="mb-4" th:if="${chore.area != null}">
         <label class="block text-sm font-medium text-gray-600 mb-1">Area</label>
         <div th:text="${chore.area.displayName}">area</div>
+    </div>
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-600 mb-1">Assignee</label>
+        <div th:if="${chore.assignee != null}" class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-white"
+                  th:style="|background-color: ${chore.assignee.color != null ? chore.assignee.color : '#6b7280'}|"
+                  th:text="${chore.assignee.emoji != null ? chore.assignee.emoji : #strings.substring(chore.assignee.displayName, 0, 1)}">D</span>
+            <span th:text="${chore.assignee.displayName}">David</span>
+        </div>
+        <div th:if="${chore.assignee == null}" class="text-gray-500 italic">Unassigned</div>
     </div>
     <div class="flex gap-2 pt-2 border-t">
         <button th:attr="hx-get=|/chores/${chore.id}/edit|" hx-target="#edit-modal-content" hx-swap="innerHTML"
