@@ -154,12 +154,13 @@ class ChoreWebControllerTest {
         }
 
         @Test
-        fun `renders a filter option per area`() {
+        fun `renders a filter option per area with emoji and label`() {
             mockMvc.perform(get("/"))
                 .andExpect(content().string(containsString("data-filter-area=\"KITCHEN\"")))
                 .andExpect(content().string(containsString("data-filter-area=\"BATHROOM\"")))
                 .andExpect(content().string(containsString("data-filter-area=\"ENTIRE_HOUSE\"")))
-                .andExpect(content().string(containsString("Entire house")))
+                .andExpect(content().string(containsString("🔪 Kitchen")))
+                .andExpect(content().string(containsString("🏠 Entire house")))
         }
 
         @Test
