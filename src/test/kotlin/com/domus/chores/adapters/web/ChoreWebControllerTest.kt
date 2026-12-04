@@ -62,6 +62,12 @@ class ChoreWebControllerTest {
         }
 
         @Test
+        fun `add form defaults to no area`() {
+            mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("value=\"NONE\" selected=\"selected\"")))
+        }
+
+        @Test
         fun `modal form posts to correct endpoint`() {
             mockMvc.perform(get("/"))
                 .andExpect(content().string(containsString("hx-post=\"/chores\"")))
