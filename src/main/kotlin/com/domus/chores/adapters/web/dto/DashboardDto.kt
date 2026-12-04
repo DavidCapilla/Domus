@@ -1,6 +1,6 @@
 package com.domus.chores.adapters.web.dto
 
-import com.domus.chores.adapters.web.AssigneeDirectory
+import com.domus.chores.adapters.web.HouseholdMemberDirectory
 import com.domus.chores.core.Dashboard
 
 data class DashboardResponse(
@@ -9,7 +9,7 @@ data class DashboardResponse(
     val upcoming: List<ChoreResponse>,
 ) {
     companion object {
-        fun fromDomain(dashboard: Dashboard, assignees: AssigneeDirectory) = DashboardResponse(
+        fun fromDomain(dashboard: Dashboard, assignees: HouseholdMemberDirectory) = DashboardResponse(
             overdue = dashboard.overdue.map { ChoreResponse.fromDomain(it, assignees) },
             dueToday = dashboard.dueToday.map { ChoreResponse.fromDomain(it, assignees) },
             upcoming = dashboard.upcoming.map { ChoreResponse.fromDomain(it, assignees) },
