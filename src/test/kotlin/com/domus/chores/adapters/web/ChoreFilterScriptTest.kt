@@ -42,7 +42,7 @@ class ChoreFilterScriptTest {
     }
 
     @Test
-    fun `no area filter shows only unassigned cards`() {
+    fun `no area filter shows only cards without an area`() {
         withDashboard { page ->
             clickAreaFilter(page, "NONE")
 

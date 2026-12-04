@@ -34,20 +34,20 @@ class ChoreWebController(
     private val updateChoreUseCase: UpdateChoreUseCase,
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
-    private val assignees: HouseholdMembersView,
+    private val householdMembers: HouseholdMembersView,
 ) {
     @ModelAttribute("today")
     fun today(): LocalDate = LocalDate.now()
 
     @ModelAttribute("dashboard")
     fun dashboard(): DashboardResponse =
-        DashboardResponse.fromDomain(getDashboardUseCase.getDashboard(), assignees)
+        DashboardResponse.fromDomain(getDashboardUseCase.getDashboard(), householdMembers)
 
     @ModelAttribute("areas")
     fun areas(): Array<AreaDto> = AreaDto.entries.toTypedArray()
 
     @ModelAttribute("members")
-    fun members(): List<HouseholdMemberDto> = assignees.all()
+    fun members(): List<HouseholdMemberDto> = householdMembers.all()
 
     @GetMapping("/")
     fun index(): String = "dashboard/page"
@@ -99,7 +99,7 @@ class ChoreWebController(
             model.addAttribute("error", "Chore not found")
             return "fragments/error :: error-message"
         }
-        model.addAttribute("chore", ChoreResponse.fromDomain(chore, assignees))
+        model.addAttribute("chore", ChoreResponse.fromDomain(chore, householdMembers))
         return "dashboard/edit-chore :: chore-edit"
     }
 
@@ -110,7 +110,7 @@ class ChoreWebController(
             model.addAttribute("error", "Chore not found")
             return "fragments/error :: error-message"
         }
-        model.addAttribute("chore", ChoreResponse.fromDomain(chore, assignees))
+        model.addAttribute("chore", ChoreResponse.fromDomain(chore, householdMembers))
         return "dashboard/detail-chore :: chore-detail"
     }
 
