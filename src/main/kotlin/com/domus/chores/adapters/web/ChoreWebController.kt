@@ -34,7 +34,7 @@ class ChoreWebController(
     private val updateChoreUseCase: UpdateChoreUseCase,
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
-    private val assignees: AssigneeDirectory,
+    private val assignees: HouseholdMemberDirectory,
 ) {
     @ModelAttribute("today")
     fun today(): LocalDate = LocalDate.now()

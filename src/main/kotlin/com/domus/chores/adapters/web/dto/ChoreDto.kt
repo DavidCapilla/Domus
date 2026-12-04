@@ -1,6 +1,6 @@
 package com.domus.chores.adapters.web.dto
 
-import com.domus.chores.adapters.web.AssigneeDirectory
+import com.domus.chores.adapters.web.HouseholdMemberDirectory
 import com.domus.chores.core.Area
 import com.domus.chores.core.Chore
 import com.domus.chores.core.Schedule
@@ -72,7 +72,7 @@ fun Area.toDto() = when (this) {
     Area.NONE -> AreaDto.NONE
 }
 
-data class AssigneeDto(
+data class HouseholdMemberDto(
     val id: String,
     val displayName: String,
     val emoji: String?,
@@ -95,10 +95,10 @@ data class ChoreResponse(
     val dueDate: LocalDate,
     val schedule: ScheduleDto,
     val area: AreaDto,
-    val assignee: AssigneeDto?,
+    val assignee: HouseholdMemberDto?,
 ) {
     companion object {
-        fun fromDomain(chore: Chore, assignees: AssigneeDirectory) = ChoreResponse(
+        fun fromDomain(chore: Chore, assignees: HouseholdMemberDirectory) = ChoreResponse(
             id = chore.id.toString(),
             name = chore.name.value,
             dueDate = chore.dueDate,
