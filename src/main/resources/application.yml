@@ -13,9 +13,9 @@ domus:
     members:
       - id: david
         display-name: David
-        emoji: "🙂"
-        color: "#2563eb"
+        emoji: "😴"
+        colour: "#7d0c0c"
       - id: partner
         display-name: Partner
-        emoji: "🌷"
-        color: "#db2777"
+        emoji: "🐼"
+        colour: "#735da8"
