@@ -52,6 +52,54 @@ function toggleDaysField(el) {
     field.required = visible;
 }
 
+var currentArea = 'ALL';
+
+function filterByArea(area) {
+    currentArea = area || 'ALL';
+    applyAreaFilter();
+}
+
+function applyAreaFilter() {
+    var list = document.getElementById('chore-list');
+    if (!list) return;
+
+    list.querySelectorAll('[data-area]').forEach(function (card) {
+        var matches = currentArea === 'ALL' || card.getAttribute('data-area') === currentArea;
+        card.classList.toggle('hidden', !matches);
+    });
+
+    list.querySelectorAll('[data-section]').forEach(function (section) {
+        if (currentArea === 'ALL') {
+            section.classList.remove('hidden');
+            return;
+        }
+        var hasVisibleCard = Array.from(section.querySelectorAll('[data-area]')).some(function (card) {
+            return !card.classList.contains('hidden');
+        });
+        section.classList.toggle('hidden', !hasVisibleCard);
+    });
+
+    list.querySelectorAll('[data-filter-area]').forEach(function (button) {
+        var active = button.getAttribute('data-filter-area') === currentArea;
+        button.classList.toggle('bg-blue-600', active);
+        button.classList.toggle('text-white', active);
+        button.classList.toggle('border-blue-600', active);
+        button.classList.toggle('bg-white', !active);
+        button.classList.toggle('text-gray-700', !active);
+        button.classList.toggle('border-gray-300', !active);
+    });
+}
+
+document.addEventListener('htmx:afterSwap', function (e) {
+    var target = e.target;
+    if (!target || !target.closest) return;
+    if (target.id === 'chore-list' ||
+        target.closest('#chore-list') ||
+        target.querySelector('#chore-list')) {
+        applyAreaFilter();
+    }
+});
+
 function openModal() {
     var form = document.querySelector('#add-chore-modal form');
     form.reset();
