@@ -138,6 +138,22 @@ class ChoreControllerTest {
     }
 
     @Test
+    fun `rotateChore advances the assignee`() {
+        val chore = repository.allChores.first()
+        repository.update(chore.copy(assigneeId = "david"))
+
+        mockMvc.perform(post("/api/chores/{id}/rotate", chore.id))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.assignee.id").value("partner"))
+    }
+
+    @Test
+    fun `rotateChore returns 404 for a missing chore`() {
+        mockMvc.perform(post("/api/chores/{id}/rotate", "00000000-0000-0000-0000-000000000000"))
+            .andExpect(status().isNotFound)
+    }
+
+    @Test
     fun `addChore trims the name and allows update`() {
         val dueDate = LocalDate.now().plusDays(10).toString()
 

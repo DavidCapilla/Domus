@@ -67,6 +67,24 @@ class ChoreIntegrationTest {
     }
 
     @Test
+    fun `rotateChore advances the assignee`() {
+        repository.save(createChore(name = "Rotate api", assigneeId = "david"))
+        val id = repository.findByName(ChoreName.of("Rotate api"))!!.id
+
+        val response = restTemplate.exchange(
+            "/api/chores/{id}/rotate",
+            HttpMethod.POST,
+            null,
+            ChoreResponse::class.java,
+            id,
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.assignee!!.id).isEqualTo("partner")
+        assertThat(repository.findById(id)!!.assigneeId).isEqualTo("partner")
+    }
+
+    @Test
     fun `completes a one-time chore and removes it`() {
         repository.save(createChore(name = "One-off task", schedule = Schedule.OneTime))
         val id = repository.findByName(ChoreName.of("One-off task"))!!.id

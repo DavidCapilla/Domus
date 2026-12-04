@@ -7,6 +7,7 @@ import com.domus.chores.application.CompleteChoreUseCase
 import com.domus.chores.application.CreateChoreUseCase
 import com.domus.chores.application.DeleteChoreUseCase
 import com.domus.chores.application.ListChoresUseCase
+import com.domus.chores.application.RotateChoreUseCase
 import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
@@ -33,6 +34,7 @@ class ChoreController(
     private val updateChoreUseCase: UpdateChoreUseCase,
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
+    private val rotateChoreUseCase: RotateChoreUseCase,
     private val householdMembers: HouseholdMembersView,
 ) {
 
@@ -57,6 +59,10 @@ class ChoreController(
     fun completeChore(@PathVariable id: UUID) {
         completeChoreUseCase.completeChore(id)
     }
+
+    @PostMapping("/{id}/rotate")
+    fun rotateChore(@PathVariable id: UUID): ChoreResponse =
+        ChoreResponse.fromDomain(rotateChoreUseCase.rotate(id), householdMembers)
 
     @PutMapping("/{id}")
     fun updateChore(@PathVariable id: UUID, @Valid @RequestBody request: ChoreRequest): ChoreResponse {
