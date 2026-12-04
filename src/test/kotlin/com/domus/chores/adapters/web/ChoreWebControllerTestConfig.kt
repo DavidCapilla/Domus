@@ -33,7 +33,7 @@ class ChoreWebControllerTestConfig {
     fun householdMembers(): HouseholdMembers = FakeHouseholdMembers()
 
     @Bean
-    fun householdMemberDirectory(): HouseholdMemberDirectory = FakeHouseholdMemberDirectory()
+    fun householdMembersView(): HouseholdMembersView = FakeHouseholdMembersView()
 
     @Bean
     fun getChoreUseCase(repo: ChoreRepository): GetChoreUseCase =
