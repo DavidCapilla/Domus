@@ -3,6 +3,7 @@ package com.domus.chores.adapters.web
 import org.htmlunit.WebClient
 import org.htmlunit.html.HtmlElement
 import org.htmlunit.html.HtmlPage
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -122,6 +123,21 @@ class ChoreFilterScriptTest {
         }
     }
 
+    @Test
+    fun `filter toggle shows and hides the filters`() {
+        withDashboard { page ->
+            val toggle: HtmlElement = page.getHtmlElementById("filter-toggle")
+
+            toggle.click<HtmlPage>()
+            assertFalse(hasClass(page.getHtmlElementById("chore-filters"), "hidden"))
+            assertEquals("true", toggle.getAttribute("aria-expanded"))
+
+            toggle.click<HtmlPage>()
+            assertTrue(hasClass(page.getHtmlElementById("chore-filters"), "hidden"))
+            assertEquals("false", toggle.getAttribute("aria-expanded"))
+        }
+    }
+
     private fun withDashboard(block: (HtmlPage) -> Unit) {
         val script = checkNotNull(javaClass.getResource("/static/js/chore-filter.js")) {
             "chore-filter.js not found on classpath"
@@ -131,26 +147,30 @@ class ChoreFilterScriptTest {
             <!DOCTYPE html>
             <html>
             <body>
+            <button type="button" id="filter-toggle" aria-controls="chore-filters" aria-expanded="false"
+                    onclick="toggleFilters()">Filters</button>
             <div id="chore-list">
-                <div id="area-filter">
-                    <button type="button" data-filter-area="ALL"
-                            onclick="filterByArea(this.getAttribute('data-filter-area'))">All</button>
-                    <button type="button" data-filter-area="KITCHEN"
-                            onclick="filterByArea(this.getAttribute('data-filter-area'))">Kitchen</button>
-                    <button type="button" data-filter-area="BATHROOM"
-                            onclick="filterByArea(this.getAttribute('data-filter-area'))">Bathroom</button>
-                    <button type="button" data-filter-area="NONE"
-                            onclick="filterByArea(this.getAttribute('data-filter-area'))">No Area</button>
-                </div>
-                <div id="assignee-filter">
-                    <button type="button" data-filter-assignee="ALL"
-                            onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">Everyone</button>
-                    <button type="button" data-filter-assignee="david"
-                            onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">David</button>
-                    <button type="button" data-filter-assignee="partner"
-                            onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">Partner</button>
-                    <button type="button" data-filter-assignee="NONE"
-                            onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">Unassigned</button>
+                <div id="chore-filters">
+                    <div id="area-filter">
+                        <button type="button" data-filter-area="ALL"
+                                onclick="filterByArea(this.getAttribute('data-filter-area'))">All</button>
+                        <button type="button" data-filter-area="KITCHEN"
+                                onclick="filterByArea(this.getAttribute('data-filter-area'))">Kitchen</button>
+                        <button type="button" data-filter-area="BATHROOM"
+                                onclick="filterByArea(this.getAttribute('data-filter-area'))">Bathroom</button>
+                        <button type="button" data-filter-area="NONE"
+                                onclick="filterByArea(this.getAttribute('data-filter-area'))">No Area</button>
+                    </div>
+                    <div id="assignee-filter">
+                        <button type="button" data-filter-assignee="ALL"
+                                onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">Everyone</button>
+                        <button type="button" data-filter-assignee="david"
+                                onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">David</button>
+                        <button type="button" data-filter-assignee="partner"
+                                onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">Partner</button>
+                        <button type="button" data-filter-assignee="NONE"
+                                onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">Unassigned</button>
+                    </div>
                 </div>
                 <div data-section id="kitchen-section">
                     <div class="card" data-area="KITCHEN" data-assignee="david">Kitchen chore</div>

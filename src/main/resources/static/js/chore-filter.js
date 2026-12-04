@@ -1,5 +1,18 @@
 var currentArea = 'ALL';
 var currentAssignee = 'ALL';
+var filtersOpen = false;
+
+function toggleFilters() {
+    filtersOpen = !filtersOpen;
+    applyFilterVisibility();
+}
+
+function applyFilterVisibility() {
+    var filters = document.getElementById('chore-filters');
+    var toggle = document.getElementById('filter-toggle');
+    if (filters) toggleClass(filters, 'hidden', !filtersOpen);
+    if (toggle) toggle.setAttribute('aria-expanded', filtersOpen ? 'true' : 'false');
+}
 
 function filterByArea(area) {
     currentArea = area || 'ALL';
@@ -81,5 +94,6 @@ document.addEventListener('htmx:afterSwap', function (e) {
         target.closest('#chore-list') ||
         target.querySelector('#chore-list')) {
         applyFilters();
+        applyFilterVisibility();
     }
 });

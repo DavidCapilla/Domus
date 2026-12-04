@@ -209,6 +209,17 @@ class ChoreWebControllerTest {
                 .andExpect(content().string(containsString(">Unassigned</button>")))
         }
 
+        @Test
+        fun `renders mobile filter toggle and collapsed filter wrapper`() {
+            mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("id=\"filter-toggle\"")))
+                .andExpect(content().string(containsString("aria-controls=\"chore-filters\"")))
+                .andExpect(content().string(containsString("aria-expanded=\"false\"")))
+                .andExpect(content().string(containsString("md:hidden")))
+                .andExpect(content().string(containsString("id=\"chore-filters\"")))
+                .andExpect(content().string(containsString("class=\"hidden md:block\"")))
+        }
+
     }
 
     @Nested
