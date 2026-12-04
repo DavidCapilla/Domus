@@ -6,7 +6,7 @@
         <button type="button" data-filter-area="ALL"
                 class="area-filter-button px-3 py-1 rounded-full border text-sm bg-blue-600 text-white border-blue-600"
                 onclick="filterByArea('ALL')">All</button>
-        <button th:each="a : ${areas}" th:if="${a.name() != 'NONE'}"
+        <button th:each="a : ${areas}"
                 type="button" th:attr="data-filter-area=${a.name()}"
                 onclick="filterByArea(this.dataset.filterArea)"
                 th:text="|${a.emoji} ${a.displayName}|"
