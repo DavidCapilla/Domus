@@ -35,7 +35,7 @@ class ChoreController(
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
     private val rotateChoreUseCase: RotateChoreUseCase,
-    private val assignees: AssigneeDirectory,
+    private val assignees: HouseholdMemberDirectory,
 ) {
 
     @GetMapping
