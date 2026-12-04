@@ -23,6 +23,10 @@ class ChoreControllerTestConfig {
         FakeHouseholdMembers()
 
     @Bean
+    fun householdMembersView(): HouseholdMembersView =
+        FakeHouseholdMembersView()
+
+    @Bean
     fun listChoresUseCase(repo: ChoreRepository): ListChoresUseCase =
         ListChoresUseCase(repo)
 

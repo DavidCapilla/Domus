@@ -10,11 +10,12 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/dashboard")
 class DashboardController(
     private val getDashboardUseCase: GetDashboardUseCase,
+    private val householdMembers: HouseholdMembersView,
 ) {
 
     @GetMapping
     fun getDashboard(): DashboardResponse {
         val dashboard = getDashboardUseCase.getDashboard()
-        return DashboardResponse.fromDomain(dashboard)
+        return DashboardResponse.fromDomain(dashboard, householdMembers)
     }
 }
