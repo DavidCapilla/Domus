@@ -3,6 +3,7 @@ package com.domus.chores.core
 import com.domus.chores.createChore
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -95,6 +96,32 @@ abstract class ChoreRepositoryContract {
     @Test
     fun `delete returns false for non-existent chore`() {
         assertFalse(repository.delete(UUID.randomUUID()))
+    }
+
+    @Test
+    fun `save and findById preserve the assignee`() {
+        val saved = createChore(name = "Clean kitchen", assigneeId = "david")
+        repository.save(saved)
+
+        assertEquals("david", repository.findById(saved.id)!!.assigneeId)
+    }
+
+    @Test
+    fun `unassigned chore round-trips with no assignee`() {
+        val saved = createChore(name = "Clean kitchen")
+        repository.save(saved)
+
+        assertNull(repository.findById(saved.id)!!.assigneeId)
+    }
+
+    @Test
+    fun `update changes the assignee`() {
+        val saved = createChore(name = "Clean kitchen", assigneeId = "david")
+        repository.save(saved)
+
+        assertTrue(repository.update(saved.copy(assigneeId = "partner")))
+
+        assertEquals("partner", repository.findById(saved.id)!!.assigneeId)
     }
 
     @Test

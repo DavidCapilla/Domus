@@ -6,6 +6,8 @@ import com.domus.chores.core.ChoreName
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.ChoreRepository
 import com.domus.chores.core.Schedule
+import com.domus.chores.core.UnknownAssigneeException
+import com.domus.chores.FakeHouseholdMembers
 import com.domus.chores.createChore
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -21,7 +23,7 @@ import java.util.UUID
 class UpdateChoreUseCaseTest {
 
     private val repository = mock<ChoreRepository>()
-    private val useCase = UpdateChoreUseCase(repository)
+    private val useCase = UpdateChoreUseCase(repository, FakeHouseholdMembers())
 
     @Test
     fun `updateChore updates existing chore with new fields`() {
@@ -42,6 +44,40 @@ class UpdateChoreUseCaseTest {
         assertEquals(existing.id, updated.id)
         assertEquals(Area.KITCHEN, updated.area)
         verify(repository).update(updated)
+    }
+
+    @Test
+    fun `updateChore changes assignee when it is known`() {
+        val existing = createChore(name = "Clean kitchen", assigneeId = "david")
+        whenever(repository.findById(existing.id)).doReturn(existing)
+        whenever(repository.update(any())).doReturn(true)
+
+        val updated = useCase.updateChore(
+            id = existing.id,
+            name = "Clean kitchen",
+            dueDate = LocalDate.now().plusDays(2),
+            schedule = Schedule.OneTime,
+            area = Area.NONE,
+            assigneeId = "partner",
+        )
+
+        assertEquals("partner", updated.assigneeId)
+    }
+
+    @Test
+    fun `updateChore throws when assignee is unknown`() {
+        val existing = createChore(name = "Clean kitchen")
+
+        assertThrows(UnknownAssigneeException::class.java) {
+            useCase.updateChore(
+                id = existing.id,
+                name = "Clean kitchen",
+                dueDate = LocalDate.now(),
+                schedule = Schedule.OneTime,
+                area = Area.NONE,
+                assigneeId = "unknown",
+            )
+        }
     }
 
     @Test

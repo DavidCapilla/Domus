@@ -40,6 +40,15 @@ class ChoreIntegrationTest {
     }
 
     @Test
+    fun `saves a chore with an assignee`() {
+        repository.save(createChore(name = "Assigned chore", assigneeId = "david"))
+
+        val saved = repository.findByName(ChoreName.of("Assigned chore"))
+
+        assertThat(saved!!.assigneeId).isEqualTo("david")
+    }
+
+    @Test
     fun `getChores returns 200 and list with seeded chores`() {
         val response = restTemplate.getForEntity("/api/chores", Array<ChoreResponse>::class.java)
 

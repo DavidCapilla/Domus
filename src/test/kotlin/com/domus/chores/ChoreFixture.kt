@@ -13,4 +13,12 @@ fun createChore(
     dueDate: LocalDate = LocalDate.now(),
     schedule: Schedule = Schedule.OneTime,
     area: Area = Area.NONE,
-): Chore = Chore(id = id, name = ChoreName.of(name), dueDate = dueDate, schedule = schedule, area = area)
+    assigneeId: String? = null,
+): Chore = Chore(
+    id = id,
+    name = ChoreName.of(name),
+    dueDate = dueDate,
+    schedule = schedule,
+    area = area,
+    assigneeId = assigneeId,
+)
