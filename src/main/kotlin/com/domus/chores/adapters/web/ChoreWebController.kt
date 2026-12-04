@@ -47,7 +47,7 @@ class ChoreWebController(
     fun areas(): Array<AreaDto> = AreaDto.entries.toTypedArray()
 
     @ModelAttribute("members")
-    fun members(): List<HouseholdMemberDto> = assignees.all()
+    fun members(): List<HouseholdMemberDto> = householdMembers.all()
 
     @GetMapping("/")
     fun index(): String = "dashboard/page"
