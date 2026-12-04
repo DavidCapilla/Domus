@@ -10,6 +10,7 @@ import com.domus.chores.application.CompleteChoreUseCase
 import com.domus.chores.application.CreateChoreUseCase
 import com.domus.chores.application.DeleteChoreUseCase
 import com.domus.chores.application.GetChoreUseCase
+import com.domus.chores.application.RotateChoreUseCase
 import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.application.GetDashboardUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
@@ -36,6 +37,7 @@ class ChoreWebController(
     private val updateChoreUseCase: UpdateChoreUseCase,
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
+    private val rotateChoreUseCase: RotateChoreUseCase,
     private val householdMembers: HouseholdMembers,
 ) {
     @ModelAttribute("today")
@@ -152,6 +154,19 @@ class ChoreWebController(
             return "dashboard/list :: chore-list"
         } catch (e: UnknownAssigneeException) {
             toast(response, "Unknown assignee")
+            model.addAttribute("dashboard", dashboard())
+            return "dashboard/list :: chore-list"
+        }
+        model.addAttribute("dashboard", dashboard())
+        return "dashboard/list :: chore-list"
+    }
+
+    @PostMapping("/chores/{id}/rotate")
+    fun rotateChore(@PathVariable id: UUID, model: Model, response: HttpServletResponse): String {
+        try {
+            rotateChoreUseCase.rotate(id)
+        } catch (e: ChoreNotFoundException) {
+            toast(response, "Chore not found.")
             model.addAttribute("dashboard", dashboard())
             return "dashboard/list :: chore-list"
         }

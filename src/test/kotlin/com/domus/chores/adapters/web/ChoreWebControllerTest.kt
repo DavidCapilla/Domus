@@ -563,6 +563,29 @@ class ChoreWebControllerTest {
     }
 
     @Nested
+    inner class RotateChore {
+
+        @Test
+        fun `rotates the assignee and returns the updated fragment`() {
+            repository.save(createChore(name = "Rotate me", assigneeId = "david"))
+            val id = repository.findByName(ChoreName.of("Rotate me"))!!.id
+
+            mockMvc.perform(post("/chores/{id}/rotate", id))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("Rotate me")))
+                .andExpect(content().string(containsString(">Partner<")))
+                .andExpect(content().string(not(containsString(">David<"))))
+        }
+
+        @Test
+        fun `returns an error toast when the chore is missing`() {
+            mockMvc.perform(post("/chores/{id}/rotate", "00000000-0000-0000-0000-000000000000"))
+                .andExpect(status().isOk)
+                .andExpect(header().string("HX-Trigger", containsString("Chore not found")))
+        }
+    }
+
+    @Nested
     inner class CompleteChore {
 
         @Test
