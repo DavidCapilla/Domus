@@ -171,6 +171,23 @@ class ChoreWebControllerTest {
                 .andExpect(content().string(containsString("Due Today")))
                 .andExpect(content().string(containsString("Upcoming")))
         }
+
+        @Test
+        fun `card shows area as secondary metadata`() {
+            repository.save(createChore(name = "Kitchen chore", area = Area.KITCHEN))
+
+            mockMvc.perform(get("/chores"))
+                .andExpect(content().string(containsString("Kitchen chore")))
+                .andExpect(content().string(containsString("data-area=\"KITCHEN\"")))
+                .andExpect(content().string(containsString(">Kitchen<")))
+        }
+
+        @Test
+        fun `card does not show an area label when no area is set`() {
+            mockMvc.perform(get("/chores"))
+                .andExpect(content().string(containsString("data-area=\"NONE\"")))
+                .andExpect(content().string(not(containsString(">No Area<"))))
+        }
     }
 
     @Nested
