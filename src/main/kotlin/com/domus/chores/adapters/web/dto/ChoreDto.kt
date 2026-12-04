@@ -100,13 +100,13 @@ data class ChoreResponse(
     val autoRotate: Boolean,
 ) {
     companion object {
-        fun fromDomain(chore: Chore, assignees: HouseholdMembersView) = ChoreResponse(
+        fun fromDomain(chore: Chore, householdMembers: HouseholdMembersView) = ChoreResponse(
             id = chore.id.toString(),
             name = chore.name.value,
             dueDate = chore.dueDate,
             schedule = chore.schedule.toDto(),
             area = chore.area.toDto(),
-            assignee = chore.assigneeId?.let(assignees::byId),
+            assignee = chore.assigneeId?.let(householdMembers::byId),
             autoRotate = chore.autoRotate,
         )
     }
