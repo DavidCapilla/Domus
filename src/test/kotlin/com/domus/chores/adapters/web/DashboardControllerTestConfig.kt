@@ -21,7 +21,7 @@ class DashboardControllerTestConfig {
     fun choreRepository(): ChoreRepository = FakeChoreRepository()
 
     @Bean
-    fun assigneeDirectory(): AssigneeDirectory = FakeAssigneeDirectory()
+    fun householdMemberDirectory(): HouseholdMemberDirectory = FakeHouseholdMemberDirectory()
 
     @Bean
     fun getDashboardUseCase(repo: ChoreRepository, clock: Clock): GetDashboardUseCase =
