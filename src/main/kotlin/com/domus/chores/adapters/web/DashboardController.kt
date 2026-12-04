@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/dashboard")
 class DashboardController(
     private val getDashboardUseCase: GetDashboardUseCase,
-    private val assignees: AssigneeDirectory,
+    private val assignees: HouseholdMemberDirectory,
 ) {
 
     @GetMapping

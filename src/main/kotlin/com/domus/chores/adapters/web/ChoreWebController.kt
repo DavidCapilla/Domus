@@ -1,7 +1,7 @@
 package com.domus.chores.adapters.web
 
 import com.domus.chores.adapters.web.dto.AreaDto
-import com.domus.chores.adapters.web.dto.AssigneeDto
+import com.domus.chores.adapters.web.dto.HouseholdMemberDto
 import com.domus.chores.adapters.web.dto.ChoreResponse
 import com.domus.chores.adapters.web.dto.DashboardResponse
 import com.domus.chores.adapters.web.dto.toDomain
@@ -34,7 +34,7 @@ class ChoreWebController(
     private val updateChoreUseCase: UpdateChoreUseCase,
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
-    private val assignees: AssigneeDirectory,
+    private val assignees: HouseholdMemberDirectory,
 ) {
     @ModelAttribute("today")
     fun today(): LocalDate = LocalDate.now()
@@ -47,7 +47,7 @@ class ChoreWebController(
     fun areas(): Array<AreaDto> = AreaDto.entries.toTypedArray()
 
     @ModelAttribute("members")
-    fun members(): List<AssigneeDto> = assignees.all()
+    fun members(): List<HouseholdMemberDto> = assignees.all()
 
     @GetMapping("/")
     fun index(): String = "dashboard/page"
