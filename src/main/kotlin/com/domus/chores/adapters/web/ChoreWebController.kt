@@ -12,7 +12,6 @@ import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.application.GetDashboardUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
-import com.domus.chores.core.HouseholdMembers
 import jakarta.servlet.http.HttpServletResponse
 import java.time.LocalDate
 import java.util.UUID
@@ -33,14 +32,14 @@ class ChoreWebController(
     private val updateChoreUseCase: UpdateChoreUseCase,
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
-    private val householdMembers: HouseholdMembers,
+    private val assignees: AssigneeDirectory,
 ) {
     @ModelAttribute("today")
     fun today(): LocalDate = LocalDate.now()
 
     @ModelAttribute("dashboard")
     fun dashboard(): DashboardResponse =
-        DashboardResponse.fromDomain(getDashboardUseCase.getDashboard(), householdMembers)
+        DashboardResponse.fromDomain(getDashboardUseCase.getDashboard(), assignees)
 
     @ModelAttribute("areas")
     fun areas(): Array<AreaDto> = AreaDto.entries.toTypedArray()
@@ -85,7 +84,7 @@ class ChoreWebController(
             model.addAttribute("error", "Chore not found")
             return "fragments/error :: error-message"
         }
-        model.addAttribute("chore", ChoreResponse.fromDomain(chore, householdMembers))
+        model.addAttribute("chore", ChoreResponse.fromDomain(chore, assignees))
         return "dashboard/edit-chore :: chore-edit"
     }
 
@@ -96,7 +95,7 @@ class ChoreWebController(
             model.addAttribute("error", "Chore not found")
             return "fragments/error :: error-message"
         }
-        model.addAttribute("chore", ChoreResponse.fromDomain(chore, householdMembers))
+        model.addAttribute("chore", ChoreResponse.fromDomain(chore, assignees))
         return "dashboard/detail-chore :: chore-detail"
     }
 

@@ -10,7 +10,6 @@ import com.domus.chores.application.ListChoresUseCase
 import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
-import com.domus.chores.core.HouseholdMembers
 import com.domus.chores.core.UnknownAssigneeException
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -34,13 +33,13 @@ class ChoreController(
     private val updateChoreUseCase: UpdateChoreUseCase,
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
-    private val householdMembers: HouseholdMembers,
+    private val assignees: AssigneeDirectory,
 ) {
 
     @GetMapping
     fun getChores(): List<ChoreResponse> {
         return listChoresUseCase.getChores()
-            .map { ChoreResponse.fromDomain(it, householdMembers) }
+            .map { ChoreResponse.fromDomain(it, assignees) }
     }
 
     @PostMapping
@@ -70,7 +69,7 @@ class ChoreController(
                 area = request.area.toDomain(),
                 assigneeId = request.assigneeId,
             ),
-            householdMembers = householdMembers,
+            assignees = assignees,
         )
     }
 
