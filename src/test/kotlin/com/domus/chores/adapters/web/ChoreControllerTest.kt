@@ -1,5 +1,7 @@
 package com.domus.chores.adapters.web
 
+import com.domus.chores.core.ChoreName
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -64,7 +66,7 @@ class ChoreControllerTest {
     }
 
     @Test
-    fun `addChore with assignee exposes resolved assignee`() {
+    fun `addChore with assignee exposes the assigned household member`() {
         val dueDate = LocalDate.now().plusDays(14).toString()
         val json = """{"name":"Assigned chore","dueDate":"$dueDate","assigneeId":"david"}"""
 
@@ -133,6 +135,28 @@ class ChoreControllerTest {
                 .content(json)
         )
             .andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `addChore trims the name and allows update`() {
+        val dueDate = LocalDate.now().plusDays(10).toString()
+
+        mockMvc.perform(
+            post("/api/chores")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"name":" Take out trash ","dueDate":"$dueDate"}""")
+        )
+            .andExpect(status().isOk())
+
+        val saved = repository.findByName(ChoreName.of("Take out trash"))
+        assertThat(saved).isNotNull
+
+        mockMvc.perform(
+            put("/api/chores/{id}", saved!!.id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"name":"Take out trash","dueDate":"$dueDate"}""")
+        )
+            .andExpect(status().isOk())
     }
 
     @Test

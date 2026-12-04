@@ -42,7 +42,7 @@ class AreaFilterScriptTest {
     }
 
     @Test
-    fun `no area filter shows only unassigned cards`() {
+    fun `no area filter shows only cards without an area`() {
         withDashboard { page ->
             clickFilter(page, "NONE")
 
