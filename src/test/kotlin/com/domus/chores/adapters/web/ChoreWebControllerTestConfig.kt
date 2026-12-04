@@ -33,6 +33,9 @@ class ChoreWebControllerTestConfig {
     fun householdMembers(): HouseholdMembers = FakeHouseholdMembers()
 
     @Bean
+    fun assigneeDirectory(): AssigneeDirectory = FakeAssigneeDirectory()
+
+    @Bean
     fun getChoreUseCase(repo: ChoreRepository): GetChoreUseCase =
         GetChoreUseCase(repo)
 

@@ -31,9 +31,7 @@ class ConfiguredHouseholdMembers(
     private val members: List<HouseholdMember> = properties.members.map {
         HouseholdMember(
             id = it.id,
-            displayName = it.displayName,
-            emoji = it.emoji,
-            color = it.color,
+            name = it.displayName,
         )
     }
 

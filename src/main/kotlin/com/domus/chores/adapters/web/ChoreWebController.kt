@@ -5,7 +5,6 @@ import com.domus.chores.adapters.web.dto.AssigneeDto
 import com.domus.chores.adapters.web.dto.ChoreResponse
 import com.domus.chores.adapters.web.dto.DashboardResponse
 import com.domus.chores.adapters.web.dto.toDomain
-import com.domus.chores.adapters.web.dto.toDto
 import com.domus.chores.application.CompleteChoreUseCase
 import com.domus.chores.application.CreateChoreUseCase
 import com.domus.chores.application.DeleteChoreUseCase
@@ -15,7 +14,6 @@ import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.application.GetDashboardUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
-import com.domus.chores.core.HouseholdMembers
 import com.domus.chores.core.UnknownAssigneeException
 import jakarta.servlet.http.HttpServletResponse
 import java.time.LocalDate
@@ -38,20 +36,20 @@ class ChoreWebController(
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
     private val rotateChoreUseCase: RotateChoreUseCase,
-    private val householdMembers: HouseholdMembers,
+    private val assignees: AssigneeDirectory,
 ) {
     @ModelAttribute("today")
     fun today(): LocalDate = LocalDate.now()
 
     @ModelAttribute("dashboard")
     fun dashboard(): DashboardResponse =
-        DashboardResponse.fromDomain(getDashboardUseCase.getDashboard(), householdMembers)
+        DashboardResponse.fromDomain(getDashboardUseCase.getDashboard(), assignees)
 
     @ModelAttribute("areas")
     fun areas(): Array<AreaDto> = AreaDto.entries.toTypedArray()
 
     @ModelAttribute("members")
-    fun members(): List<AssigneeDto> = householdMembers.all().map { it.toDto() }
+    fun members(): List<AssigneeDto> = assignees.all()
 
     @GetMapping("/")
     fun index(): String = "dashboard/page"
@@ -104,7 +102,7 @@ class ChoreWebController(
             model.addAttribute("error", "Chore not found")
             return "fragments/error :: error-message"
         }
-        model.addAttribute("chore", ChoreResponse.fromDomain(chore, householdMembers))
+        model.addAttribute("chore", ChoreResponse.fromDomain(chore, assignees))
         return "dashboard/edit-chore :: chore-edit"
     }
 
@@ -115,7 +113,7 @@ class ChoreWebController(
             model.addAttribute("error", "Chore not found")
             return "fragments/error :: error-message"
         }
-        model.addAttribute("chore", ChoreResponse.fromDomain(chore, householdMembers))
+        model.addAttribute("chore", ChoreResponse.fromDomain(chore, assignees))
         return "dashboard/detail-chore :: chore-detail"
     }
 

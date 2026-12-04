@@ -1,9 +1,8 @@
 package com.domus.chores.adapters.web.dto
 
+import com.domus.chores.adapters.web.AssigneeDirectory
 import com.domus.chores.core.Area
 import com.domus.chores.core.Chore
-import com.domus.chores.core.HouseholdMember
-import com.domus.chores.core.HouseholdMembers
 import com.domus.chores.core.Schedule
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonSubTypes
@@ -80,13 +79,6 @@ data class AssigneeDto(
     val color: String?,
 )
 
-fun HouseholdMember.toDto() = AssigneeDto(
-    id = id,
-    displayName = displayName,
-    emoji = emoji,
-    color = color,
-)
-
 data class ChoreRequest(
     @field:NotBlank
     val name: String,
@@ -108,15 +100,13 @@ data class ChoreResponse(
     val autoRotate: Boolean,
 ) {
     companion object {
-        fun fromDomain(chore: Chore, householdMembers: HouseholdMembers) = ChoreResponse(
+        fun fromDomain(chore: Chore, assignees: AssigneeDirectory) = ChoreResponse(
             id = chore.id.toString(),
             name = chore.name.value,
             dueDate = chore.dueDate,
             schedule = chore.schedule.toDto(),
             area = chore.area.toDto(),
-            assignee = chore.assigneeId
-                ?.let(householdMembers::byId)
-                ?.toDto(),
+            assignee = chore.assigneeId?.let(assignees::byId),
             autoRotate = chore.autoRotate,
         )
     }

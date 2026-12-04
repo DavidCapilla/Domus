@@ -24,6 +24,10 @@ class ChoreControllerTestConfig {
         FakeHouseholdMembers()
 
     @Bean
+    fun assigneeDirectory(): AssigneeDirectory =
+        FakeAssigneeDirectory()
+
+    @Bean
     fun listChoresUseCase(repo: ChoreRepository): ListChoresUseCase =
         ListChoresUseCase(repo)
 

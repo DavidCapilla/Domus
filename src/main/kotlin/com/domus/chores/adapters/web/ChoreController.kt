@@ -11,7 +11,6 @@ import com.domus.chores.application.RotateChoreUseCase
 import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
-import com.domus.chores.core.HouseholdMembers
 import com.domus.chores.core.UnknownAssigneeException
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -36,13 +35,13 @@ class ChoreController(
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
     private val rotateChoreUseCase: RotateChoreUseCase,
-    private val householdMembers: HouseholdMembers,
+    private val assignees: AssigneeDirectory,
 ) {
 
     @GetMapping
     fun getChores(): List<ChoreResponse> {
         return listChoresUseCase.getChores()
-            .map { ChoreResponse.fromDomain(it, householdMembers) }
+            .map { ChoreResponse.fromDomain(it, assignees) }
     }
 
     @PostMapping
@@ -64,7 +63,7 @@ class ChoreController(
 
     @PostMapping("/{id}/rotate")
     fun rotateChore(@PathVariable id: UUID): ChoreResponse =
-        ChoreResponse.fromDomain(rotateChoreUseCase.rotate(id), householdMembers)
+        ChoreResponse.fromDomain(rotateChoreUseCase.rotate(id), assignees)
 
     @PutMapping("/{id}")
     fun updateChore(@PathVariable id: UUID, @Valid @RequestBody request: ChoreRequest): ChoreResponse {
@@ -78,7 +77,7 @@ class ChoreController(
                 assigneeId = request.assigneeId,
                 autoRotate = request.autoRotate,
             ),
-            householdMembers = householdMembers,
+            assignees = assignees,
         )
     }
 
