@@ -4,15 +4,15 @@ import com.domus.chores.adapters.config.HouseholdProperties
 import com.domus.chores.adapters.web.dto.HouseholdMemberDto
 import org.springframework.stereotype.Component
 
-interface HouseholdMemberDirectory {
+interface HouseholdMembersView {
     fun all(): List<HouseholdMemberDto>
     fun byId(id: String): HouseholdMemberDto?
 }
 
 @Component
-class ConfiguredHouseholdMemberDirectory(
+class ConfiguredHouseholdMembersView(
     properties: HouseholdProperties,
-) : HouseholdMemberDirectory {
+) : HouseholdMembersView {
 
     private val members: List<HouseholdMemberDto> = properties.members.map {
         HouseholdMemberDto(
