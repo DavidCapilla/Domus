@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="chore-card(chore, status)"
+     th:attr="data-area=${chore.area.name()}"
      class="relative flex-1 min-w-[200px]">
     <div class="swipe-reveal-container relative overflow-hidden rounded-lg">
         <div th:attr="data-chore-id=${chore.id},data-chore-name=${chore.name},data-status=${status}"
@@ -12,7 +13,12 @@
                 <!-- Header -->
                 <div class="flex items-start gap-2">
                     <th:block th:replace="~{chores/schedule-icon :: schedule-icon(chore=${chore})}"></th:block>
-                    <span class="font-semibold text-base leading-tight break-words line-clamp-2" th:text="${chore.name}">name</span>
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-semibold text-base leading-tight break-words line-clamp-2" th:text="${chore.name}">name</span>
+                        <span class="text-xs text-gray-500 leading-tight"
+                              th:if="${chore.area.name() != 'NONE'}"
+                              th:text="${chore.area.displayName}">area</span>
+                    </div>
                 </div>
             </div>
             <div class="absolute bottom-2 right-2">
