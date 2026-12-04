@@ -2,15 +2,31 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <div id="chore-list" th:fragment="chore-list">
-    <div id="area-filter" class="flex flex-wrap gap-2 mb-4">
-        <button type="button" data-filter-area="ALL"
-                class="area-filter-button px-3 py-1 rounded-full border text-sm bg-blue-600 text-white border-blue-600"
-                onclick="filterByArea('ALL')">All</button>
-        <button th:each="a : ${areas}"
-                type="button" th:attr="data-filter-area=${a.name()}"
-                onclick="filterByArea(this.getAttribute('data-filter-area'))"
-                th:text="|${a.emoji} ${a.displayName}|"
-                class="area-filter-button px-3 py-1 rounded-full border text-sm bg-white text-gray-700 border-gray-300 hover:bg-gray-100">Area</button>
+    <div id="chore-filters" class="hidden md:block">
+        <div id="area-filter" class="flex flex-wrap gap-2 mb-2">
+            <button type="button" data-filter-area="ALL"
+                    class="area-filter-button px-3 py-1 rounded-full border text-sm bg-blue-600 text-white border-blue-600"
+                    onclick="filterByArea('ALL')">All</button>
+            <button th:each="a : ${areas}"
+                    type="button" th:attr="data-filter-area=${a.name()}"
+                    onclick="filterByArea(this.getAttribute('data-filter-area'))"
+                    th:text="|${a.emoji} ${a.displayName}|"
+                    class="area-filter-button px-3 py-1 rounded-full border text-sm bg-white text-gray-700 border-gray-300 hover:bg-gray-100">Area</button>
+        </div>
+
+        <div id="assignee-filter" class="flex flex-wrap gap-2 mb-4">
+            <button type="button" data-filter-assignee="ALL"
+                    class="assignee-filter-button px-3 py-1 rounded-full border text-sm bg-blue-600 text-white border-blue-600"
+                    onclick="filterByAssignee('ALL')">Everyone</button>
+            <button th:each="m : ${members}"
+                    type="button" th:attr="data-filter-assignee=${m.id}"
+                    onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))"
+                    th:text="${m.emoji != null ? m.emoji + ' ' + m.displayName : m.displayName}"
+                    class="assignee-filter-button px-3 py-1 rounded-full border text-sm bg-white text-gray-700 border-gray-300 hover:bg-gray-100">Member</button>
+            <button type="button" data-filter-assignee="NONE"
+                    onclick="filterByAssignee('NONE')"
+                    class="assignee-filter-button px-3 py-1 rounded-full border text-sm bg-white text-gray-700 border-gray-300 hover:bg-gray-100">Unassigned</button>
+        </div>
     </div>
 
     <div class="mb-6 overdue-section" data-section>

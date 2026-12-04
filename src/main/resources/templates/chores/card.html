@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="chore-card(chore, status)"
-     th:attr="data-area=${chore.area.name()}"
+     th:attr="data-area=${chore.area.name()},data-assignee=${chore.assignee != null ? chore.assignee.id : 'NONE'}"
      class="relative flex-1 min-w-[200px]">
     <div class="swipe-reveal-container relative overflow-hidden rounded-lg">
         <div th:attr="data-chore-id=${chore.id},data-chore-name=${chore.name},data-status=${status}"

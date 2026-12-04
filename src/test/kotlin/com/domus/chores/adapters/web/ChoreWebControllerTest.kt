@@ -195,6 +195,31 @@ class ChoreWebControllerTest {
                 .andExpect(content().string(containsString("❓ No Area")))
         }
 
+        @Test
+        fun `renders assignee filter with everyone members and unassigned`() {
+            mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("id=\"assignee-filter\"")))
+                .andExpect(content().string(containsString("data-filter-assignee=\"ALL\"")))
+                .andExpect(content().string(containsString(">Everyone</button>")))
+                .andExpect(content().string(containsString("data-filter-assignee=\"david\"")))
+                .andExpect(content().string(containsString("🙂 David")))
+                .andExpect(content().string(containsString("data-filter-assignee=\"partner\"")))
+                .andExpect(content().string(containsString("🌷 Partner")))
+                .andExpect(content().string(containsString("data-filter-assignee=\"NONE\"")))
+                .andExpect(content().string(containsString(">Unassigned</button>")))
+        }
+
+        @Test
+        fun `renders mobile filter toggle and collapsed filter wrapper`() {
+            mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("id=\"filter-toggle\"")))
+                .andExpect(content().string(containsString("aria-controls=\"chore-filters\"")))
+                .andExpect(content().string(containsString("aria-expanded=\"false\"")))
+                .andExpect(content().string(containsString("md:hidden")))
+                .andExpect(content().string(containsString("id=\"chore-filters\"")))
+                .andExpect(content().string(containsString("class=\"hidden md:block\"")))
+        }
+
     }
 
     @Nested
@@ -256,6 +281,20 @@ class ChoreWebControllerTest {
             mockMvc.perform(get("/chores"))
                 .andExpect(content().string(not(containsString(">David<"))))
                 .andExpect(content().string(not(containsString(">🙂<"))))
+        }
+
+        @Test
+        fun `cards expose the assignee id for filtering`() {
+            repository.save(createChore(name = "Assigned chore", assigneeId = "david"))
+
+            mockMvc.perform(get("/chores"))
+                .andExpect(content().string(containsString("data-assignee=\"david\"")))
+        }
+
+        @Test
+        fun `unassigned cards expose the none assignee for filtering`() {
+            mockMvc.perform(get("/chores"))
+                .andExpect(content().string(containsString("data-assignee=\"NONE\"")))
         }
     }
 
