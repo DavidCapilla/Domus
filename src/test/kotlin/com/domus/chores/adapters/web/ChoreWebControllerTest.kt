@@ -145,6 +145,30 @@ class ChoreWebControllerTest {
                 .andExpect(content().string(containsString("Overdue")))
         }
 
+        @Test
+        fun `renders area filter bar with all option`() {
+            mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("id=\"area-filter\"")))
+                .andExpect(content().string(containsString("data-filter-area=\"ALL\"")))
+                .andExpect(content().string(containsString(">All</button>")))
+        }
+
+        @Test
+        fun `renders a filter option per area`() {
+            mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("data-filter-area=\"KITCHEN\"")))
+                .andExpect(content().string(containsString("data-filter-area=\"BATHROOM\"")))
+                .andExpect(content().string(containsString("data-filter-area=\"ENTIRE_HOUSE\"")))
+                .andExpect(content().string(containsString("Entire house")))
+        }
+
+        @Test
+        fun `area filter excludes the no area option`() {
+            mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("data-filter-area=\"KITCHEN\"")))
+                .andExpect(content().string(not(containsString("data-filter-area=\"NONE\""))))
+        }
+
     }
 
     @Nested
