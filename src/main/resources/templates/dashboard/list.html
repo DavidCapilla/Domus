@@ -2,7 +2,18 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <div id="chore-list" th:fragment="chore-list">
-    <div class="mb-6 overdue-section">
+    <div id="area-filter" class="flex flex-wrap gap-2 mb-4">
+        <button type="button" data-filter-area="ALL"
+                class="area-filter-button px-3 py-1 rounded-full border text-sm bg-blue-600 text-white border-blue-600"
+                onclick="filterByArea('ALL')">All</button>
+        <button th:each="a : ${areas}"
+                type="button" th:attr="data-filter-area=${a.name()}"
+                onclick="filterByArea(this.getAttribute('data-filter-area'))"
+                th:text="|${a.emoji} ${a.displayName}|"
+                class="area-filter-button px-3 py-1 rounded-full border text-sm bg-white text-gray-700 border-gray-300 hover:bg-gray-100">Area</button>
+    </div>
+
+    <div class="mb-6 overdue-section" data-section>
         <h2 class="text-lg font-semibold mb-2">Overdue</h2>
         <div th:if="${dashboard.overdue.isEmpty()}" class="text-gray-500 italic py-2">No overdue chores</div>
         <div class="flex flex-wrap gap-3" th:if="${!dashboard.overdue.isEmpty()}">
@@ -12,7 +23,7 @@
         </div>
     </div>
 
-    <div class="mb-6">
+    <div class="mb-6" data-section>
         <h2 class="text-lg font-semibold mb-2">Due Today</h2>
         <div th:if="${dashboard.dueToday.isEmpty()}" class="text-gray-500 italic py-2">No chores due today</div>
         <div class="flex flex-wrap gap-3" th:if="${!dashboard.dueToday.isEmpty()}">
@@ -22,7 +33,7 @@
         </div>
     </div>
 
-    <div class="mb-6">
+    <div class="mb-6" data-section>
         <h2 class="text-lg font-semibold mb-2">Upcoming</h2>
         <div th:if="${dashboard.upcoming.isEmpty()}" class="text-gray-500 italic py-2">No upcoming chores</div>
         <div class="flex flex-wrap gap-3" th:if="${!dashboard.upcoming.isEmpty()}">

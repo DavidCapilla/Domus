@@ -38,7 +38,7 @@ enum class AreaDto(val displayName: String, val emoji: String) {
     LIVING_ROOM("Living room", "🛋️"),
     BEDROOM("Bedroom", "🛌"),
     ENTIRE_HOUSE("Entire house", "🏠"),
-    NONE("No Area", ""),
+    NONE("No Area", "❓"),
 }
 
 fun ScheduleDto.toDomain() = when (this) {
