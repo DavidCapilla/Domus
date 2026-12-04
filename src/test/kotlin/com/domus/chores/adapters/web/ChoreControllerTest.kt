@@ -64,7 +64,7 @@ class ChoreControllerTest {
     }
 
     @Test
-    fun `addChore with assignee exposes resolved assignee`() {
+    fun `addChore with assignee exposes the assigned household member`() {
         val dueDate = LocalDate.now().plusDays(14).toString()
         val json = """{"name":"Assigned chore","dueDate":"$dueDate","assigneeId":"david"}"""
 

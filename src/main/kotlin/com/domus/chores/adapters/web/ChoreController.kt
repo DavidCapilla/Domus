@@ -33,13 +33,13 @@ class ChoreController(
     private val updateChoreUseCase: UpdateChoreUseCase,
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
-    private val assignees: HouseholdMembersView,
+    private val householdMembers: HouseholdMembersView,
 ) {
 
     @GetMapping
     fun getChores(): List<ChoreResponse> {
         return listChoresUseCase.getChores()
-            .map { ChoreResponse.fromDomain(it, assignees) }
+            .map { ChoreResponse.fromDomain(it, householdMembers) }
     }
 
     @PostMapping
@@ -69,7 +69,7 @@ class ChoreController(
                 area = request.area.toDomain(),
                 assigneeId = request.assigneeId,
             ),
-            assignees = assignees,
+            householdMembers = householdMembers,
         )
     }
 

@@ -89,7 +89,7 @@ class ChoreIntegrationTest {
     }
 
     @Test
-    fun `getChores returns the resolved assignee`() {
+    fun `getChores returns the assigned household member`() {
         repository.save(createChore(name = "Assigned chore", assigneeId = "david"))
 
         val response = restTemplate.getForEntity("/api/chores", Array<ChoreResponse>::class.java)
