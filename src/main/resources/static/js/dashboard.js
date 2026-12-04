@@ -40,6 +40,14 @@ function confirmComplete(btn) {
     });
 }
 
+function rotateChore(btn) {
+    var choreId = btn.dataset.choreId;
+    htmx.ajax('POST', '/chores/' + choreId + '/rotate', {
+        target: '#chore-list',
+        swap: 'outerHTML'
+    });
+}
+
 function toggleDaysField(el) {
     var form = el ? el.closest('form') : document.querySelector('#add-chore-modal form');
     var field = form.querySelector('[name=days]');

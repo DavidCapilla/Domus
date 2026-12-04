@@ -97,6 +97,23 @@ class ChoreControllerTest {
     }
 
     @Test
+    fun `addChore with autoRotate persists the flag`() {
+        val dueDate = LocalDate.now().plusDays(14).toString()
+        val json = """{"name":"Rotating chore","dueDate":"$dueDate","assigneeId":"david","autoRotate":true}"""
+
+        mockMvc.perform(
+            post("/api/chores")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json)
+        )
+            .andExpect(status().isOk)
+
+        mockMvc.perform(get("/api/chores"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[?(@.name=='Rotating chore')].autoRotate").value(true))
+    }
+
+    @Test
     fun `addChore returns 409 for duplicate chore`() {
         val dueDate = LocalDate.now().plusDays(21).toString()
         val json = """{"name":"Placeholder chore","dueDate":"$dueDate"}"""
@@ -134,6 +151,22 @@ class ChoreControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json)
         )
+            .andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `rotateChore advances the assignee`() {
+        val chore = repository.allChores.first()
+        repository.update(chore.copy(assigneeId = "david"))
+
+        mockMvc.perform(post("/api/chores/{id}/rotate", chore.id))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.assignee.id").value("partner"))
+    }
+
+    @Test
+    fun `rotateChore returns 404 for a missing chore`() {
+        mockMvc.perform(post("/api/chores/{id}/rotate", "00000000-0000-0000-0000-000000000000"))
             .andExpect(status().isNotFound)
     }
 

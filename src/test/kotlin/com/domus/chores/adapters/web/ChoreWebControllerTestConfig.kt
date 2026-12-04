@@ -6,6 +6,7 @@ import com.domus.chores.application.DeleteChoreUseCase
 import com.domus.chores.application.GetChoreUseCase
 import com.domus.chores.application.GetDashboardUseCase
 import com.domus.chores.application.ListChoresUseCase
+import com.domus.chores.application.RotateChoreUseCase
 import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.core.ChoreRepository
 import com.domus.chores.core.HouseholdMembers
@@ -51,8 +52,12 @@ class ChoreWebControllerTestConfig {
         UpdateChoreUseCase(repo, members)
 
     @Bean
-    fun completeChoreUseCase(repo: ChoreRepository): CompleteChoreUseCase =
-        CompleteChoreUseCase(repo)
+    fun rotateChoreUseCase(repo: ChoreRepository, members: HouseholdMembers): RotateChoreUseCase =
+        RotateChoreUseCase(repo, members)
+
+    @Bean
+    fun completeChoreUseCase(repo: ChoreRepository, members: HouseholdMembers): CompleteChoreUseCase =
+        CompleteChoreUseCase(repo, members)
 
     @Bean
     fun deleteChoreUseCase(repo: ChoreRepository): DeleteChoreUseCase =

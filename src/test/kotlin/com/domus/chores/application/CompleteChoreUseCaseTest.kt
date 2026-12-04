@@ -1,5 +1,6 @@
 package com.domus.chores.application
 
+import com.domus.chores.FakeHouseholdMembers
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.ChoreRepository
 import com.domus.chores.core.CompletionOutcome
@@ -20,7 +21,7 @@ import java.util.UUID
 class CompleteChoreUseCaseTest {
 
     private val repository = mock<ChoreRepository>()
-    private val useCase = CompleteChoreUseCase(repository)
+    private val useCase = CompleteChoreUseCase(repository, FakeHouseholdMembers())
 
     @Test
     fun `completeChore deletes one-time chore`() {
@@ -48,6 +49,23 @@ class CompleteChoreUseCaseTest {
         assertEquals(LocalDate.now().plusDays(3), continued.chore.dueDate)
         verify(repository, never()).delete(any())
         verify(repository).update(continued.chore)
+    }
+
+    @Test
+    fun `completeChore persists the rotated assignee when autoRotate is enabled`() {
+        val chore = createChore(
+            name = "Water plants",
+            schedule = Schedule.EveryNDays(3),
+            assigneeId = "david",
+            autoRotate = true,
+        )
+        whenever(repository.findById(chore.id)).doReturn(chore)
+        whenever(repository.update(any())).doReturn(true)
+
+        val outcome = useCase.completeChore(chore.id) as CompletionOutcome.Continued
+
+        assertEquals("partner", outcome.chore.assigneeId)
+        verify(repository).update(outcome.chore)
     }
 
     @Test
