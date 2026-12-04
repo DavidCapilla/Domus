@@ -9,3 +9,13 @@ domus:
   persistence:
     csv:
       path: ./data/chores.csv
+  household:
+    members:
+      - id: david
+        display-name: David
+        emoji: "🙂"
+        color: "#2563eb"
+      - id: partner
+        display-name: Partner
+        emoji: "🌷"
+        color: "#db2777"
