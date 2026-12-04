@@ -28,6 +28,7 @@ class CreateChoreUseCase(
         schedule: Schedule,
         area: Area,
         assigneeId: String? = null,
+        autoRotate: Boolean = false,
     ) {
         val resolvedAssigneeId = householdMembers.requireKnownAssignee(assigneeId)
         if (choreRepository.findByName(ChoreName.of(name)) != null) {
@@ -41,27 +42,30 @@ class CreateChoreUseCase(
             schedule = schedule,
             area = area,
             assigneeId = resolvedAssigneeId,
+            autoRotate = autoRotate,
         )
         if (!choreRepository.save(chore)) {
             log.warn(
-                "Chore not created, try again [id={}, name={}, dueDate={}, schedule={}, area={}, assigneeId={}]",
+                "Chore not created, try again [id={}, name={}, dueDate={}, schedule={}, area={}, assigneeId={}, autoRotate={}]",
                 chore.id,
                 chore.name.value,
                 chore.dueDate,
                 chore.schedule,
                 chore.area,
                 chore.assigneeId,
+                chore.autoRotate,
             )
             throw ChoreAlreadyExistsException(name)
         }
         log.info(
-            "Chore created [id={}, name={}, dueDate={}, schedule={}, area={}, assigneeId={}]",
+            "Chore created [id={}, name={}, dueDate={}, schedule={}, area={}, assigneeId={}, autoRotate={}]",
             chore.id,
             chore.name.value,
             chore.dueDate,
             chore.schedule,
             chore.area,
             chore.assigneeId,
+            chore.autoRotate,
         )
     }
 }

@@ -13,6 +13,7 @@ data class ChoreForm(
     val days: String? = null,
     val area: AreaDto = AreaDto.NONE,
     val assigneeId: String? = null,
+    val autoRotate: Boolean? = null,
 )
 
 data class ChoreUpdateForm(
@@ -23,6 +24,7 @@ data class ChoreUpdateForm(
     val days: String? = null,
     val area: AreaDto = AreaDto.NONE,
     val assigneeId: String? = null,
+    val autoRotate: Boolean? = null,
 )
 
 private fun parseSchedule(scheduleType: String, days: String?): Schedule {

@@ -2,6 +2,7 @@ package com.domus.chores.adapters.persistence
 
 import com.domus.chores.core.ChoreRepository
 import com.domus.chores.core.ChoreRepositoryContract
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -37,5 +38,6 @@ class CsvChoreRepositoryTest : ChoreRepositoryContract() {
         val chore = repository.findById(id)!!
 
         assertNull(chore.assigneeId)
+        assertEquals(false, chore.autoRotate)
     }
 }

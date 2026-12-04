@@ -10,6 +10,7 @@ data class Chore(
     val schedule: Schedule,
     val area: Area = Area.NONE,
     val assigneeId: String? = null,
+    val autoRotate: Boolean = false,
 ) {
     fun complete(on: LocalDate): CompletionOutcome = when (schedule) {
         is Schedule.OneTime -> CompletionOutcome.Finished

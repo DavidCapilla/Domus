@@ -5,6 +5,7 @@ import com.domus.chores.core.ChoreName
 import com.domus.chores.createChore
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -84,6 +85,13 @@ class ChoreWebControllerTest {
                 .andExpect(content().string(containsString("🙂 David")))
                 .andExpect(content().string(containsString("value=\"partner\"")))
                 .andExpect(content().string(containsString("🌷 Partner")))
+        }
+
+        @Test
+        fun `add form has an auto rotate checkbox`() {
+            mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("name=\"autoRotate\"")))
+                .andExpect(content().string(containsString("Rotate assignee on completion")))
         }
 
         @Test
@@ -298,6 +306,23 @@ class ChoreWebControllerTest {
         }
 
         @Test
+        fun `creates a chore with auto rotate`() {
+            mockMvc.perform(
+                post("/chores")
+                    .param("name", "Rotating chore")
+                    .param("dueDate", "2026-06-20")
+                    .param("scheduleType", "every_n_days")
+                    .param("days", "3")
+                    .param("area", Area.NONE.name)
+                    .param("assigneeId", "david")
+                    .param("autoRotate", "on")
+            )
+                .andExpect(status().isOk)
+
+            assertTrue(repository.findByName(ChoreName.of("Rotating chore"))!!.autoRotate)
+        }
+
+        @Test
         fun `returns error for unknown assignee`() {
             mockMvc.perform(
                 post("/chores")
@@ -424,6 +449,16 @@ class ChoreWebControllerTest {
         }
 
         @Test
+        fun `edit form checks auto rotate when enabled`() {
+            repository.save(createChore(name = "Rotating edit", autoRotate = true))
+            val id = repository.findByName(ChoreName.of("Rotating edit"))!!.id
+
+            mockMvc.perform(get("/chores/{id}/edit", id))
+                .andExpect(content().string(containsString("name=\"autoRotate\"")))
+                .andExpect(content().string(containsString("checked=\"checked\"")))
+        }
+
+        @Test
         fun `edit form preselects the current assignee`() {
             repository.save(createChore(name = "Assigned edit", assigneeId = "partner"))
             val id = repository.findByName(ChoreName.of("Assigned edit"))!!.id
@@ -471,6 +506,23 @@ class ChoreWebControllerTest {
                     .param("area", Area.NONE.name)
             )
                 .andExpect(header().string("HX-Trigger", containsString("Name is required")))
+        }
+
+        @Test
+        fun `updates chore auto rotate`() {
+            val id = repository.allChores.first().id
+            mockMvc.perform(
+                put("/chores/{id}", id)
+                    .param("name", "Placeholder chore")
+                    .param("dueDate", "2026-06-25")
+                    .param("scheduleType", "every_n_days")
+                    .param("days", "3")
+                    .param("area", Area.NONE.name)
+                    .param("autoRotate", "on")
+            )
+                .andExpect(status().isOk)
+
+            assertTrue(repository.findById(id)!!.autoRotate)
         }
 
         @Test
