@@ -40,7 +40,7 @@ class ChoreIntegrationTest {
     }
 
     @Test
-    fun `saves a chore with an assignee in csv`() {
+    fun `saves a chore with an assignee`() {
         repository.save(createChore(name = "Assigned chore", assigneeId = "david"))
 
         val saved = repository.findByName(ChoreName.of("Assigned chore"))
