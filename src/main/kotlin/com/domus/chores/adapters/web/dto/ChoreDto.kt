@@ -87,6 +87,7 @@ data class ChoreRequest(
     val schedule: ScheduleDto = ScheduleDto.OneTime,
     val area: AreaDto = AreaDto.NONE,
     val assigneeId: String? = null,
+    val autoRotate: Boolean = false,
 )
 
 data class ChoreResponse(
@@ -96,6 +97,7 @@ data class ChoreResponse(
     val schedule: ScheduleDto,
     val area: AreaDto,
     val assignee: HouseholdMemberDto?,
+    val autoRotate: Boolean,
 ) {
     companion object {
         fun fromDomain(chore: Chore, householdMembers: HouseholdMembersView) = ChoreResponse(
@@ -105,6 +107,7 @@ data class ChoreResponse(
             schedule = chore.schedule.toDto(),
             area = chore.area.toDto(),
             assignee = chore.assigneeId?.let(householdMembers::byId),
+            autoRotate = chore.autoRotate,
         )
     }
 }

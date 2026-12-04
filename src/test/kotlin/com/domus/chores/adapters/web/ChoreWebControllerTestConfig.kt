@@ -56,8 +56,8 @@ class ChoreWebControllerTestConfig {
         RotateChoreUseCase(repo, members)
 
     @Bean
-    fun completeChoreUseCase(repo: ChoreRepository): CompleteChoreUseCase =
-        CompleteChoreUseCase(repo)
+    fun completeChoreUseCase(repo: ChoreRepository, members: HouseholdMembers): CompleteChoreUseCase =
+        CompleteChoreUseCase(repo, members)
 
     @Bean
     fun deleteChoreUseCase(repo: ChoreRepository): DeleteChoreUseCase =

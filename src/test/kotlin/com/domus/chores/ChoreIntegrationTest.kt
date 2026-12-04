@@ -118,6 +118,52 @@ class ChoreIntegrationTest {
         assertThat(repository.findById(id)!!.dueDate).isEqualTo(LocalDate.now().plusDays(7))
     }
 
+    @Test
+    fun `completeChore auto rotates the assignee when enabled`() {
+        repository.save(
+            createChore(
+                name = "Rotating task",
+                schedule = Schedule.EveryNDays(7),
+                assigneeId = "david",
+                autoRotate = true,
+            )
+        )
+        val id = repository.findByName(ChoreName.of("Rotating task"))!!.id
+
+        val response = restTemplate.exchange(
+            "/api/chores/{id}/complete",
+            HttpMethod.POST,
+            null,
+            String::class.java,
+            id,
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(repository.findById(id)!!.assigneeId).isEqualTo("partner")
+    }
+
+    @Test
+    fun `completeChore keeps the assignee when auto rotate is disabled`() {
+        repository.save(
+            createChore(
+                name = "Non rotating task",
+                schedule = Schedule.EveryNDays(7),
+                assigneeId = "david",
+            )
+        )
+        val id = repository.findByName(ChoreName.of("Non rotating task"))!!.id
+
+        restTemplate.exchange(
+            "/api/chores/{id}/complete",
+            HttpMethod.POST,
+            null,
+            String::class.java,
+            id,
+        )
+
+        assertThat(repository.findById(id)!!.assigneeId).isEqualTo("david")
+    }
+
     private fun chores(): List<ChoreResponse> =
         restTemplate.getForEntity("/api/chores", Array<ChoreResponse>::class.java).body!!.toList()
 

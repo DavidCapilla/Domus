@@ -55,6 +55,10 @@
                     th:selected="${chore.assignee != null and chore.assignee.id == m.id}"></option>
         </select>
     </div>
+    <label class="flex items-center gap-2 cursor-pointer py-1">
+        <input type="checkbox" name="autoRotate" th:checked="${chore.autoRotate}" class="accent-blue-600">
+        <span>Rotate assignee on completion</span>
+    </label>
     <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeEditModal()"
                 class="p-2 border rounded hover:bg-gray-100">Cancel</button>

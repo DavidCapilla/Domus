@@ -14,6 +14,7 @@ fun createChore(
     schedule: Schedule = Schedule.OneTime,
     area: Area = Area.NONE,
     assigneeId: String? = null,
+    autoRotate: Boolean = false,
 ): Chore = Chore(
     id = id,
     name = ChoreName.of(name),
@@ -21,4 +22,5 @@ fun createChore(
     schedule = schedule,
     area = area,
     assigneeId = assigneeId,
+    autoRotate = autoRotate,
 )

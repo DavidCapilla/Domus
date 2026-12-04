@@ -80,6 +80,7 @@ class ChoreWebController(
                 schedule = schedule,
                 area = form.area.toDomain(),
                 assigneeId = form.assigneeId,
+                autoRotate = form.autoRotate ?: false,
             )
         } catch (e: ChoreAlreadyExistsException) {
             toast(response, "A chore with this name already exists")
@@ -141,6 +142,7 @@ class ChoreWebController(
                 schedule = schedule,
                 area = form.area.toDomain(),
                 assigneeId = form.assigneeId,
+                autoRotate = form.autoRotate ?: false,
             )
         } catch (e: ChoreAlreadyExistsException) {
             toast(response, "A chore with this name already exists")

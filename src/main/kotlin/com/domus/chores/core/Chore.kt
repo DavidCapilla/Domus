@@ -10,12 +10,8 @@ data class Chore(
     val schedule: Schedule,
     val area: Area = Area.NONE,
     val assigneeId: String? = null,
-) {
-    fun complete(on: LocalDate): CompletionOutcome = when (schedule) {
-        is Schedule.OneTime -> CompletionOutcome.Finished
-        is Schedule.EveryNDays -> CompletionOutcome.Continued(copy(dueDate = on.plusDays(schedule.days.toLong())))
-    }
-}
+    val autoRotate: Boolean = false,
+)
 
 data class ChoreName private constructor(val value: String) {
 

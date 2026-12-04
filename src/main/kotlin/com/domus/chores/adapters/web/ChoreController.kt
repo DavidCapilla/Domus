@@ -52,6 +52,7 @@ class ChoreController(
             schedule = request.schedule.toDomain(),
             area = request.area.toDomain(),
             assigneeId = request.assigneeId,
+            autoRotate = request.autoRotate,
         )
     }
 
@@ -74,6 +75,7 @@ class ChoreController(
                 schedule = request.schedule.toDomain(),
                 area = request.area.toDomain(),
                 assigneeId = request.assigneeId,
+                autoRotate = request.autoRotate,
             ),
             householdMembers = householdMembers,
         )

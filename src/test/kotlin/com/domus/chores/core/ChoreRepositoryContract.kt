@@ -115,6 +115,24 @@ abstract class ChoreRepositoryContract {
     }
 
     @Test
+    fun `save and findById preserve autoRotate`() {
+        val saved = createChore(name = "Clean kitchen", autoRotate = true)
+        repository.save(saved)
+
+        assertEquals(true, repository.findById(saved.id)!!.autoRotate)
+    }
+
+    @Test
+    fun `update changes autoRotate`() {
+        val saved = createChore(name = "Clean kitchen", autoRotate = true)
+        repository.save(saved)
+
+        assertTrue(repository.update(saved.copy(autoRotate = false)))
+
+        assertEquals(false, repository.findById(saved.id)!!.autoRotate)
+    }
+
+    @Test
     fun `update changes the assignee`() {
         val saved = createChore(name = "Clean kitchen", assigneeId = "david")
         repository.save(saved)
