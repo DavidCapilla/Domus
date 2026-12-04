@@ -164,10 +164,10 @@ class ChoreWebControllerTest {
         }
 
         @Test
-        fun `area filter excludes the no area option`() {
+        fun `area filter includes the no area option`() {
             mockMvc.perform(get("/"))
-                .andExpect(content().string(containsString("data-filter-area=\"KITCHEN\"")))
-                .andExpect(content().string(not(containsString("data-filter-area=\"NONE\""))))
+                .andExpect(content().string(containsString("data-filter-area=\"NONE\"")))
+                .andExpect(content().string(containsString("❓ No Area")))
         }
 
     }
