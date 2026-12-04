@@ -17,12 +17,12 @@ class HouseholdMembersConfigTest {
         val members = householdMembers.all()
 
         assertThat(members.map { it.id }).containsExactly("david", "partner")
-        assertThat(members.map { it.displayName }).containsExactly("David", "Partner")
+        assertThat(members.map { it.name }).containsExactly("David", "Partner")
     }
 
     @Test
     fun `finds a member by id`() {
-        assertThat(householdMembers.byId("david")!!.displayName).isEqualTo("David")
+        assertThat(householdMembers.byId("david")!!.name).isEqualTo("David")
         assertThat(householdMembers.byId("unknown")).isNull()
     }
 }
