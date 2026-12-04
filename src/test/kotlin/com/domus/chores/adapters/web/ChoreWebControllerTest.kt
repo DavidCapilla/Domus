@@ -76,6 +76,17 @@ class ChoreWebControllerTest {
         }
 
         @Test
+        fun `add form has assignee select with members and unassigned default`() {
+            mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("name=\"assigneeId\"")))
+                .andExpect(content().string(containsString(">Unassigned</option>")))
+                .andExpect(content().string(containsString("value=\"david\"")))
+                .andExpect(content().string(containsString("🙂 David")))
+                .andExpect(content().string(containsString("value=\"partner\"")))
+                .andExpect(content().string(containsString("🌷 Partner")))
+        }
+
+        @Test
         fun `days field defaults to 7 and is hidden by default`() {
             mockMvc.perform(get("/"))
                 .andExpect(content().string(containsString("value=\"7\"")))
@@ -221,6 +232,23 @@ class ChoreWebControllerTest {
                 .andExpect(content().string(not(containsString(">No Area<"))))
                 .andExpect(content().string(not(containsString(">🔪<"))))
         }
+
+        @Test
+        fun `card shows the assignee when assigned`() {
+            repository.save(createChore(name = "Assigned chore", assigneeId = "david"))
+
+            mockMvc.perform(get("/chores"))
+                .andExpect(content().string(containsString("Assigned chore")))
+                .andExpect(content().string(containsString(">🙂<")))
+                .andExpect(content().string(containsString(">David<")))
+        }
+
+        @Test
+        fun `card does not show an assignee when unassigned`() {
+            mockMvc.perform(get("/chores"))
+                .andExpect(content().string(not(containsString(">David<"))))
+                .andExpect(content().string(not(containsString(">🙂<"))))
+        }
     }
 
     @Nested
@@ -252,6 +280,35 @@ class ChoreWebControllerTest {
             )
                 .andExpect(status().isOk)
                 .andExpect(content().string(containsString("Recurring chore")))
+        }
+
+        @Test
+        fun `creates chore assigned to a member`() {
+            mockMvc.perform(
+                post("/chores")
+                    .param("name", "New assigned chore")
+                    .param("dueDate", "2026-06-20")
+                    .param("scheduleType", "one_time")
+                    .param("area", Area.NONE.name)
+                    .param("assigneeId", "david")
+            )
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("New assigned chore")))
+                .andExpect(content().string(containsString(">David<")))
+        }
+
+        @Test
+        fun `returns error for unknown assignee`() {
+            mockMvc.perform(
+                post("/chores")
+                    .param("name", "Bad assignee chore")
+                    .param("dueDate", "2026-06-20")
+                    .param("scheduleType", "one_time")
+                    .param("area", Area.NONE.name)
+                    .param("assigneeId", "unknown")
+            )
+                .andExpect(status().isOk)
+                .andExpect(header().string("HX-Trigger", containsString("Unknown assignee")))
         }
 
         @Test
@@ -367,6 +424,17 @@ class ChoreWebControllerTest {
         }
 
         @Test
+        fun `edit form preselects the current assignee`() {
+            repository.save(createChore(name = "Assigned edit", assigneeId = "partner"))
+            val id = repository.findByName(ChoreName.of("Assigned edit"))!!.id
+
+            mockMvc.perform(get("/chores/{id}/edit", id))
+                .andExpect(content().string(containsString("name=\"assigneeId\"")))
+                .andExpect(content().string(containsString("value=\"partner\"")))
+                .andExpect(content().string(containsString("selected=\"selected\">🌷 Partner</option>")))
+        }
+
+        @Test
         fun `returns error message for non-existent chore`() {
             mockMvc.perform(get("/chores/{id}/edit", "00000000-0000-0000-0000-000000000000"))
                 .andExpect(status().isOk)
@@ -403,6 +471,21 @@ class ChoreWebControllerTest {
                     .param("area", Area.NONE.name)
             )
                 .andExpect(header().string("HX-Trigger", containsString("Name is required")))
+        }
+
+        @Test
+        fun `updates chore assignee`() {
+            val id = repository.allChores.first().id
+            mockMvc.perform(
+                put("/chores/{id}", id)
+                    .param("name", "Placeholder chore")
+                    .param("dueDate", "2026-06-25")
+                    .param("scheduleType", "one_time")
+                    .param("area", Area.NONE.name)
+                    .param("assigneeId", "partner")
+            )
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString(">Partner<")))
         }
 
         @Test
@@ -450,6 +533,25 @@ class ChoreWebControllerTest {
             mockMvc.perform(get("/chores/{id}/detail", id))
                 .andExpect(content().string(containsString("Area")))
                 .andExpect(content().string(containsString("Kitchen")))
+        }
+
+        @Test
+        fun `detail shows the assignee when assigned`() {
+            repository.save(createChore(name = "Assigned detail", assigneeId = "david"))
+            val id = repository.findByName(ChoreName.of("Assigned detail"))!!.id
+
+            mockMvc.perform(get("/chores/{id}/detail", id))
+                .andExpect(content().string(containsString("Assignee")))
+                .andExpect(content().string(containsString("David")))
+        }
+
+        @Test
+        fun `detail shows unassigned when no assignee is set`() {
+            val id = repository.allChores.first().id
+
+            mockMvc.perform(get("/chores/{id}/detail", id))
+                .andExpect(content().string(containsString("Assignee")))
+                .andExpect(content().string(containsString("Unassigned")))
         }
 
         @Test

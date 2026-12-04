@@ -1,6 +1,7 @@
 package com.domus.chores.adapters.web
 
 import com.domus.chores.adapters.web.dto.AreaDto
+import com.domus.chores.adapters.web.dto.HouseholdMemberDto
 import com.domus.chores.adapters.web.dto.ChoreResponse
 import com.domus.chores.adapters.web.dto.DashboardResponse
 import com.domus.chores.adapters.web.dto.toDomain
@@ -12,6 +13,7 @@ import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.application.GetDashboardUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
+import com.domus.chores.core.UnknownAssigneeException
 import jakarta.servlet.http.HttpServletResponse
 import java.time.LocalDate
 import java.util.UUID
@@ -44,6 +46,9 @@ class ChoreWebController(
     @ModelAttribute("areas")
     fun areas(): Array<AreaDto> = AreaDto.entries.toTypedArray()
 
+    @ModelAttribute("members")
+    fun members(): List<HouseholdMemberDto> = householdMembers.all()
+
     @GetMapping("/")
     fun index(): String = "dashboard/page"
 
@@ -67,9 +72,19 @@ class ChoreWebController(
             return "dashboard/list :: chore-list"
         }
         try {
-            createChoreUseCase.addChore(name = form.name, dueDate = form.dueDate, schedule = schedule, area = form.area.toDomain())
+            createChoreUseCase.addChore(
+                name = form.name,
+                dueDate = form.dueDate,
+                schedule = schedule,
+                area = form.area.toDomain(),
+                assigneeId = form.assigneeId,
+            )
         } catch (e: ChoreAlreadyExistsException) {
             toast(response, "A chore with this name already exists")
+            model.addAttribute("dashboard", dashboard())
+            return "dashboard/list :: chore-list"
+        } catch (e: UnknownAssigneeException) {
+            toast(response, "Unknown assignee")
             model.addAttribute("dashboard", dashboard())
             return "dashboard/list :: chore-list"
         }
@@ -123,6 +138,7 @@ class ChoreWebController(
                 dueDate = form.dueDate,
                 schedule = schedule,
                 area = form.area.toDomain(),
+                assigneeId = form.assigneeId,
             )
         } catch (e: ChoreAlreadyExistsException) {
             toast(response, "A chore with this name already exists")
@@ -130,6 +146,10 @@ class ChoreWebController(
             return "dashboard/list :: chore-list"
         } catch (e: ChoreNotFoundException) {
             toast(response, "Chore not found.")
+            model.addAttribute("dashboard", dashboard())
+            return "dashboard/list :: chore-list"
+        } catch (e: UnknownAssigneeException) {
+            toast(response, "Unknown assignee")
             model.addAttribute("dashboard", dashboard())
             return "dashboard/list :: chore-list"
         }
