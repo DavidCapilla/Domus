@@ -12,7 +12,7 @@
             <div class="flex flex-col gap-2">
                 <!-- Header -->
                 <div class="flex items-start gap-2">
-                    <div class="flex flex-col items-center gap-1 shrink-0">
+                    <div class="flex flex-col items-start gap-1 shrink-0">
                         <th:block th:replace="~{chores/schedule-icon :: schedule-icon(chore=${chore})}"></th:block>
                         <span class="text-sm leading-none"
                               th:if="${chore.area.name() != 'NONE'}"
