@@ -9,6 +9,7 @@ data class Chore(
     val dueDate: LocalDate,
     val schedule: Schedule,
     val area: Area = Area.NONE,
+    val assigneeId: String? = null,
 ) {
     fun complete(on: LocalDate): CompletionOutcome = when (schedule) {
         is Schedule.OneTime -> CompletionOutcome.Finished

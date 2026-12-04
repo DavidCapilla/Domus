@@ -6,6 +6,7 @@ import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreName
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.ChoreRepository
+import com.domus.chores.core.HouseholdMembers
 import com.domus.chores.core.Schedule
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -13,7 +14,10 @@ import java.time.LocalDate
 import java.util.UUID
 
 @Service
-class UpdateChoreUseCase(val choreRepository: ChoreRepository) {
+class UpdateChoreUseCase(
+    val choreRepository: ChoreRepository,
+    private val householdMembers: HouseholdMembers,
+) {
 
     companion object {
         private val log = LoggerFactory.getLogger(UpdateChoreUseCase::class.java)
@@ -25,7 +29,9 @@ class UpdateChoreUseCase(val choreRepository: ChoreRepository) {
         dueDate: LocalDate,
         schedule: Schedule,
         area: Area,
+        assigneeId: String? = null,
     ): Chore {
+        val resolvedAssigneeId = householdMembers.requireKnownAssignee(assigneeId)
         val choreName = ChoreName.of(name)
         val existing = choreRepository.findById(id)
         if (existing == null) {
@@ -38,15 +44,16 @@ class UpdateChoreUseCase(val choreRepository: ChoreRepository) {
             throw ChoreAlreadyExistsException(name)
         }
 
-        val updated = Chore(existing.id, choreName, dueDate, schedule, area)
+        val updated = Chore(existing.id, choreName, dueDate, schedule, area, resolvedAssigneeId)
         choreRepository.update(updated)
         log.info(
-            "Chore updated [id={}, newName={}, dueDate={}, schedule={}, area={}]",
+            "Chore updated [id={}, newName={}, dueDate={}, schedule={}, area={}, assigneeId={}]",
             id,
             name,
             dueDate,
             schedule,
             area,
+            resolvedAssigneeId,
         )
         return updated
     }

@@ -5,6 +5,8 @@ import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreName
 import com.domus.chores.core.ChoreRepository
 import com.domus.chores.core.Schedule
+import com.domus.chores.core.UnknownAssigneeException
+import com.domus.chores.FakeHouseholdMembers
 import com.domus.chores.createChore
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -19,7 +21,7 @@ import java.time.LocalDate
 class CreateChoreUseCaseTest {
 
     private val repository = mock<ChoreRepository>()
-    private val useCase = CreateChoreUseCase(repository)
+    private val useCase = CreateChoreUseCase(repository, FakeHouseholdMembers())
     private val dueDate = LocalDate.now().plusDays(3)
 
     @Test
@@ -44,6 +46,23 @@ class CreateChoreUseCaseTest {
             chore.name == ChoreName.of("Clean kitchen")
                     && chore.area == Area.KITCHEN
         })
+    }
+
+    @Test
+    fun `addChore saves assignee when it is known`() {
+        whenever(repository.findByName(ChoreName.of("Clean kitchen"))).doReturn(null)
+        whenever(repository.save(any())).doReturn(true)
+
+        useCase.addChore("Clean kitchen", dueDate, Schedule.OneTime, Area.NONE, "david")
+
+        verify(repository).save(argThat { chore -> chore.assigneeId == "david" })
+    }
+
+    @Test
+    fun `addChore throws when assignee is unknown`() {
+        assertThrows(UnknownAssigneeException::class.java) {
+            useCase.addChore("Clean kitchen", dueDate, Schedule.OneTime, Area.NONE, "unknown")
+        }
     }
 
     @Test

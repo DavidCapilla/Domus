@@ -22,7 +22,7 @@ class CsvChoreRepository(
         return Files.readAllLines(csvPath).drop(1)
             .filter { it.isNotBlank() }
             .map { line ->
-                val parts = line.split(",", limit = 5)
+                val parts = line.split(",", limit = 6)
                 Chore(
                     id = UUID.fromString(parts[0]),
                     name = ChoreName.of(parts[1]),
@@ -36,6 +36,7 @@ class CsvChoreRepository(
                         else -> error("Unknown schedule type: ${parts[3]}")
                     },
                     area = Area.valueOf(parts[4]),
+                    assigneeId = parts.getOrNull(5)?.takeIf { it.isNotBlank() },
                 )
             }
     }
@@ -43,7 +44,7 @@ class CsvChoreRepository(
     private fun writeAll(chores: List<Chore>) {
         val dir = csvPath.parent
         if (dir != null && !Files.exists(dir)) Files.createDirectories(dir)
-        val lines = mutableListOf("id,name,dueDate,scheduleType,area")
+        val lines = mutableListOf("id,name,dueDate,scheduleType,area,assignee")
         lines.addAll(chores.map { it.toCsvLine() })
         Files.write(csvPath, lines)
     }
@@ -53,7 +54,14 @@ class CsvChoreRepository(
             is Schedule.OneTime -> "one_time"
             is Schedule.EveryNDays -> "every_n_days(${s.days})"
         }
-        return listOf(id.toString(), name.value, dueDate.toString(), scheduleType, area.name).joinToString(",")
+        return listOf(
+            id.toString(),
+            name.value,
+            dueDate.toString(),
+            scheduleType,
+            area.name,
+            assigneeId.orEmpty(),
+        ).joinToString(",")
     }
 
     @Synchronized
