@@ -1,10 +1,10 @@
 package com.domus.chores.application
 
+import com.domus.chores.core.ChoreCompletion
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.ChoreRepository
 import com.domus.chores.core.CompletionOutcome
 import com.domus.chores.core.HouseholdMembers
-import com.domus.chores.core.nextAssignee
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.time.LocalDate
@@ -26,7 +26,7 @@ class CompleteChoreUseCase(
             log.warn("Chore not found for completion [id={}]", id)
             throw ChoreNotFoundException(id)
         }
-        val outcome = chore.complete(LocalDate.now())
+        val outcome = ChoreCompletion.complete(chore, LocalDate.now(), householdMembers.all())
         return when (outcome) {
             is CompletionOutcome.Finished -> {
                 choreRepository.delete(id)
@@ -34,20 +34,14 @@ class CompleteChoreUseCase(
                 outcome
             }
             is CompletionOutcome.Continued -> {
-                val nextChore = if (chore.autoRotate) {
-                    val next = nextAssignee(chore.assigneeId, householdMembers.all())
-                    outcome.chore.copy(assigneeId = next?.id)
-                } else {
-                    outcome.chore
-                }
-                choreRepository.update(nextChore)
+                choreRepository.update(outcome.chore)
                 log.info(
                     "Chore completed and rescheduled [id={}, nextDueDate={}, assigneeId={}]",
                     id,
-                    nextChore.dueDate,
-                    nextChore.assigneeId,
+                    outcome.chore.dueDate,
+                    outcome.chore.assigneeId,
                 )
-                CompletionOutcome.Continued(nextChore)
+                outcome
             }
         }
     }

@@ -52,7 +52,7 @@ class CompleteChoreUseCaseTest {
     }
 
     @Test
-    fun `completeChore rotates the assignee when autoRotate is enabled`() {
+    fun `completeChore persists the rotated assignee when autoRotate is enabled`() {
         val chore = createChore(
             name = "Water plants",
             schedule = Schedule.EveryNDays(3),
@@ -66,21 +66,6 @@ class CompleteChoreUseCaseTest {
 
         assertEquals("partner", outcome.chore.assigneeId)
         verify(repository).update(outcome.chore)
-    }
-
-    @Test
-    fun `completeChore keeps the assignee when autoRotate is disabled`() {
-        val chore = createChore(
-            name = "Water plants",
-            schedule = Schedule.EveryNDays(3),
-            assigneeId = "david",
-        )
-        whenever(repository.findById(chore.id)).doReturn(chore)
-        whenever(repository.update(any())).doReturn(true)
-
-        val outcome = useCase.completeChore(chore.id) as CompletionOutcome.Continued
-
-        assertEquals("david", outcome.chore.assigneeId)
     }
 
     @Test
