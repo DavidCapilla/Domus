@@ -4,16 +4,16 @@ Durable project documentation. All documents are written in English.
 
 ## Map
 
-| Path | Purpose | Language | Owner |
-| --- | --- | --- | --- |
-| [AGENTS.md](../AGENTS.md) | Team rules, workflow, and conventions | English | Maintainers |
-| [README.md](README.md) | This docs map and ownership rules | English | Maintainers |
-| [scripts/check-md-links.py](../scripts/check-md-links.py) | Relative Markdown link checker | English | Maintainers |
-| `prds/` | Product requirements (#128) | English | Product |
-| `adrs/` | Architecture decisions (#127) | English | Engineering |
-| `../.github/ISSUE_TEMPLATE/` | Issue forms (#129) | English | Maintainers |
-| `../.github/pull_request_template.md` | Pull request template (#129) | English | Maintainers |
-| `../skills/` | Portable agent skills (#130) | English | Maintainers |
+| Path | Purpose |
+| --- | --- |
+| [AGENTS.md](../AGENTS.md) | Team rules, workflow, and conventions |
+| [README.md](README.md) | This docs map and ownership rules |
+| [scripts/check-md-links.py](../scripts/check-md-links.py) | Relative Markdown link checker |
+| `prds/` | Product requirements (#128) |
+| `adrs/` | Architecture decisions (#127) |
+| `../.github/ISSUE_TEMPLATE/` | Issue forms (#129) |
+| `../.github/pull_request_template.md` | Pull request template (#129) |
+| `../skills/` | Portable agent skills (#130) |
 
 Planned paths are listed as code until they land; convert them to links in the
 same pull request that adds the artifact so the link check stays green.
