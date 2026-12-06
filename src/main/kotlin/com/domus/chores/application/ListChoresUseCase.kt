@@ -8,6 +8,6 @@ import org.springframework.stereotype.Service
 open class ListChoresUseCase(val choreRepository: ChoreRepository) {
 
     fun getChores(): List<Chore> {
-        return choreRepository.findAll()
+        return choreRepository.findAll().sortedWith(Chore.byDueDate)
     }
 }

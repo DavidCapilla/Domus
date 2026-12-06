@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
+import java.time.LocalDate
 
 class ListChoresUseCaseTest {
 
@@ -33,5 +34,16 @@ class ListChoresUseCaseTest {
         whenever(repository.findAll()) doReturn emptyList()
         val result = useCase.getChores()
         assertTrue(result.isEmpty())
+    }
+
+    @Test
+    fun `getChores orders chores by due date`() {
+        val later = createChore(name = "Later", dueDate = LocalDate.of(2026, 6, 20))
+        val earlier = createChore(name = "Earlier", dueDate = LocalDate.of(2026, 6, 10))
+        val repository = mock<ChoreRepository> { on { findAll() } doReturn listOf(later, earlier) }
+
+        val result = ListChoresUseCase(repository).getChores()
+
+        assertEquals(listOf("Earlier", "Later"), result.map { it.name.value })
     }
 }

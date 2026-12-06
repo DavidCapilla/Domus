@@ -25,6 +25,10 @@ open class GetDashboardUseCase(
                 else -> upcoming.add(chore)
             }
         }
-        return Dashboard(overdue, dueToday, upcoming)
+        return Dashboard(
+            overdue = overdue.sortedWith(Chore.byDueDate),
+            dueToday = dueToday.sortedWith(Chore.byDueDate),
+            upcoming = upcoming.sortedWith(Chore.byDueDate),
+        )
     }
 }

@@ -11,7 +11,12 @@ data class Chore(
     val area: Area = Area.NONE,
     val assigneeId: String? = null,
     val autoRotate: Boolean = false,
-)
+) {
+    companion object {
+        val byDueDate: Comparator<Chore> =
+            compareBy<Chore> { it.dueDate }.thenBy { it.name.value.lowercase() }
+    }
+}
 
 data class ChoreName private constructor(val value: String) {
 
