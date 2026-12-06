@@ -8,15 +8,19 @@ a JSON API, and CSV persistence. The code is organised in hexagonal layers:
 
 ## Methodology: Spec-Driven Development
 
-Every change starts from a GitHub Issue and follows the same order:
+Every change starts from a GitHub Issue that states the problem and acceptance
+criteria. Beyond that, the flow adapts to the change:
 
-1. **Specify** — the issue states the problem and acceptance criteria. Product
-   behaviour gets a PRD in `docs/prds/`.
-2. **Plan** — hard-to-reverse technical decisions get an ADR in `docs/adrs/`.
+1. **Specify** — add a PRD in `docs/prds/` when product intent is non-trivial
+   or the scope is unclear.
+2. **Plan** — add an ADR in `docs/adrs/` when a decision is hard to reverse.
+   Many changes need neither a PRD nor an ADR; the issue is enough.
 3. **Tasks** — implementation is tracked as GitHub Issues, never as prose task
    lists in docs.
 
-No implementation without a linked issue and, where needed, its spec or ADR.
+No implementation without a linked issue. When one exists, follow its spec or
+ADR. Accepted ADRs are binding: a change that contradicts one must update or
+supersede it in the same pull request.
 
 ## Team rules
 
@@ -81,6 +85,8 @@ Portable agent skills live in `skills/` (added in #130). Load
 - Target `master`. Master history is squash-merged, so merged entries appear as
   `#123 Summary (#PR)`.
 - Link the issue and any spec or ADR, and include evidence that the change works.
+- Reference the relevant ADRs and say whether the change conforms, updates, or
+  supersedes them.
 
 ## Definition of done
 

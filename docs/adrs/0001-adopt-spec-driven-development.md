@@ -22,18 +22,23 @@ We adopt a lightweight Spec-Driven Development workflow, documented in
 
 - Every change starts from a GitHub Issue that states the problem and acceptance
   criteria.
-- The order is specify → plan (ADR) → tasks. Product behaviour gets a PRD in
-  `docs/prds/`; hard-to-reverse technical decisions get an ADR in `docs/adrs/`.
+- The flow adapts to the change. Add a PRD in `docs/prds/` when product intent
+  is non-trivial or the scope is unclear. Add an ADR in `docs/adrs/` when a
+  decision is hard to reverse. Many changes need neither; the issue is enough.
 - Implementation tasks live in GitHub Issues, not as prose task lists in docs.
 - Delivery goes through pull requests with review; nobody pushes directly to
   `master`.
-- Documentation, code, and comments are in English.
 - External agent skills and plugins are optional references, not dependencies.
+- Accepted ADRs are binding. A change that contradicts one must update or
+  supersede it in the same pull request.
 
 ## Consequences
 
-- More work before code: issues, and where needed a PRD or ADR, come first.
-- Decisions and intent stay traceable next to the code.
+- More work before code when the change needs it: a PRD or ADR comes first.
+- The process stays proportional: small changes remain light, while PRDs and
+  ADRs are reserved for the cases that need them.
+- Decisions and intent stay traceable next to the code, and accepted ADRs
+  constrain later changes; review checks conformance.
 - Docs and ADRs need maintenance, and the Markdown link check keeps them
   reachable.
 - The workflow stays model- and tool-agnostic; no vendor is required to
@@ -51,6 +56,7 @@ We adopt a lightweight Spec-Driven Development workflow, documented in
 ## References
 
 - Issue #125: establish the SDD framework.
+- Issue #137: evaluate heavyweight process frameworks.
 - [AGENTS.md](../../AGENTS.md): the team rules and workflow.
 - [docs/README.md](../README.md): docs map and ownership rules.
 - AI Hero skills and Ponytail: conceptual references only, not dependencies.
