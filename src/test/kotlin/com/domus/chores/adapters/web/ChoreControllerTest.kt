@@ -1,5 +1,6 @@
 package com.domus.chores.adapters.web
 
+import com.domus.chores.createChore
 import com.domus.chores.core.ChoreName
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -37,6 +38,18 @@ class ChoreControllerTest {
         mockMvc.perform(get("/api/chores"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[?(@.name=='Placeholder chore')]").exists())
+    }
+
+    @Test
+    fun `getChores orders chores by due date`() {
+        repository.save(createChore(name = "Later chore", dueDate = LocalDate.now().plusDays(10)))
+        repository.save(createChore(name = "Earlier chore", dueDate = LocalDate.now().minusDays(10)))
+
+        mockMvc.perform(get("/api/chores"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].name").value("Earlier chore"))
+            .andExpect(jsonPath("$[1].name").value("Placeholder chore"))
+            .andExpect(jsonPath("$[2].name").value("Later chore"))
     }
 
     @Test

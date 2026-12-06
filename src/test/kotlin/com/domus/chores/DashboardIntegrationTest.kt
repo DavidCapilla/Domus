@@ -40,7 +40,7 @@ class DashboardIntegrationTest {
         val response = restTemplate.getForEntity("/api/dashboard", DashboardResponse::class.java)
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(response.body!!.overdue.map { it.name }).containsExactlyInAnyOrder(
+        assertThat(response.body!!.overdue.map { it.name }).containsExactly(
             "Overdue chore",
             "Another overdue chore"
         )

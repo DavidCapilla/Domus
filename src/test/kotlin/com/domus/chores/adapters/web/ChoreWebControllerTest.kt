@@ -120,6 +120,17 @@ class ChoreWebControllerTest {
         }
 
         @Test
+        fun `orders chores within a section by due date`() {
+            repository.save(createChore(name = "Earlier overdue", dueDate = LocalDate.of(2026, 6, 1)))
+            repository.save(createChore(name = "Later overdue", dueDate = LocalDate.of(2026, 6, 5)))
+
+            val content = mockMvc.perform(get("/"))
+                .andReturn().response.contentAsString
+
+            assertTrue(content.indexOf("Earlier overdue") < content.indexOf("Later overdue"))
+        }
+
+        @Test
         fun `renders due today and upcoming sections`() {
             repository.save(createChore(name = "Today chore", dueDate = LocalDate.of(2026, 6, 9)))
             repository.save(createChore(name = "Future chore", dueDate = LocalDate.of(2026, 6, 15)))

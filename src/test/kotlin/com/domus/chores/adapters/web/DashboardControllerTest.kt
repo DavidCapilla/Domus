@@ -45,6 +45,17 @@ class DashboardControllerTest {
     }
 
     @Test
+    fun `getDashboard orders chores within a group by due date`() {
+        repository.save(createChore(name = "Later overdue", dueDate = LocalDate.of(2026, 6, 8)))
+        repository.save(createChore(name = "Earlier overdue", dueDate = LocalDate.of(2026, 6, 5)))
+
+        mockMvc.perform(get("/api/dashboard"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.overdue[0].name").value("Earlier overdue"))
+            .andExpect(jsonPath("$.overdue[1].name").value("Later overdue"))
+    }
+
+    @Test
     fun `getDashboard returns empty when no chores exist`() {
         mockMvc.perform(get("/api/dashboard"))
             .andExpect(status().isOk)
