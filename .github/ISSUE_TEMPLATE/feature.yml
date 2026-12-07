@@ -1,0 +1,68 @@
+name: Feature request
+description: Propose a change and link its spec or ADR.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every change starts from an issue. Add a PRD in `docs/prds/` when
+        product intent is non-trivial, and an ADR in `docs/adrs/` for
+        hard-to-reverse decisions. See `AGENTS.md` for the workflow.
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: One sentence describing the change.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and problem
+      description: What problem does this solve, and why now?
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: Linked PRD or spec
+      description: Link the PRD/spec, or write "none" when the issue is enough.
+      placeholder: docs/prds/...
+    validations:
+      required: true
+  - type: dropdown
+    id: adr
+    attributes:
+      label: ADR needed?
+      description: Hard-to-reverse decisions need an ADR in `docs/adrs/`.
+      options:
+        - No
+        - "Yes, will add"
+        - Already exists
+    validations:
+      required: true
+  - type: input
+    id: adr-link
+    attributes:
+      label: ADR link
+      description: Link the ADR when it exists; otherwise leave blank.
+      placeholder: docs/adrs/...
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable outcomes that define done.
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: context-extra
+    attributes:
+      label: Additional context
+      description: Anything else the implementer needs.
+    validations:
+      required: false
