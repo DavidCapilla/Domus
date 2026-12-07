@@ -11,15 +11,15 @@ Durable project documentation. All documents are written in English.
 | [GLOSSARY.md](../GLOSSARY.md) | Domain and process language |
 | [README.md](README.md) | This docs map and ownership rules |
 | [scripts/check-md-links.py](../scripts/check-md-links.py) | Relative Markdown link checker |
-| `prds/` | Product requirements (#128) |
+| [prds/](prds/README.md) | Product requirements |
 | [adrs/](adrs/README.md) | Architecture decisions |
 | [agents/](agents/) | Agent configuration for the engineering skills |
 | [.github/ISSUE_TEMPLATE/](../.github/ISSUE_TEMPLATE/) | Issue forms |
 | [.github/pull_request_template.md](../.github/pull_request_template.md) | Pull request template |
 | [skills/](../skills/README.md) | Portable agent skills |
 
-`prds/` is listed as code until it lands in #128; convert it to a link in that
-pull request so the link check stays green.
+Current product requirements:
+[PRD-0001](prds/0001-chore-history.md).
 
 Current architecture decisions:
 [ADR-0001](adrs/0001-adopt-spec-driven-development.md) and
