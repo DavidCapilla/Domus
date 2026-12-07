@@ -40,11 +40,12 @@ whether it conforms, updates, or supersedes it.
 ## Optional AI tooling
 
 External skills and plugins are optional. The repo skills in
-[skills/README.md](skills/README.md) are canonical, and no tool config is
-committed. Install at the user/host level (global), not in the repository, so
-nothing tool-specific is committed and other contributors are not forced onto
-one agent. The versions below were verified at the time of writing; re-check
-before installing.
+[skills/README.md](skills/README.md) are canonical. Install at the user/host
+level (global), not in the repository, so no host plugin configuration is
+committed and other contributors are not forced onto one agent. The
+`docs/agents/` files are project documentation for the engineering skills, not
+host configuration. The versions below were verified at the time of writing;
+re-check before installing.
 
 - **Ponytail** (5.3.3): `npx skills@1.10.1 add DietrichGebert/ponytail --agent
   <your-agent> --global`, or use your agent's plugin marketplace. See
@@ -53,12 +54,14 @@ before installing.
   --agent <your-agent> --global`, then run `/setup-matt-pocock-skills` in the
   agent. See https://github.com/mattpocock/skills.
 - Other agents: follow the upstream install instructions and use the
-  global/host-level option where the tool offers one. Do not commit
-  tool-specific config such as a project plugin file.
+  global/host-level option where the tool offers one. Do not commit host plugin
+  configuration such as a project plugin file.
 
 ## Docs
 
 - [AGENTS.md](AGENTS.md): team rules, workflow, and conventions.
+- [GLOSSARY.md](GLOSSARY.md): domain and process language.
 - [docs/README.md](docs/README.md): docs map and ownership rules.
 - [docs/adrs/README.md](docs/adrs/README.md): architecture decisions.
+- [docs/agents/](docs/agents/): agent configuration for the engineering skills.
 - [skills/README.md](skills/README.md): portable agent skills.

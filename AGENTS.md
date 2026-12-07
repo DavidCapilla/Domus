@@ -54,7 +54,8 @@ supersede it in the same pull request.
 See [docs/README.md](docs/README.md) for the artifact map, ownership rules, and
 where work lives. Product requirements live in `docs/prds/`, architecture
 decisions in `docs/adrs/`, and the link checker is
-[scripts/check-md-links.py](scripts/check-md-links.py).
+[scripts/check-md-links.py](scripts/check-md-links.py). Domain language lives in
+[GLOSSARY.md](GLOSSARY.md), and agent configuration in `docs/agents/`.
 
 ## Skills
 
@@ -62,6 +63,20 @@ Portable agent skills live in [skills/](skills/README.md). Load
 [skills/implement-task/SKILL.md](skills/implement-task/SKILL.md) to implement a
 task and [skills/review-pr/SKILL.md](skills/review-pr/SKILL.md) to review a pull
 request.
+
+## Agent skills
+
+Configuration for the external engineering skills.
+
+### Issue tracker
+
+Issues and specs live in GitHub. See
+[docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
+
+### Domain docs
+
+Single-context (one glossary and one ADR directory for the whole repo). See
+[docs/agents/domain.md](docs/agents/domain.md).
 
 ## Branching
 
