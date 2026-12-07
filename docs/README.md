@@ -7,6 +7,7 @@ Durable project documentation. All documents are written in English.
 | Path | Purpose |
 | --- | --- |
 | [AGENTS.md](../AGENTS.md) | Team rules, workflow, and conventions |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | Local setup and contribution workflow |
 | [README.md](README.md) | This docs map and ownership rules |
 | [scripts/check-md-links.py](../scripts/check-md-links.py) | Relative Markdown link checker |
 | `prds/` | Product requirements (#128) |
