@@ -11,12 +11,12 @@ Durable project documentation. All documents are written in English.
 | [scripts/check-md-links.py](../scripts/check-md-links.py) | Relative Markdown link checker |
 | `prds/` | Product requirements (#128) |
 | [adrs/](adrs/README.md) | Architecture decisions |
-| `../.github/ISSUE_TEMPLATE/` | Issue forms (#129) |
-| `../.github/pull_request_template.md` | Pull request template (#129) |
+| [.github/ISSUE_TEMPLATE/](../.github/ISSUE_TEMPLATE/) | Issue forms |
+| [.github/pull_request_template.md](../.github/pull_request_template.md) | Pull request template |
 | [skills/](../skills/README.md) | Portable agent skills |
 
-Planned paths are listed as code until they land; convert them to links in the
-same pull request that adds the artifact so the link check stays green.
+`prds/` is listed as code until it lands in #128; convert it to a link in that
+pull request so the link check stays green.
 
 Current architecture decisions:
 [ADR-0001](adrs/0001-adopt-spec-driven-development.md) and
