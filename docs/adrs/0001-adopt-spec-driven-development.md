@@ -8,6 +8,8 @@ Accepted
 
 2026-12-06
 
+Updated: 2026-12-07 (framework evaluation in #137).
+
 ## Context
 
 Domus has grown with ad-hoc conventions scattered across commits and issues.
@@ -49,14 +51,31 @@ We adopt a lightweight Spec-Driven Development workflow, documented in
 - **Ad-hoc conventions.** Lowest upfront cost, but no shared context for humans
   or agents and no record of hard-to-reverse decisions.
 - **Heavyweight process frameworks (GSD, BMAD, Spec-Kit).** They own the
-  process, which makes process bugs hard to fix and reduces control.
+  process, which makes process bugs hard to fix and reduces control. See the
+  evaluation below.
 - **Tool-specific plugins as the workflow.** Fast for one agent, but locks the
   team into a vendor and breaks for contributors using other tools.
+
+## Evaluation of heavyweight frameworks
+
+Issue #137 (2026-12-07) re-checked this decision against primary sources:
+
+| Framework | What it adds | Why we do not adopt it |
+| --- | --- | --- |
+| GSD | Phase loop, fresh-context subagents, durable `.planning/` state, verification gates | Mandatory ceremony and state files; Claude-centric with ports; the original project was archived and moved |
+| BMAD | Explicit roles, a ticket tree, right-sized routes | Persona and nested-artifact overhead for small changes; installer and migration churn |
+| Spec Kit | Spec as the source of truth, clarification markers, consistency gates | Five to nine commands per feature, constitution gates, generated agent skills |
+
+The decision stands: keep the lightweight SDD. Borrow only two low-cost ideas
+that already fit it: explicit clarification or open-question markers in specs,
+and the requirement and consistency check the review skill already performs. No
+framework dependency is added.
 
 ## References
 
 - Issue #125: establish the SDD framework.
-- Issue #137: evaluate heavyweight process frameworks.
+- Issue #137: evaluate heavyweight process frameworks (primary sources linked
+  there).
 - [AGENTS.md](../../AGENTS.md): the team rules and workflow.
 - [docs/README.md](../README.md): docs map and ownership rules.
 - AI Hero skills and Ponytail: conceptual references only, not dependencies.
