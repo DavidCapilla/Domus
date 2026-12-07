@@ -10,13 +10,17 @@ Durable project documentation. All documents are written in English.
 | [README.md](README.md) | This docs map and ownership rules |
 | [scripts/check-md-links.py](../scripts/check-md-links.py) | Relative Markdown link checker |
 | `prds/` | Product requirements (#128) |
-| `adrs/` | Architecture decisions (#127) |
+| [adrs/](adrs/README.md) | Architecture decisions |
 | `../.github/ISSUE_TEMPLATE/` | Issue forms (#129) |
 | `../.github/pull_request_template.md` | Pull request template (#129) |
 | `../skills/` | Portable agent skills (#130) |
 
 Planned paths are listed as code until they land; convert them to links in the
 same pull request that adds the artifact so the link check stays green.
+
+Current architecture decisions:
+[ADR-0001](adrs/0001-adopt-spec-driven-development.md) and
+[ADR-0002](adrs/0002-csv-persistence-and-expand-then-contract.md).
 
 ## Ownership
 
