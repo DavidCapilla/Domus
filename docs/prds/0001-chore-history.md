@@ -51,8 +51,8 @@ changed, and there is no record that survives a restart.
 
 ## Functional requirements
 
-- **FR-1 One event per successful mutation.** Create, update, complete, rotate,
-  and delete each append exactly one history event.
+- **FR-1 One event per successful mutation.** Create, update (including a manual
+  rotation), complete, and delete each append exactly one history event.
 - **FR-2 Event types.** Each event has a type from the set below.
 - **FR-3 Snapshot model.** Each event stores the full chore state as of the event.
   For an event that removes the chore (one-time completion or deletion), it stores
@@ -61,7 +61,9 @@ changed, and there is no record that survives a restart.
 - **FR-4 Removal semantics.** A one-time chore completed records `COMPLETED` only.
   An explicit delete records `DELETED`.
 - **FR-5 Rotation.** Auto-rotation during completion is part of the `COMPLETED`
-  snapshot. Manual rotation records `ROTATED`.
+  snapshot. Manual rotation is a command that changes the assignee and records
+  `UPDATED`; history records the state change, not the command. A rotation that
+  leaves the assignee unchanged records nothing.
 - **FR-6 Retention after deletion.** History survives chore deletion, and the
   snapshot preserves the chore name for display.
 - **FR-7 Detail page.** The chore detail page shows its history newest first
@@ -71,7 +73,8 @@ changed, and there is no record that survives a restart.
   pagination.
 - **FR-9 Timestamps.** Events carry an `Instant` from the application `Clock`.
   Completion stops using `LocalDate.now()` directly.
-- **FR-10 No-op update.** An update that changes no field records no event.
+- **FR-10 No-op update.** An update or rotation that changes no field records no
+  event.
 - **FR-11 Failure.** A failed mutation records no event.
 
 ### Event types
@@ -79,9 +82,8 @@ changed, and there is no record that survives a restart.
 | Type | Recorded when | Snapshot |
 | --- | --- | --- |
 | `CREATED` | A chore is created | State after creation |
-| `UPDATED` | An update succeeds and changes at least one field | State after update |
+| `UPDATED` | An update or manual rotation succeeds and changes at least one field | State after the change |
 | `COMPLETED` | Completion succeeds | Recurring: state after reschedule and rotation. One-time: final state before removal |
-| `ROTATED` | A manual rotation succeeds | State after rotation |
 | `DELETED` | An explicit delete succeeds | Final state before removal |
 
 ## Non-functional requirements
@@ -104,19 +106,24 @@ A `HistoryEvent` records:
 
 - `eventId`: a unique identifier.
 - `choreId`: the chore the event belongs to.
-- `type`: one of `CREATED`, `UPDATED`, `COMPLETED`, `ROTATED`, `DELETED`.
+- `type`: one of `CREATED`, `UPDATED`, `COMPLETED`, `DELETED`.
 - `occurredAt`: an `Instant` in ISO-8601 UTC.
 - `snapshot`: the chore's name, due date, schedule, area, assignee, and
   auto-rotate flag at that moment.
 - `outcome`: optional; for `COMPLETED`, whether it finished or continued.
+
+History records state transitions, not commands. A type is reserved for a
+transition that a snapshot field diff cannot express on its own: creation, a
+field change, completion (which advances the schedule or removes the chore), and
+deletion. A manual rotation is therefore an `UPDATED` event.
 
 What changed is derived by comparing an event's snapshot to the previous event
 for the same chore.
 
 ## Acceptance criteria
 
-- [ ] Creating, updating, completing, rotating, and deleting a chore each append
-      exactly one event.
+- [ ] Creating, updating (including a manual rotation), completing, and deleting
+      a chore each append exactly one event; a manual rotation records `UPDATED`.
 - [ ] One-time completion records `COMPLETED` only; an explicit delete records
       `DELETED`.
 - [ ] History survives deletion and the deleted chore's name is available from
@@ -136,6 +143,9 @@ for the same chore.
   [#36](https://github.com/DavidCapilla/Domus/issues/36).
 - Free-text chore fields with commas or newlines would need a history format
   change. That is out of scope now.
+- If distinguishing a manual rotation, an edit, and auto-rotation later becomes a
+  requirement, an `origin` field can be added following expand-then-contract. It
+  is not needed now.
 
 ## References
 
