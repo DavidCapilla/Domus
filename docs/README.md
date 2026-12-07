@@ -8,10 +8,12 @@ Durable project documentation. All documents are written in English.
 | --- | --- |
 | [AGENTS.md](../AGENTS.md) | Team rules, workflow, and conventions |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Local setup and contribution workflow |
+| [GLOSSARY.md](../GLOSSARY.md) | Domain and process language |
 | [README.md](README.md) | This docs map and ownership rules |
 | [scripts/check-md-links.py](../scripts/check-md-links.py) | Relative Markdown link checker |
 | `prds/` | Product requirements (#128) |
 | [adrs/](adrs/README.md) | Architecture decisions |
+| [agents/](agents/) | Agent configuration for the engineering skills |
 | [.github/ISSUE_TEMPLATE/](../.github/ISSUE_TEMPLATE/) | Issue forms |
 | [.github/pull_request_template.md](../.github/pull_request_template.md) | Pull request template |
 | [skills/](../skills/README.md) | Portable agent skills |
@@ -28,9 +30,9 @@ Current architecture decisions:
 Ownership is role-based:
 
 - **Product** owns the PRDs in `prds/`.
-- **Engineering** owns the ADRs in `adrs/`.
+- **Engineering** owns the ADRs in `adrs/` and `GLOSSARY.md`.
 - **Maintainers** own `AGENTS.md`, `CONTRIBUTING.md`, the GitHub templates, the
-  skills, and the scripts.
+  skills, the scripts, and `docs/agents/`.
 
 Each artifact has one owner. Changes to an owned artifact need that owner's
 review.

@@ -1,0 +1,100 @@
+# Glossary
+
+Shared language for Domus. Use these terms in issues, PRDs, ADRs, tests, and
+code.
+
+## Domain
+
+### Chore
+
+A household task with a unique name, a due date, a schedule, an area, an
+optional assignee, and an auto-rotate flag.
+
+### Chore name
+
+The chore's identifier. It is trimmed, non-blank, and unique case-insensitively.
+
+### Schedule
+
+How a chore repeats: `OneTime` or `EveryNDays(n)`.
+
+### Recurrence
+
+A schedule that repeats every N days.
+
+### Due date
+
+The next date the chore is due.
+
+### Area
+
+The location a chore belongs to: Kitchen, Bathroom, Exterior, Living Room,
+Bedroom, Entire House, or None.
+
+### Assignee
+
+The household member responsible for a chore. It is optional.
+
+### Household member
+
+A person in the household, identified by an id and a name.
+
+### Auto-rotate
+
+When enabled, completing a recurring chore assigns the next household member.
+
+### Completion
+
+Marking a chore done. A one-time chore is removed; a recurring chore moves to the
+next due date and rotates its assignee when auto-rotate is enabled.
+
+### Dashboard
+
+The grouped view of chores: Overdue, Due today, and Upcoming, sorted by due date
+then name.
+
+## Process
+
+Canonical rules live in [AGENTS.md](AGENTS.md) and the ADRs; this is a quick
+reference for the shared terms.
+
+### Spec-Driven Development (SDD)
+
+The repo's workflow: start from an issue, add a PRD when product intent is
+non-trivial, add an ADR when a decision is hard to reverse, and track tasks in
+GitHub Issues. See [AGENTS.md](AGENTS.md) and
+[ADR-0001](docs/adrs/0001-adopt-spec-driven-development.md).
+
+### Issue
+
+A GitHub issue. Every change starts from one; the backlog and tasks live there.
+
+### Spec
+
+The issue's requirements plus any PRD or ADR it links. Many changes need only the
+issue.
+
+### PRD
+
+Product Requirements Document. It describes product intent, scope, and acceptance
+criteria for a non-trivial change, and lives in `docs/prds/`.
+
+### ADR
+
+Architecture Decision Record. It records a hard-to-reverse decision in
+[docs/adrs/](docs/adrs/README.md); accepted ADRs are binding.
+
+### Task
+
+Implementation work tracked as a GitHub issue, never as a prose task list in docs.
+
+### Definition of done
+
+The completion conditions in [AGENTS.md](AGENTS.md) that every change must
+satisfy.
+
+### Expand-then-contract
+
+A schema or persistence change pattern: add the new form first, migrate and read
+both forms, then remove the old form. See
+[ADR-0002](docs/adrs/0002-csv-persistence-and-expand-then-contract.md).
