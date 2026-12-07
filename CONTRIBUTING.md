@@ -41,19 +41,20 @@ whether it conforms, updates, or supersedes it.
 
 External skills and plugins are optional. The repo skills in
 [skills/README.md](skills/README.md) are canonical, and no tool config is
-committed. The versions below were verified at the time of writing; re-check
+committed. Install at the user/host level (global), not in the repository, so
+nothing tool-specific is committed and other contributors are not forced onto
+one agent. The versions below were verified at the time of writing; re-check
 before installing.
 
-- **Ponytail** (5.3.3): `opencode plugin @dietrichgebert/ponytail --global`, or
-  install the skills only with `npx skills@1.10.1 add DietrichGebert/ponytail
-  --agent opencode --global`. Newer opencode (2.x) uses `opencode plugin add`;
-  check `opencode --version`. See https://github.com/DietrichGebert/ponytail.
-- **AI Hero** (skills CLI 1.10.1): `npx skills@1.10.1 add mattpocock/skills -a
-  opencode --global`, then run `/setup-matt-pocock-skills` in the agent. See
-  https://github.com/mattpocock/skills.
-- Other agents: follow the upstream install instructions. Use the global flag
-  where the tool offers one, so no project config is committed. Do not commit
-  `opencode.json` or other tool-specific config.
+- **Ponytail** (5.3.3): `npx skills@1.10.1 add DietrichGebert/ponytail --agent
+  <your-agent> --global`, or use your agent's plugin marketplace. See
+  https://github.com/DietrichGebert/ponytail.
+- **AI Hero** (skills CLI 1.10.1): `npx skills@1.10.1 add mattpocock/skills
+  --agent <your-agent> --global`, then run `/setup-matt-pocock-skills` in the
+  agent. See https://github.com/mattpocock/skills.
+- Other agents: follow the upstream install instructions and use the
+  global/host-level option where the tool offers one. Do not commit
+  tool-specific config such as a project plugin file.
 
 ## Docs
 
