@@ -13,7 +13,7 @@ Durable project documentation. All documents are written in English.
 | [adrs/](adrs/README.md) | Architecture decisions |
 | `../.github/ISSUE_TEMPLATE/` | Issue forms (#129) |
 | `../.github/pull_request_template.md` | Pull request template (#129) |
-| `../skills/` | Portable agent skills (#130) |
+| [skills/](../skills/README.md) | Portable agent skills |
 
 Planned paths are listed as code until they land; convert them to links in the
 same pull request that adds the artifact so the link check stays green.

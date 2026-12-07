@@ -58,9 +58,10 @@ decisions in `docs/adrs/`, and the link checker is
 
 ## Skills
 
-Portable agent skills live in `skills/` (added in #130). Load
-`skills/implement-task/SKILL.md` to implement a task and
-`skills/review-pr/SKILL.md` to review a pull request.
+Portable agent skills live in [skills/](skills/README.md). Load
+[skills/implement-task/SKILL.md](skills/implement-task/SKILL.md) to implement a
+task and [skills/review-pr/SKILL.md](skills/review-pr/SKILL.md) to review a pull
+request.
 
 ## Branching
 
