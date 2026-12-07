@@ -44,14 +44,16 @@ External skills and plugins are optional. The repo skills in
 committed. The versions below were verified at the time of writing; re-check
 before installing.
 
-- **Ponytail** (5.3.3): `opencode plugin add @dietrichgebert/ponytail`, or install
-  the skills only with `npx skills@1.10.1 add DietrichGebert/ponytail --agent
-  opencode`. See https://github.com/DietrichGebert/ponytail.
+- **Ponytail** (5.3.3): `opencode plugin @dietrichgebert/ponytail --global`, or
+  install the skills only with `npx skills@1.10.1 add DietrichGebert/ponytail
+  --agent opencode --global`. Newer opencode (2.x) uses `opencode plugin add`;
+  check `opencode --version`. See https://github.com/DietrichGebert/ponytail.
 - **AI Hero** (skills CLI 1.10.1): `npx skills@1.10.1 add mattpocock/skills -a
-  opencode`, then run `/setup-matt-pocock-skills` in the agent. See
+  opencode --global`, then run `/setup-matt-pocock-skills` in the agent. See
   https://github.com/mattpocock/skills.
-- Other agents: follow the upstream install instructions. Install at host level;
-  do not commit `opencode.json` or other tool-specific config.
+- Other agents: follow the upstream install instructions. Use the global flag
+  where the tool offers one, so no project config is committed. Do not commit
+  `opencode.json` or other tool-specific config.
 
 ## Docs
 
