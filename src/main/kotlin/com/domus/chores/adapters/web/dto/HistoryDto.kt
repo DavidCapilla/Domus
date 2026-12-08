@@ -78,10 +78,15 @@ data class HistoryEventResponse(
                 HistoryEventType.DELETED -> "Removed"
                 HistoryEventType.COMPLETED -> when (event.outcome) {
                     HistoryOutcome.FINISHED -> "Finished"
-                    HistoryOutcome.CONTINUED -> (listOf("Continued") + changes).joinToString(" · ")
+                    HistoryOutcome.CONTINUED ->
+                        (listOf("Continued") + changes.ifEmpty {
+                            listOf(snapshotSummary(event.snapshot, householdMembers))
+                        }).joinToString(" · ")
                     null -> "Completed"
                 }
-                HistoryEventType.UPDATED -> changes.ifEmpty { listOf("Updated") }.joinToString(" · ")
+                HistoryEventType.UPDATED -> changes.ifEmpty {
+                    listOf("State: ${snapshotSummary(event.snapshot, householdMembers)}")
+                }.joinToString(" · ")
             }
         }
 
@@ -109,6 +114,10 @@ data class HistoryEventResponse(
         }
 
         private fun date(value: LocalDate): String = DATE_FORMAT.format(value)
+
+        private fun snapshotSummary(chore: Chore, householdMembers: HouseholdMembersView): String =
+            "due ${date(chore.dueDate)} · ${assigneeName(chore, householdMembers)} · " +
+                "${chore.schedule.toDto().displayName} · ${chore.area.toDto().displayName}"
 
         private fun assigneeName(chore: Chore, householdMembers: HouseholdMembersView): String =
             chore.assigneeId?.let { householdMembers.byId(it)?.displayName ?: it } ?: "Unassigned"

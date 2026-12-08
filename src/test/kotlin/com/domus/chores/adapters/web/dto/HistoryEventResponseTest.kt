@@ -50,6 +50,41 @@ class HistoryEventResponseTest {
     }
 
     @Test
+    fun `describes an unassigned to assigned change`() {
+        val events = listOf(
+            event(HistoryEventType.UPDATED, "2026-06-09T11:00:00Z", base),
+            event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base.copy(assigneeId = null)),
+        )
+
+        assertEquals("Assignee: Unassigned → David", HistoryEventResponse.fromDomain(events, members)[0].description)
+    }
+
+    @Test
+    fun `describes a state when the event has no previous event`() {
+        val events = listOf(
+            event(HistoryEventType.UPDATED, "2026-06-09T11:00:00Z", base),
+        )
+
+        assertEquals(
+            "State: due 09/06/2026 · David · recurrent chore: every 7 days · Kitchen",
+            HistoryEventResponse.fromDomain(events, members).single().description,
+        )
+    }
+
+    @Test
+    fun `describes a continued completion without changes using the state`() {
+        val events = listOf(
+            event(HistoryEventType.COMPLETED, "2026-06-09T11:00:00Z", base, HistoryOutcome.CONTINUED),
+            event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
+        )
+
+        assertEquals(
+            "Continued · due 09/06/2026 · David · recurrent chore: every 7 days · Kitchen",
+            HistoryEventResponse.fromDomain(events, members)[0].description,
+        )
+    }
+
+    @Test
     fun `describes all changed fields`() {
         val updated = base.copy(
             name = ChoreName.of("Clean bathroom"),
