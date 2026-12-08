@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<li th:fragment="history-event(event)" class="border-b border-gray-100 pb-2 last:border-b-0">
+    <div class="flex items-center justify-between text-sm">
+        <span class="font-medium" th:text="${event.type}">CREATED</span>
+        <span class="text-gray-500" th:text="${event.occurredAtDisplay}">timestamp</span>
+    </div>
+    <div class="text-sm text-gray-600" th:text="${event.description}">description</div>
+</li>
+</body>
+</html>

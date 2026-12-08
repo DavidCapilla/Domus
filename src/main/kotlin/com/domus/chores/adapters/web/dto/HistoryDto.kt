@@ -1,6 +1,7 @@
 package com.domus.chores.adapters.web.dto
 
 import com.domus.chores.adapters.web.HouseholdMembersView
+import com.domus.chores.core.Chore
 import com.domus.chores.core.HistoryEvent
 import com.domus.chores.core.HistoryEventType
 import com.domus.chores.core.HistoryOutcome
@@ -27,6 +28,7 @@ data class HistoryEventResponse(
     val occurredAt: Instant,
     val snapshot: HistorySnapshotResponse,
     val outcome: HistoryOutcome?,
+    val description: String,
 ) {
     @get:JsonIgnore
     val occurredAtDisplay: String = DISPLAY_FORMAT.format(occurredAt)
@@ -34,8 +36,19 @@ data class HistoryEventResponse(
     companion object {
         private val DISPLAY_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneOffset.UTC)
+        private val DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
-        fun fromDomain(event: HistoryEvent, householdMembers: HouseholdMembersView) = HistoryEventResponse(
+        /** Expects events newest first; each description compares against the next, older event. */
+        fun fromDomain(events: List<HistoryEvent>, householdMembers: HouseholdMembersView): List<HistoryEventResponse> =
+            events.mapIndexed { index, event ->
+                fromDomain(event, events.getOrNull(index + 1)?.snapshot, householdMembers)
+            }
+
+        private fun fromDomain(
+            event: HistoryEvent,
+            previous: Chore?,
+            householdMembers: HouseholdMembersView,
+        ) = HistoryEventResponse(
             eventId = event.eventId.toString(),
             choreId = event.choreId.toString(),
             type = event.type,
@@ -50,6 +63,65 @@ data class HistoryEventResponse(
                 autoRotate = event.snapshot.autoRotate,
             ),
             outcome = event.outcome,
+            description = describe(event, previous, householdMembers),
         )
+
+        private fun describe(
+            event: HistoryEvent,
+            previous: Chore?,
+            householdMembers: HouseholdMembersView,
+        ): String {
+            val changes = if (previous == null) emptyList() else changesBetween(previous, event.snapshot, householdMembers)
+            return when (event.type) {
+                HistoryEventType.CREATED ->
+                    "Initial: due ${date(event.snapshot.dueDate)} · ${assigneeName(event.snapshot, householdMembers)}"
+                HistoryEventType.DELETED -> "Removed"
+                HistoryEventType.COMPLETED -> when (event.outcome) {
+                    HistoryOutcome.FINISHED -> "Finished"
+                    HistoryOutcome.CONTINUED ->
+                        (listOf("Continued") + changes.ifEmpty {
+                            listOf(snapshotSummary(event.snapshot, householdMembers))
+                        }).joinToString(" · ")
+                    null -> "Completed"
+                }
+                HistoryEventType.UPDATED -> changes.ifEmpty {
+                    listOf("State: ${snapshotSummary(event.snapshot, householdMembers)}")
+                }.joinToString(" · ")
+            }
+        }
+
+        private fun changesBetween(
+            previous: Chore,
+            current: Chore,
+            householdMembers: HouseholdMembersView,
+        ): List<String> = buildList {
+            if (previous.name != current.name) add("Name: ${previous.name.value} → ${current.name.value}")
+            if (previous.dueDate != current.dueDate) {
+                add("Due: ${date(previous.dueDate)} → ${date(current.dueDate)}")
+            }
+            if (previous.schedule != current.schedule) {
+                add("Schedule: ${previous.schedule.toDto().displayName} → ${current.schedule.toDto().displayName}")
+            }
+            if (previous.area != current.area) {
+                add("Area: ${previous.area.toDto().displayName} → ${current.area.toDto().displayName}")
+            }
+            if (previous.assigneeId != current.assigneeId) {
+                add("Assignee: ${assigneeName(previous, householdMembers)} → ${assigneeName(current, householdMembers)}")
+            }
+            if (previous.autoRotate != current.autoRotate) {
+                add("Auto-rotate: ${onOff(previous.autoRotate)} → ${onOff(current.autoRotate)}")
+            }
+        }
+
+        private fun date(value: LocalDate): String = DATE_FORMAT.format(value)
+
+        private fun snapshotSummary(chore: Chore, householdMembers: HouseholdMembersView): String =
+            "due ${date(chore.dueDate)} · ${assigneeName(chore, householdMembers)} · " +
+                "${chore.schedule.toDto().displayName} · ${chore.area.toDto().displayName}"
+
+        private fun assigneeName(chore: Chore, householdMembers: HouseholdMembersView): String =
+            chore.assigneeId?.let { householdMembers.byId(it)?.displayName ?: it } ?: "Unassigned"
+
+        private fun onOff(value: Boolean): String = if (value) "on" else "off"
     }
 }

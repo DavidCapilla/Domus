@@ -4,8 +4,6 @@ import com.domus.chores.core.ChoreCompletion
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.ChoreRepository
 import com.domus.chores.core.CompletionOutcome
-import com.domus.chores.core.HistoryEventType
-import com.domus.chores.core.HistoryOutcome
 import com.domus.chores.core.HouseholdMembers
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -15,9 +13,9 @@ import java.util.UUID
 
 @Service
 class CompleteChoreUseCase(
-    val choreRepository: ChoreRepository,
+    private val choreRepository: ChoreRepository,
     private val householdMembers: HouseholdMembers,
-    private val historyRecorder: HistoryRecorder,
+    private val choreMutationService: ChoreMutationService,
     private val clock: Clock,
 ) {
 
@@ -32,36 +30,21 @@ class CompleteChoreUseCase(
             throw ChoreNotFoundException(id)
         }
         val outcome = ChoreCompletion.complete(chore, LocalDate.now(clock), householdMembers.all())
-        return when (outcome) {
+        when (outcome) {
             is CompletionOutcome.Finished -> {
-                if (!choreRepository.delete(id)) throw ChoreNotFoundException(id)
-                try {
-                    historyRecorder.record(HistoryEventType.COMPLETED, chore, HistoryOutcome.FINISHED)
-                } catch (e: Exception) {
-                    runCatching { choreRepository.save(chore) }
-                    log.error("Chore completed but history failed; rolled back [id={}]", id, e)
-                    throw e
-                }
+                choreMutationService.completeFinished(chore)
                 log.info("Chore completed and removed [id={}]", id)
-                outcome
             }
             is CompletionOutcome.Continued -> {
-                if (!choreRepository.update(outcome.chore)) throw ChoreNotFoundException(id)
-                try {
-                    historyRecorder.record(HistoryEventType.COMPLETED, outcome.chore, HistoryOutcome.CONTINUED)
-                } catch (e: Exception) {
-                    runCatching { choreRepository.update(chore) }
-                    log.error("Chore completed but history failed; rolled back [id={}]", id, e)
-                    throw e
-                }
+                choreMutationService.completeContinued(chore, outcome.chore)
                 log.info(
                     "Chore completed and rescheduled [id={}, nextDueDate={}, assigneeId={}]",
                     id,
                     outcome.chore.dueDate,
                     outcome.chore.assigneeId,
                 )
-                outcome
             }
         }
+        return outcome
     }
 }

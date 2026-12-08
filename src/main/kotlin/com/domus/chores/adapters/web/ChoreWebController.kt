@@ -119,7 +119,7 @@ class ChoreWebController(
         model.addAttribute("chore", ChoreResponse.fromDomain(chore, householdMembers))
         model.addAttribute(
             "history",
-            getChoreHistoryUseCase.getHistory(id).map { HistoryEventResponse.fromDomain(it, householdMembers) },
+            HistoryEventResponse.fromDomain(getChoreHistoryUseCase.getHistory(id), householdMembers),
         )
         return "dashboard/detail-chore :: chore-detail"
     }

@@ -65,4 +65,4 @@ files cannot be replaced as one atomic unit on a plain filesystem.
 - [PRD-0001: Chore history](../prds/0001-chore-history.md).
 - [ADR-0002: CSV persistence and expand-then-contract](0002-csv-persistence-and-expand-then-contract.md).
 - `src/main/kotlin/com/domus/chores/adapters/persistence/CsvHistoryRepository.kt`.
-- `src/main/kotlin/com/domus/chores/application/HistoryRecorder.kt`.
+- `src/main/kotlin/com/domus/chores/application/ChoreMutationService.kt`.

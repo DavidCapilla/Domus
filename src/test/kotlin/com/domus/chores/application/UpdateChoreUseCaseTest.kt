@@ -36,7 +36,7 @@ class UpdateChoreUseCaseTest {
     private val useCase = UpdateChoreUseCase(
         repository,
         FakeHouseholdMembers(),
-        HistoryRecorder(historyRepository, clock),
+        ChoreMutationService(repository, historyRepository, clock),
     )
 
     @Test

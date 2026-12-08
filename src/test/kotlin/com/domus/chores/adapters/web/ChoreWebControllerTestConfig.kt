@@ -1,12 +1,12 @@
 package com.domus.chores.adapters.web
 
+import com.domus.chores.application.ChoreMutationService
 import com.domus.chores.application.CompleteChoreUseCase
 import com.domus.chores.application.CreateChoreUseCase
 import com.domus.chores.application.DeleteChoreUseCase
 import com.domus.chores.application.GetChoreHistoryUseCase
 import com.domus.chores.application.GetChoreUseCase
 import com.domus.chores.application.GetDashboardUseCase
-import com.domus.chores.application.HistoryRecorder
 import com.domus.chores.application.ListChoresUseCase
 import com.domus.chores.application.RotateChoreUseCase
 import com.domus.chores.application.UpdateChoreUseCase
@@ -42,8 +42,12 @@ class ChoreWebControllerTestConfig {
     fun householdMembersView(): HouseholdMembersView = FakeHouseholdMembersView()
 
     @Bean
-    fun historyRecorder(historyRepository: HistoryRepository, clock: Clock): HistoryRecorder =
-        HistoryRecorder(historyRepository, clock)
+    fun choreMutationService(
+        repo: ChoreRepository,
+        historyRepository: HistoryRepository,
+        clock: Clock,
+    ): ChoreMutationService =
+        ChoreMutationService(repo, historyRepository, clock)
 
     @Bean
     fun getChoreHistoryUseCase(historyRepository: HistoryRepository): GetChoreHistoryUseCase =
@@ -61,38 +65,38 @@ class ChoreWebControllerTestConfig {
     fun createChoreUseCase(
         repo: ChoreRepository,
         members: HouseholdMembers,
-        historyRecorder: HistoryRecorder,
+        mutationService: ChoreMutationService,
     ): CreateChoreUseCase =
-        CreateChoreUseCase(repo, members, historyRecorder)
+        CreateChoreUseCase(repo, members, mutationService)
 
     @Bean
     fun updateChoreUseCase(
         repo: ChoreRepository,
         members: HouseholdMembers,
-        historyRecorder: HistoryRecorder,
+        mutationService: ChoreMutationService,
     ): UpdateChoreUseCase =
-        UpdateChoreUseCase(repo, members, historyRecorder)
+        UpdateChoreUseCase(repo, members, mutationService)
 
     @Bean
     fun rotateChoreUseCase(
         repo: ChoreRepository,
         members: HouseholdMembers,
-        historyRecorder: HistoryRecorder,
+        mutationService: ChoreMutationService,
     ): RotateChoreUseCase =
-        RotateChoreUseCase(repo, members, historyRecorder)
+        RotateChoreUseCase(repo, members, mutationService)
 
     @Bean
     fun completeChoreUseCase(
         repo: ChoreRepository,
         members: HouseholdMembers,
-        historyRecorder: HistoryRecorder,
+        mutationService: ChoreMutationService,
         clock: Clock,
     ): CompleteChoreUseCase =
-        CompleteChoreUseCase(repo, members, historyRecorder, clock)
+        CompleteChoreUseCase(repo, members, mutationService, clock)
 
     @Bean
-    fun deleteChoreUseCase(repo: ChoreRepository, historyRecorder: HistoryRecorder): DeleteChoreUseCase =
-        DeleteChoreUseCase(repo, historyRecorder)
+    fun deleteChoreUseCase(repo: ChoreRepository, mutationService: ChoreMutationService): DeleteChoreUseCase =
+        DeleteChoreUseCase(repo, mutationService)
 
     @Bean
     fun getDashboardUseCase(repo: ChoreRepository, clock: Clock): GetDashboardUseCase =

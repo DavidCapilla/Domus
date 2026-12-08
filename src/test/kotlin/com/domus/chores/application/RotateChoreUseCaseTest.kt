@@ -31,7 +31,7 @@ class RotateChoreUseCaseTest {
     private val useCase = RotateChoreUseCase(
         repository,
         FakeHouseholdMembers(),
-        HistoryRecorder(historyRepository, clock),
+        ChoreMutationService(repository, historyRepository, clock),
     )
 
     @Test
@@ -63,7 +63,7 @@ class RotateChoreUseCaseTest {
         val singleMemberUseCase = RotateChoreUseCase(
             repository,
             FakeHouseholdMembers(listOf(david)),
-            HistoryRecorder(historyRepository, clock),
+            ChoreMutationService(repository, historyRepository, clock),
         )
         val chore = createChore(name = "Clean kitchen", assigneeId = "david")
         whenever(repository.findById(chore.id)).doReturn(chore)

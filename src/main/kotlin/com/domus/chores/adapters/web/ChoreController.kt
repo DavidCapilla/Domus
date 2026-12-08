@@ -70,8 +70,7 @@ class ChoreController(
 
     @GetMapping("/{id}/history")
     fun getChoreHistory(@PathVariable id: UUID): List<HistoryEventResponse> =
-        getChoreHistoryUseCase.getHistory(id)
-            .map { HistoryEventResponse.fromDomain(it, householdMembers) }
+        HistoryEventResponse.fromDomain(getChoreHistoryUseCase.getHistory(id), householdMembers)
 
     @PutMapping("/{id}")
     fun updateChore(@PathVariable id: UUID, @Valid @RequestBody request: ChoreRequest): ChoreResponse {

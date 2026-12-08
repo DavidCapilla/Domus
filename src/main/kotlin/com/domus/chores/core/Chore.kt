@@ -34,3 +34,6 @@ data class ChoreName private constructor(val value: String) {
 
     override fun hashCode(): Int = value.lowercase().hashCode()
 }
+
+internal fun Chore.describe(): String =
+    "id=$id, name=${name.value}, dueDate=$dueDate, schedule=$schedule, area=$area, assigneeId=$assigneeId, autoRotate=$autoRotate"

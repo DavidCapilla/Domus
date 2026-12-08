@@ -1,54 +1,56 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<div th:fragment="chore-detail(chore)">
-    <div class="mb-4">
-        <label class="block text-sm font-medium text-gray-600 mb-1">Name</label>
-        <div class="text-lg font-semibold" th:text="${chore.name}">name</div>
-    </div>
-    <div class="mb-4">
-        <label class="block text-sm font-medium text-gray-600 mb-1">Due date</label>
-        <div th:text="${#temporals.format(chore.dueDate, 'dd/MM/yyyy')}">due date</div>
-    </div>
-    <div class="mb-4">
-        <label class="block text-sm font-medium text-gray-600 mb-1">Schedule</label>
-        <div th:text="${chore.schedule.displayName}">schedule</div>
-    </div>
-    <div class="mb-4" th:if="${chore.area != null}">
-        <label class="block text-sm font-medium text-gray-600 mb-1">Area</label>
-        <div th:text="${chore.area.displayName}">area</div>
-    </div>
-    <div class="mb-6">
-        <label class="block text-sm font-medium text-gray-600 mb-1">Assignee</label>
-        <div th:if="${chore.assignee != null}" class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-white"
-                  th:style="|background-color: ${chore.assignee.colour != null ? chore.assignee.colour : '#6b7280'}|"
-                  th:text="${chore.assignee.emoji != null ? chore.assignee.emoji : #strings.substring(chore.assignee.displayName, 0, 1)}">D</span>
-            <span th:text="${chore.assignee.displayName}">David</span>
+<div th:fragment="chore-detail(chore)" class="flex flex-1 min-h-0 flex-col">
+    <div class="flex-1 min-h-0 overflow-y-auto">
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-600 mb-1">Name</label>
+            <div class="text-lg font-semibold" th:text="${chore.name}">name</div>
         </div>
-        <div th:if="${chore.assignee == null}" class="text-gray-500 italic">Unassigned</div>
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-600 mb-1">Due date</label>
+            <div th:text="${#temporals.format(chore.dueDate, 'dd/MM/yyyy')}">due date</div>
+        </div>
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-600 mb-1">Schedule</label>
+            <div th:text="${chore.schedule.displayName}">schedule</div>
+        </div>
+        <div class="mb-4" th:if="${chore.area != null}">
+            <label class="block text-sm font-medium text-gray-600 mb-1">Area</label>
+            <div th:text="${chore.area.displayName}">area</div>
+        </div>
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-600 mb-1">Assignee</label>
+            <div th:if="${chore.assignee != null}" class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-white"
+                      th:style="|background-color: ${chore.assignee.colour != null ? chore.assignee.colour : '#6b7280'}|"
+                      th:text="${chore.assignee.emoji != null ? chore.assignee.emoji : #strings.substring(chore.assignee.displayName, 0, 1)}">D</span>
+                <span th:text="${chore.assignee.displayName}">David</span>
+            </div>
+            <div th:if="${chore.assignee == null}" class="text-gray-500 italic">Unassigned</div>
+        </div>
+        <div class="mb-6" th:if="${history != null}" th:with="recentCount=1">
+            <label class="block text-sm font-medium text-gray-600 mb-1">History</label>
+            <div th:if="${history.isEmpty()}" class="text-gray-500 italic">No history yet</div>
+            <ul class="space-y-2">
+                <th:block th:each="event, iter : ${history}" th:if="${iter.index < recentCount}">
+                    <li th:replace="~{chores/history-event :: history-event(event=${event})}"></li>
+                </th:block>
+            </ul>
+            <details th:if="${history.size() > recentCount}" class="mt-2">
+                <summary class="cursor-pointer text-sm text-blue-600">
+                    <span class="when-closed" th:text="|Show all ${history.size()} events|"></span>
+                    <span class="when-open">Show less</span>
+                </summary>
+                <ul class="space-y-2 mt-2">
+                    <th:block th:each="event, iter : ${history}" th:if="${iter.index >= recentCount}">
+                        <li th:replace="~{chores/history-event :: history-event(event=${event})}"></li>
+                    </th:block>
+                </ul>
+            </details>
+        </div>
     </div>
-    <div class="mb-6" th:if="${history != null}">
-        <label class="block text-sm font-medium text-gray-600 mb-1">History</label>
-        <div th:if="${history.isEmpty()}" class="text-gray-500 italic">No history yet</div>
-        <ul class="space-y-2">
-            <li th:each="event : ${history}" class="border-b border-gray-100 pb-2 last:border-b-0">
-                <div class="flex items-center justify-between text-sm">
-                    <span class="font-medium" th:text="${event.type}">CREATED</span>
-                    <span class="text-gray-500" th:text="${event.occurredAtDisplay}">timestamp</span>
-                </div>
-                <div class="text-sm text-gray-600">
-                    <span th:text="${event.snapshot.name}">name</span>
-                    &middot; <span th:text="${#temporals.format(event.snapshot.dueDate, 'dd/MM/yyyy')}">due</span>
-                    &middot; <span th:text="${event.snapshot.schedule.displayName}">schedule</span>
-                    &middot; <span th:text="${event.snapshot.area.displayName}">area</span>
-                    &middot; <span th:text="${event.snapshot.assignee != null ? event.snapshot.assignee.displayName : 'Unassigned'}">assignee</span>
-                    <span th:if="${event.outcome != null}" th:text="|(${event.outcome})|">(CONTINUED)</span>
-                </div>
-            </li>
-        </ul>
-    </div>
-    <div class="flex gap-2 pt-2 border-t">
+    <div class="flex gap-2 pt-2 border-t shrink-0">
         <button th:attr="hx-get=|/chores/${chore.id}/edit|" hx-target="#edit-modal-content" hx-swap="innerHTML"
                 hx-on::after-request="closeDetailModal(); document.getElementById('edit-chore-modal').classList.remove('hidden')"
                 class="flex-1 px-3 py-2 border rounded text-sm hover:bg-gray-100">Edit</button>
@@ -61,11 +63,11 @@
 
 <div id="detail-chore-modal" th:fragment="detail-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
     <div onclick="closeDetailModal()" class="absolute inset-0 bg-black/40"></div>
-    <div class="relative bg-white rounded-lg shadow-lg p-6 w-full max-w-md mx-4">
-        <h2 class="text-xl font-bold mb-4">Chore details</h2>
-        <div id="detail-modal-content"></div>
+    <div class="relative bg-white rounded-lg shadow-lg p-6 w-full max-w-md mx-4 max-h-[90vh] flex flex-col">
+        <h2 class="text-xl font-bold mb-4 shrink-0">Chore details</h2>
+        <div id="detail-modal-content" class="flex flex-1 min-h-0 flex-col"></div>
         <button onclick="closeDetailModal()"
-                class="mt-4 w-full px-3 py-2 border rounded text-sm hover:bg-gray-100">Close</button>
+                class="mt-4 w-full px-3 py-2 border rounded text-sm hover:bg-gray-100 shrink-0">Close</button>
     </div>
 </div>
 </body>
