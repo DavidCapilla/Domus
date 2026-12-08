@@ -26,8 +26,10 @@ Branch from an up-to-date `master` and name the branch
 - `python3 scripts/check-md-links.py`
 - `git diff --check`
 
-All three must pass. If a change touches an ADR, state in the pull request
-whether it conforms, updates, or supersedes it.
+All three must pass. CI runs `mvn test` and an offline lychee Markdown link
+check (`--offline --include-fragments`) on every push and pull request; keep the
+local checks above as the pre-push gate. If a change touches an ADR, state in
+the pull request whether it conforms, updates, or supersedes it.
 
 ## Branch, commit, and pull requests
 
