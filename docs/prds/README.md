@@ -6,4 +6,4 @@ Issues.
 
 | ID | Title | Status | Related issue | Owner |
 | --- | --- | --- | --- | --- |
-| [PRD-0001](0001-chore-history.md) | Chore history | Proposed | [#36](https://github.com/DavidCapilla/Domus/issues/36) | Product |
+| [PRD-0001](0001-chore-history.md) | Chore history | Accepted | [#36](https://github.com/DavidCapilla/Domus/issues/36) | Product |

@@ -2,11 +2,13 @@
 
 ## Status
 
-Proposed
+Accepted
 
 ## Date
 
 2026-12-07
+
+Accepted: 2026-12-08.
 
 ## Related issue
 
@@ -122,25 +124,25 @@ for the same chore.
 
 ## Acceptance criteria
 
-- [ ] Creating, updating (including a manual rotation), completing, and deleting
+- [x] Creating, updating (including a manual rotation), completing, and deleting
       a chore each append exactly one event; a manual rotation records `UPDATED`.
-- [ ] One-time completion records `COMPLETED` only; an explicit delete records
+- [x] One-time completion records `COMPLETED` only; an explicit delete records
       `DELETED`.
-- [ ] History survives deletion and the deleted chore's name is available from
+- [x] History survives deletion and the deleted chore's name is available from
       the snapshot.
-- [ ] The detail page shows newest-first history for an existing chore.
-- [ ] `GET /api/chores/{id}/history` returns newest-first events and resolves
+- [x] The detail page shows newest-first history for an existing chore.
+- [x] `GET /api/chores/{id}/history` returns newest-first events and resolves
       after deletion.
-- [ ] Timestamps come from the injected `Clock`.
-- [ ] A failed mutation records no event; the mutation and event are atomic.
-- [ ] `mvn test` and `python3 scripts/check-md-links.py` pass.
+- [x] Timestamps come from the injected `Clock`.
+- [x] A failed mutation records no event; the mutation and event are atomic.
+- [x] `mvn test` and `python3 scripts/check-md-links.py` pass.
 
 ## Open questions
 
 - Browsing deleted chores and their history from the UI is tracked separately in
   [#144](https://github.com/DavidCapilla/Domus/issues/144).
-- The exact atomic-write and crash-recovery mechanism is recorded as an ADR in
-  [#36](https://github.com/DavidCapilla/Domus/issues/36).
+- The atomic-write and crash-recovery mechanism is recorded in
+  [ADR-0003](../adrs/0003-chore-history-persistence.md).
 - Free-text chore fields with commas or newlines would need a history format
   change. That is out of scope now.
 - If distinguishing a manual rotation, an edit, and auto-rotation later becomes a
