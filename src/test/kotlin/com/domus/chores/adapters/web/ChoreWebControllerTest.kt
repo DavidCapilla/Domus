@@ -698,7 +698,7 @@ class ChoreWebControllerTest {
         }
 
         @Test
-        fun `detail collapses history beyond the latest three events`() {
+        fun `detail collapses history beyond the latest event`() {
             val chore = repository.allChores.first()
             historyRepository.append(
                 HistoryEvent(
@@ -726,6 +726,8 @@ class ChoreWebControllerTest {
                 .andReturn().response.contentAsString
 
             assertTrue(content.contains("Name: Version 3 → Version 4"))
+            assertTrue(content.indexOf("Name: Version 3 → Version 4") < content.indexOf("Show all 4 events"))
+            assertTrue(content.indexOf("Show all 4 events") < content.indexOf("Name: Version 2 → Version 3"))
             assertTrue(content.indexOf("Show all 4 events") < content.indexOf("Initial: due"))
         }
     }
