@@ -1,5 +1,6 @@
 package com.domus.chores.adapters.web
 
+import com.domus.chores.FakeHouseholdMembers
 import com.domus.chores.application.ChoreMutationService
 import com.domus.chores.application.CompleteChoreUseCase
 import com.domus.chores.application.CreateChoreUseCase
@@ -13,7 +14,6 @@ import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.core.ChoreRepository
 import com.domus.chores.core.HistoryRepository
 import com.domus.chores.core.HouseholdMembers
-import com.domus.chores.FakeHouseholdMembers
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 import java.time.Clock
@@ -22,12 +22,12 @@ import java.time.ZoneOffset
 
 @TestConfiguration
 class ChoreWebControllerTestConfig {
-
     @Bean
-    fun clock(): Clock = Clock.fixed(
-        Instant.parse("2026-06-09T00:00:00Z"),
-        ZoneOffset.UTC,
-    )
+    fun clock(): Clock =
+        Clock.fixed(
+            Instant.parse("2026-06-09T00:00:00Z"),
+            ZoneOffset.UTC,
+        )
 
     @Bean
     fun choreRepository(): ChoreRepository = FakeChoreRepository()
@@ -46,44 +46,37 @@ class ChoreWebControllerTestConfig {
         repo: ChoreRepository,
         historyRepository: HistoryRepository,
         clock: Clock,
-    ): ChoreMutationService =
-        ChoreMutationService(repo, historyRepository, clock)
+    ): ChoreMutationService = ChoreMutationService(repo, historyRepository, clock)
 
     @Bean
-    fun getChoreHistoryUseCase(historyRepository: HistoryRepository): GetChoreHistoryUseCase =
-        GetChoreHistoryUseCase(historyRepository)
+    fun getChoreHistoryUseCase(historyRepository: HistoryRepository): GetChoreHistoryUseCase = GetChoreHistoryUseCase(historyRepository)
 
     @Bean
-    fun getChoreUseCase(repo: ChoreRepository): GetChoreUseCase =
-        GetChoreUseCase(repo)
+    fun getChoreUseCase(repo: ChoreRepository): GetChoreUseCase = GetChoreUseCase(repo)
 
     @Bean
-    fun listChoresUseCase(repo: ChoreRepository): ListChoresUseCase =
-        ListChoresUseCase(repo)
+    fun listChoresUseCase(repo: ChoreRepository): ListChoresUseCase = ListChoresUseCase(repo)
 
     @Bean
     fun createChoreUseCase(
         repo: ChoreRepository,
         members: HouseholdMembers,
         mutationService: ChoreMutationService,
-    ): CreateChoreUseCase =
-        CreateChoreUseCase(repo, members, mutationService)
+    ): CreateChoreUseCase = CreateChoreUseCase(repo, members, mutationService)
 
     @Bean
     fun updateChoreUseCase(
         repo: ChoreRepository,
         members: HouseholdMembers,
         mutationService: ChoreMutationService,
-    ): UpdateChoreUseCase =
-        UpdateChoreUseCase(repo, members, mutationService)
+    ): UpdateChoreUseCase = UpdateChoreUseCase(repo, members, mutationService)
 
     @Bean
     fun rotateChoreUseCase(
         repo: ChoreRepository,
         members: HouseholdMembers,
         mutationService: ChoreMutationService,
-    ): RotateChoreUseCase =
-        RotateChoreUseCase(repo, members, mutationService)
+    ): RotateChoreUseCase = RotateChoreUseCase(repo, members, mutationService)
 
     @Bean
     fun completeChoreUseCase(
@@ -91,14 +84,17 @@ class ChoreWebControllerTestConfig {
         members: HouseholdMembers,
         mutationService: ChoreMutationService,
         clock: Clock,
-    ): CompleteChoreUseCase =
-        CompleteChoreUseCase(repo, members, mutationService, clock)
+    ): CompleteChoreUseCase = CompleteChoreUseCase(repo, members, mutationService, clock)
 
     @Bean
-    fun deleteChoreUseCase(repo: ChoreRepository, mutationService: ChoreMutationService): DeleteChoreUseCase =
-        DeleteChoreUseCase(repo, mutationService)
+    fun deleteChoreUseCase(
+        repo: ChoreRepository,
+        mutationService: ChoreMutationService,
+    ): DeleteChoreUseCase = DeleteChoreUseCase(repo, mutationService)
 
     @Bean
-    fun getDashboardUseCase(repo: ChoreRepository, clock: Clock): GetDashboardUseCase =
-        GetDashboardUseCase(repo, clock)
+    fun getDashboardUseCase(
+        repo: ChoreRepository,
+        clock: Clock,
+    ): GetDashboardUseCase = GetDashboardUseCase(repo, clock)
 }

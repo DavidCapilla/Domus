@@ -15,7 +15,6 @@ class RotateChoreUseCase(
     private val householdMembers: HouseholdMembers,
     private val choreMutationService: ChoreMutationService,
 ) {
-
     companion object {
         private val log = LoggerFactory.getLogger(RotateChoreUseCase::class.java)
     }

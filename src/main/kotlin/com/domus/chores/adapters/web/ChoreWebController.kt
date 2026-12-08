@@ -1,33 +1,33 @@
 package com.domus.chores.adapters.web
 
 import com.domus.chores.adapters.web.dto.AreaDto
-import com.domus.chores.adapters.web.dto.HouseholdMemberDto
 import com.domus.chores.adapters.web.dto.ChoreResponse
 import com.domus.chores.adapters.web.dto.DashboardResponse
 import com.domus.chores.adapters.web.dto.HistoryEventResponse
+import com.domus.chores.adapters.web.dto.HouseholdMemberDto
 import com.domus.chores.adapters.web.dto.toDomain
 import com.domus.chores.application.CompleteChoreUseCase
 import com.domus.chores.application.CreateChoreUseCase
 import com.domus.chores.application.DeleteChoreUseCase
 import com.domus.chores.application.GetChoreHistoryUseCase
 import com.domus.chores.application.GetChoreUseCase
+import com.domus.chores.application.GetDashboardUseCase
 import com.domus.chores.application.RotateChoreUseCase
 import com.domus.chores.application.UpdateChoreUseCase
-import com.domus.chores.application.GetDashboardUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.UnknownAssigneeException
 import jakarta.servlet.http.HttpServletResponse
-import java.time.LocalDate
-import java.util.UUID
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PutMapping
+import java.time.LocalDate
+import java.util.UUID
 
 @Controller
 class ChoreWebController(
@@ -45,8 +45,7 @@ class ChoreWebController(
     fun today(): LocalDate = LocalDate.now()
 
     @ModelAttribute("dashboard")
-    fun dashboard(): DashboardResponse =
-        DashboardResponse.fromDomain(getDashboardUseCase.getDashboard(), householdMembers)
+    fun dashboard(): DashboardResponse = DashboardResponse.fromDomain(getDashboardUseCase.getDashboard(), householdMembers)
 
     @ModelAttribute("areas")
     fun areas(): Array<AreaDto> = AreaDto.entries.toTypedArray()
@@ -70,12 +69,13 @@ class ChoreWebController(
             toast(response, "Name is required")
             return "dashboard/list :: chore-list"
         }
-        val schedule = try {
-            form.toSchedule()
-        } catch (e: IllegalArgumentException) {
-            toast(response, e.message ?: "Invalid schedule")
-            return "dashboard/list :: chore-list"
-        }
+        val schedule =
+            try {
+                form.toSchedule()
+            } catch (e: IllegalArgumentException) {
+                toast(response, e.message ?: "Invalid schedule")
+                return "dashboard/list :: chore-list"
+            }
         try {
             createChoreUseCase.addChore(
                 name = form.name,
@@ -99,7 +99,10 @@ class ChoreWebController(
     }
 
     @GetMapping("/chores/{id}/edit")
-    fun editChoreForm(@PathVariable id: UUID, model: Model): String {
+    fun editChoreForm(
+        @PathVariable id: UUID,
+        model: Model,
+    ): String {
         val chore = getChoreUseCase.getChore(id)
         if (chore == null) {
             model.addAttribute("error", "Chore not found")
@@ -110,7 +113,10 @@ class ChoreWebController(
     }
 
     @GetMapping("/chores/{id}/detail")
-    fun choreDetail(@PathVariable id: UUID, model: Model): String {
+    fun choreDetail(
+        @PathVariable id: UUID,
+        model: Model,
+    ): String {
         val chore = getChoreUseCase.getChore(id)
         if (chore == null) {
             model.addAttribute("error", "Chore not found")
@@ -135,12 +141,13 @@ class ChoreWebController(
             toast(response, "Name is required")
             return "dashboard/list :: chore-list"
         }
-        val schedule = try {
-            form.toSchedule()
-        } catch (e: IllegalArgumentException) {
-            toast(response, e.message ?: "Invalid schedule")
-            return "dashboard/list :: chore-list"
-        }
+        val schedule =
+            try {
+                form.toSchedule()
+            } catch (e: IllegalArgumentException) {
+                toast(response, e.message ?: "Invalid schedule")
+                return "dashboard/list :: chore-list"
+            }
         try {
             updateChoreUseCase.updateChore(
                 id = id,
@@ -169,7 +176,11 @@ class ChoreWebController(
     }
 
     @PostMapping("/chores/{id}/rotate")
-    fun rotateChore(@PathVariable id: UUID, model: Model, response: HttpServletResponse): String {
+    fun rotateChore(
+        @PathVariable id: UUID,
+        model: Model,
+        response: HttpServletResponse,
+    ): String {
         try {
             rotateChoreUseCase.rotate(id)
         } catch (e: ChoreNotFoundException) {
@@ -182,7 +193,11 @@ class ChoreWebController(
     }
 
     @PostMapping("/chores/{id}/complete")
-    fun completeChore(@PathVariable id: UUID, model: Model, response: HttpServletResponse): String {
+    fun completeChore(
+        @PathVariable id: UUID,
+        model: Model,
+        response: HttpServletResponse,
+    ): String {
         try {
             completeChoreUseCase.completeChore(id)
         } catch (e: ChoreNotFoundException) {
@@ -195,7 +210,11 @@ class ChoreWebController(
     }
 
     @DeleteMapping("/chores/{id}")
-    fun deleteChore(@PathVariable id: UUID, model: Model, response: HttpServletResponse): String {
+    fun deleteChore(
+        @PathVariable id: UUID,
+        model: Model,
+        response: HttpServletResponse,
+    ): String {
         try {
             deleteChoreUseCase.deleteChore(id)
         } catch (e: ChoreNotFoundException) {
@@ -207,7 +226,10 @@ class ChoreWebController(
         return "dashboard/list :: chore-list"
     }
 
-    private fun toast(response: HttpServletResponse, message: String) {
+    private fun toast(
+        response: HttpServletResponse,
+        message: String,
+    ) {
         response.addHeader("HX-Trigger", """{"showToast":"$message"}""")
     }
 }

@@ -20,7 +20,6 @@ import java.time.LocalDate
 
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 class ChoreIntegrationTest {
-
     @Autowired
     private lateinit var restTemplate: TestRestTemplate
 
@@ -37,11 +36,12 @@ class ChoreIntegrationTest {
         val headers = jsonHeaders()
         val dueDate = LocalDate.now().plusDays(30).toString()
 
-        val createResponse = restTemplate.postForEntity(
-            "/api/chores",
-            HttpEntity("""{"name":"Assigned via api","dueDate":"$dueDate","assigneeId":"david"}""", headers),
-            String::class.java,
-        )
+        val createResponse =
+            restTemplate.postForEntity(
+                "/api/chores",
+                HttpEntity("""{"name":"Assigned via api","dueDate":"$dueDate","assigneeId":"david"}""", headers),
+                String::class.java,
+            )
         assertThat(createResponse.statusCode).isEqualTo(HttpStatus.OK)
 
         val created = chores().first { it.name == "Assigned via api" }
@@ -49,16 +49,17 @@ class ChoreIntegrationTest {
         assertThat(created.assignee!!.displayName).isEqualTo("David")
 
         val newDueDate = LocalDate.now().plusDays(40).toString()
-        val updateResponse = restTemplate.exchange(
-            "/api/chores/{id}",
-            HttpMethod.PUT,
-            HttpEntity(
-                """{"name":"Assigned via api","dueDate":"$newDueDate","assigneeId":"partner"}""",
-                headers,
-            ),
-            ChoreResponse::class.java,
-            created.id,
-        )
+        val updateResponse =
+            restTemplate.exchange(
+                "/api/chores/{id}",
+                HttpMethod.PUT,
+                HttpEntity(
+                    """{"name":"Assigned via api","dueDate":"$newDueDate","assigneeId":"partner"}""",
+                    headers,
+                ),
+                ChoreResponse::class.java,
+                created.id,
+            )
         assertThat(updateResponse.statusCode).isEqualTo(HttpStatus.OK)
 
         val updated = chores().first { it.name == "Assigned via api" }
@@ -71,13 +72,14 @@ class ChoreIntegrationTest {
         repository.save(createChore(name = "Rotate api", assigneeId = "david"))
         val id = repository.findByName(ChoreName.of("Rotate api"))!!.id
 
-        val response = restTemplate.exchange(
-            "/api/chores/{id}/rotate",
-            HttpMethod.POST,
-            null,
-            ChoreResponse::class.java,
-            id,
-        )
+        val response =
+            restTemplate.exchange(
+                "/api/chores/{id}/rotate",
+                HttpMethod.POST,
+                null,
+                ChoreResponse::class.java,
+                id,
+            )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(response.body!!.assignee!!.id).isEqualTo("partner")
@@ -89,13 +91,14 @@ class ChoreIntegrationTest {
         repository.save(createChore(name = "One-off task", schedule = Schedule.OneTime))
         val id = repository.findByName(ChoreName.of("One-off task"))!!.id
 
-        val response = restTemplate.exchange(
-            "/api/chores/{id}/complete",
-            HttpMethod.POST,
-            null,
-            String::class.java,
-            id,
-        )
+        val response =
+            restTemplate.exchange(
+                "/api/chores/{id}/complete",
+                HttpMethod.POST,
+                null,
+                String::class.java,
+                id,
+            )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(repository.findByName(ChoreName.of("One-off task"))).isNull()
@@ -106,13 +109,14 @@ class ChoreIntegrationTest {
         repository.save(createChore(name = "Recurring task", schedule = Schedule.EveryNDays(7)))
         val id = repository.findByName(ChoreName.of("Recurring task"))!!.id
 
-        val response = restTemplate.exchange(
-            "/api/chores/{id}/complete",
-            HttpMethod.POST,
-            null,
-            String::class.java,
-            id,
-        )
+        val response =
+            restTemplate.exchange(
+                "/api/chores/{id}/complete",
+                HttpMethod.POST,
+                null,
+                String::class.java,
+                id,
+            )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(repository.findById(id)!!.dueDate).isEqualTo(LocalDate.now().plusDays(7))
@@ -126,17 +130,18 @@ class ChoreIntegrationTest {
                 schedule = Schedule.EveryNDays(7),
                 assigneeId = "david",
                 autoRotate = true,
-            )
+            ),
         )
         val id = repository.findByName(ChoreName.of("Rotating task"))!!.id
 
-        val response = restTemplate.exchange(
-            "/api/chores/{id}/complete",
-            HttpMethod.POST,
-            null,
-            String::class.java,
-            id,
-        )
+        val response =
+            restTemplate.exchange(
+                "/api/chores/{id}/complete",
+                HttpMethod.POST,
+                null,
+                String::class.java,
+                id,
+            )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(repository.findById(id)!!.assigneeId).isEqualTo("partner")
@@ -149,7 +154,7 @@ class ChoreIntegrationTest {
                 name = "Non rotating task",
                 schedule = Schedule.EveryNDays(7),
                 assigneeId = "david",
-            )
+            ),
         )
         val id = repository.findByName(ChoreName.of("Non rotating task"))!!.id
 
@@ -164,10 +169,10 @@ class ChoreIntegrationTest {
         assertThat(repository.findById(id)!!.assigneeId).isEqualTo("david")
     }
 
-    private fun chores(): List<ChoreResponse> =
-        restTemplate.getForEntity("/api/chores", Array<ChoreResponse>::class.java).body!!.toList()
+    private fun chores(): List<ChoreResponse> = restTemplate.getForEntity("/api/chores", Array<ChoreResponse>::class.java).body!!.toList()
 
-    private fun jsonHeaders() = HttpHeaders().apply {
-        contentType = MediaType.APPLICATION_JSON
-    }
+    private fun jsonHeaders() =
+        HttpHeaders().apply {
+            contentType = MediaType.APPLICATION_JSON
+        }
 }

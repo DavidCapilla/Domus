@@ -24,15 +24,15 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 class RotateChoreUseCaseTest {
-
     private val repository = mock<ChoreRepository>()
     private val historyRepository = mock<HistoryRepository>()
     private val clock = Clock.fixed(Instant.parse("2026-06-09T10:00:00Z"), ZoneOffset.UTC)
-    private val useCase = RotateChoreUseCase(
-        repository,
-        FakeHouseholdMembers(),
-        ChoreMutationService(repository, historyRepository, clock),
-    )
+    private val useCase =
+        RotateChoreUseCase(
+            repository,
+            FakeHouseholdMembers(),
+            ChoreMutationService(repository, historyRepository, clock),
+        )
 
     @Test
     fun `rotates an assigned chore to the next member`() {
@@ -60,11 +60,12 @@ class RotateChoreUseCaseTest {
 
     @Test
     fun `records nothing when the assignee does not change`() {
-        val singleMemberUseCase = RotateChoreUseCase(
-            repository,
-            FakeHouseholdMembers(listOf(david)),
-            ChoreMutationService(repository, historyRepository, clock),
-        )
+        val singleMemberUseCase =
+            RotateChoreUseCase(
+                repository,
+                FakeHouseholdMembers(listOf(david)),
+                ChoreMutationService(repository, historyRepository, clock),
+            )
         val chore = createChore(name = "Clean kitchen", assigneeId = "david")
         whenever(repository.findById(chore.id)).doReturn(chore)
 

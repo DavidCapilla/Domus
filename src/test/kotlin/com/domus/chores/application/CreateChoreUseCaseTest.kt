@@ -1,5 +1,6 @@
 package com.domus.chores.application
 
+import com.domus.chores.FakeHouseholdMembers
 import com.domus.chores.core.Area
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreName
@@ -8,7 +9,6 @@ import com.domus.chores.core.HistoryEventType
 import com.domus.chores.core.HistoryRepository
 import com.domus.chores.core.Schedule
 import com.domus.chores.core.UnknownAssigneeException
-import com.domus.chores.FakeHouseholdMembers
 import com.domus.chores.createChore
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
@@ -26,15 +26,15 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 class CreateChoreUseCaseTest {
-
     private val repository = mock<ChoreRepository>()
     private val historyRepository = mock<HistoryRepository>()
     private val clock = Clock.fixed(Instant.parse("2026-06-09T10:00:00Z"), ZoneOffset.UTC)
-    private val useCase = CreateChoreUseCase(
-        repository,
-        FakeHouseholdMembers(),
-        ChoreMutationService(repository, historyRepository, clock),
-    )
+    private val useCase =
+        CreateChoreUseCase(
+            repository,
+            FakeHouseholdMembers(),
+            ChoreMutationService(repository, historyRepository, clock),
+        )
     private val dueDate = LocalDate.now().plusDays(3)
 
     @Test
@@ -42,12 +42,16 @@ class CreateChoreUseCaseTest {
         whenever(repository.findByName(ChoreName.of("Take out trash"))).doReturn(null)
         whenever(repository.save(any())).doReturn(true)
         useCase.addChore("Take out trash", dueDate, Schedule.OneTime, Area.NONE)
-        verify(repository).save(argThat { chore ->
-            (chore.name == ChoreName.of("Take out trash")
-                    && chore.dueDate.isEqual(dueDate)
-                    && chore.schedule == Schedule.OneTime
-                    && chore.area == Area.NONE)
-        })
+        verify(repository).save(
+            argThat { chore ->
+                (
+                    chore.name == ChoreName.of("Take out trash") &&
+                        chore.dueDate.isEqual(dueDate) &&
+                        chore.schedule == Schedule.OneTime &&
+                        chore.area == Area.NONE
+                )
+            },
+        )
     }
 
     @Test
@@ -57,11 +61,13 @@ class CreateChoreUseCaseTest {
 
         useCase.addChore("Take out trash", dueDate, Schedule.OneTime, Area.NONE)
 
-        verify(historyRepository).append(argThat { event ->
-            event.type == HistoryEventType.CREATED &&
-                event.snapshot.name == ChoreName.of("Take out trash") &&
-                event.occurredAt == Instant.parse("2026-06-09T10:00:00Z")
-        })
+        verify(historyRepository).append(
+            argThat { event ->
+                event.type == HistoryEventType.CREATED &&
+                    event.snapshot.name == ChoreName.of("Take out trash") &&
+                    event.occurredAt == Instant.parse("2026-06-09T10:00:00Z")
+            },
+        )
     }
 
     @Test
@@ -69,10 +75,12 @@ class CreateChoreUseCaseTest {
         whenever(repository.findByName(ChoreName.of("Clean kitchen"))).doReturn(null)
         whenever(repository.save(any())).doReturn(true)
         useCase.addChore("Clean kitchen", dueDate, Schedule.OneTime, Area.KITCHEN)
-        verify(repository).save(argThat { chore ->
-            chore.name == ChoreName.of("Clean kitchen")
-                    && chore.area == Area.KITCHEN
-        })
+        verify(repository).save(
+            argThat { chore ->
+                chore.name == ChoreName.of("Clean kitchen") &&
+                    chore.area == Area.KITCHEN
+            },
+        )
     }
 
     @Test

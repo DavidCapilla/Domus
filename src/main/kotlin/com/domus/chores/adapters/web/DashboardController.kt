@@ -12,7 +12,6 @@ class DashboardController(
     private val getDashboardUseCase: GetDashboardUseCase,
     private val householdMembers: HouseholdMembersView,
 ) {
-
     @GetMapping
     fun getDashboard(): DashboardResponse {
         val dashboard = getDashboardUseCase.getDashboard()

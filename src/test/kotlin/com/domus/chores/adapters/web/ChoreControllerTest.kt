@@ -1,7 +1,7 @@
 package com.domus.chores.adapters.web
 
-import com.domus.chores.createChore
 import com.domus.chores.core.ChoreName
+import com.domus.chores.createChore
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -21,7 +21,6 @@ import java.time.LocalDate
 @WebMvcTest(ChoreController::class)
 @Import(ChoreControllerTestConfig::class)
 class ChoreControllerTest {
-
     @Autowired
     private lateinit var mockMvc: MockMvc
 
@@ -39,7 +38,8 @@ class ChoreControllerTest {
 
     @Test
     fun `getChores returns list of chores`() {
-        mockMvc.perform(get("/api/chores"))
+        mockMvc
+            .perform(get("/api/chores"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[?(@.name=='Placeholder chore')]").exists())
     }
@@ -49,7 +49,8 @@ class ChoreControllerTest {
         repository.save(createChore(name = "Later chore", dueDate = LocalDate.now().plusDays(10)))
         repository.save(createChore(name = "Earlier chore", dueDate = LocalDate.now().minusDays(10)))
 
-        mockMvc.perform(get("/api/chores"))
+        mockMvc
+            .perform(get("/api/chores"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[0].name").value("Earlier chore"))
             .andExpect(jsonPath("$[1].name").value("Placeholder chore"))
@@ -59,13 +60,15 @@ class ChoreControllerTest {
     @Test
     fun `completeChore returns 200 for existing chore`() {
         val id = repository.allChores.first().id
-        mockMvc.perform(post("/api/chores/{id}/complete", id))
+        mockMvc
+            .perform(post("/api/chores/{id}/complete", id))
             .andExpect(status().isOk)
     }
 
     @Test
     fun `completeChore returns 404 for non-existent chore`() {
-        mockMvc.perform(post("/api/chores/{id}/complete", "00000000-0000-0000-0000-000000000000"))
+        mockMvc
+            .perform(post("/api/chores/{id}/complete", "00000000-0000-0000-0000-000000000000"))
             .andExpect(status().isNotFound)
     }
 
@@ -74,12 +77,12 @@ class ChoreControllerTest {
         val dueDate = LocalDate.now().plusDays(14).toString()
         val json = """{"name":"New chore","dueDate":"$dueDate"}"""
 
-        mockMvc.perform(
-            post("/api/chores")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json)
-        )
-            .andExpect(status().isOk)
+        mockMvc
+            .perform(
+                post("/api/chores")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json),
+            ).andExpect(status().isOk)
     }
 
     @Test
@@ -87,14 +90,15 @@ class ChoreControllerTest {
         val dueDate = LocalDate.now().plusDays(14).toString()
         val json = """{"name":"Assigned chore","dueDate":"$dueDate","assigneeId":"david"}"""
 
-        mockMvc.perform(
-            post("/api/chores")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json)
-        )
-            .andExpect(status().isOk)
+        mockMvc
+            .perform(
+                post("/api/chores")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json),
+            ).andExpect(status().isOk)
 
-        mockMvc.perform(get("/api/chores"))
+        mockMvc
+            .perform(get("/api/chores"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[?(@.name=='Assigned chore')].assignee.id").value("david"))
             .andExpect(jsonPath("$[?(@.name=='Assigned chore')].assignee.displayName").value("David"))
@@ -105,12 +109,12 @@ class ChoreControllerTest {
         val dueDate = LocalDate.now().plusDays(14).toString()
         val json = """{"name":"Bad assignee","dueDate":"$dueDate","assigneeId":"unknown"}"""
 
-        mockMvc.perform(
-            post("/api/chores")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json)
-        )
-            .andExpect(status().isBadRequest)
+        mockMvc
+            .perform(
+                post("/api/chores")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json),
+            ).andExpect(status().isBadRequest)
     }
 
     @Test
@@ -118,14 +122,15 @@ class ChoreControllerTest {
         val dueDate = LocalDate.now().plusDays(14).toString()
         val json = """{"name":"Rotating chore","dueDate":"$dueDate","assigneeId":"david","autoRotate":true}"""
 
-        mockMvc.perform(
-            post("/api/chores")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json)
-        )
-            .andExpect(status().isOk)
+        mockMvc
+            .perform(
+                post("/api/chores")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json),
+            ).andExpect(status().isOk)
 
-        mockMvc.perform(get("/api/chores"))
+        mockMvc
+            .perform(get("/api/chores"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[?(@.name=='Rotating chore')].autoRotate").value(true))
     }
@@ -135,12 +140,12 @@ class ChoreControllerTest {
         val dueDate = LocalDate.now().plusDays(21).toString()
         val json = """{"name":"Placeholder chore","dueDate":"$dueDate"}"""
 
-        mockMvc.perform(
-            post("/api/chores")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json)
-        )
-            .andExpect(status().isConflict)
+        mockMvc
+            .perform(
+                post("/api/chores")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json),
+            ).andExpect(status().isConflict)
     }
 
     @Test
@@ -149,12 +154,12 @@ class ChoreControllerTest {
         val dueDate = LocalDate.now().plusDays(7).toString()
         val json = """{"name":"Placeholder chore","dueDate":"$dueDate"}"""
 
-        mockMvc.perform(
-            put("/api/chores/{id}", id)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json)
-        )
-            .andExpect(status().isOk)
+        mockMvc
+            .perform(
+                put("/api/chores/{id}", id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json),
+            ).andExpect(status().isOk)
             .andExpect(jsonPath("$.name").value("Placeholder chore"))
     }
 
@@ -163,12 +168,12 @@ class ChoreControllerTest {
         val dueDate = LocalDate.now().plusDays(7).toString()
         val json = """{"name":"Anything","dueDate":"$dueDate"}"""
 
-        mockMvc.perform(
-            put("/api/chores/{id}", "00000000-0000-0000-0000-000000000000")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json)
-        )
-            .andExpect(status().isNotFound)
+        mockMvc
+            .perform(
+                put("/api/chores/{id}", "00000000-0000-0000-0000-000000000000")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json),
+            ).andExpect(status().isNotFound)
     }
 
     @Test
@@ -176,14 +181,16 @@ class ChoreControllerTest {
         val chore = repository.allChores.first()
         repository.update(chore.copy(assigneeId = "david"))
 
-        mockMvc.perform(post("/api/chores/{id}/rotate", chore.id))
+        mockMvc
+            .perform(post("/api/chores/{id}/rotate", chore.id))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.assignee.id").value("partner"))
     }
 
     @Test
     fun `rotateChore returns 404 for a missing chore`() {
-        mockMvc.perform(post("/api/chores/{id}/rotate", "00000000-0000-0000-0000-000000000000"))
+        mockMvc
+            .perform(post("/api/chores/{id}/rotate", "00000000-0000-0000-0000-000000000000"))
             .andExpect(status().isNotFound)
     }
 
@@ -191,55 +198,60 @@ class ChoreControllerTest {
     fun `addChore trims the name and allows update`() {
         val dueDate = LocalDate.now().plusDays(10).toString()
 
-        mockMvc.perform(
-            post("/api/chores")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"name":" Take out trash ","dueDate":"$dueDate"}""")
-        )
-            .andExpect(status().isOk())
+        mockMvc
+            .perform(
+                post("/api/chores")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":" Take out trash ","dueDate":"$dueDate"}"""),
+            ).andExpect(status().isOk())
 
         val saved = repository.findByName(ChoreName.of("Take out trash"))
         assertThat(saved).isNotNull
 
-        mockMvc.perform(
-            put("/api/chores/{id}", saved!!.id)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"name":"Take out trash","dueDate":"$dueDate"}""")
-        )
-            .andExpect(status().isOk())
+        mockMvc
+            .perform(
+                put("/api/chores/{id}", saved!!.id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"Take out trash","dueDate":"$dueDate"}"""),
+            ).andExpect(status().isOk())
     }
 
     @Test
     fun `deleteChore returns 200 when chore exists`() {
         val id = repository.allChores.first().id
-        mockMvc.perform(delete("/api/chores/{id}", id))
+        mockMvc
+            .perform(delete("/api/chores/{id}", id))
             .andExpect(status().isOk)
     }
 
     @Test
     fun `deleteChore returns 404 when chore not found`() {
-        mockMvc.perform(delete("/api/chores/{id}", "00000000-0000-0000-0000-000000000000"))
+        mockMvc
+            .perform(delete("/api/chores/{id}", "00000000-0000-0000-0000-000000000000"))
             .andExpect(status().isNotFound)
     }
 
     @Test
     fun `getChoreHistory returns events newest first`() {
         val dueDate = LocalDate.now().plusDays(14).toString()
-        mockMvc.perform(
-            post("/api/chores")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"name":"History chore","dueDate":"$dueDate"}""")
-        ).andExpect(status().isOk)
+        mockMvc
+            .perform(
+                post("/api/chores")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"History chore","dueDate":"$dueDate"}"""),
+            ).andExpect(status().isOk)
         val id = repository.findByName(ChoreName.of("History chore"))!!.id
         val newDueDate = LocalDate.now().plusDays(20).toString()
 
-        mockMvc.perform(
-            put("/api/chores/{id}", id)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"name":"History chore","dueDate":"$newDueDate"}""")
-        ).andExpect(status().isOk)
+        mockMvc
+            .perform(
+                put("/api/chores/{id}", id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"History chore","dueDate":"$newDueDate"}"""),
+            ).andExpect(status().isOk)
 
-        mockMvc.perform(get("/api/chores/{id}/history", id))
+        mockMvc
+            .perform(get("/api/chores/{id}/history", id))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.length()").value(2))
             .andExpect(jsonPath("$[0].type").value("UPDATED"))
@@ -249,16 +261,18 @@ class ChoreControllerTest {
     @Test
     fun `getChoreHistory resolves after the chore is deleted`() {
         val dueDate = LocalDate.now().plusDays(14).toString()
-        mockMvc.perform(
-            post("/api/chores")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"name":"Deleted history","dueDate":"$dueDate"}""")
-        ).andExpect(status().isOk)
+        mockMvc
+            .perform(
+                post("/api/chores")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"Deleted history","dueDate":"$dueDate"}"""),
+            ).andExpect(status().isOk)
         val id = repository.findByName(ChoreName.of("Deleted history"))!!.id
 
         mockMvc.perform(delete("/api/chores/{id}", id)).andExpect(status().isOk)
 
-        mockMvc.perform(get("/api/chores/{id}/history", id))
+        mockMvc
+            .perform(get("/api/chores/{id}/history", id))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.length()").value(2))
             .andExpect(jsonPath("$[0].type").value("DELETED"))

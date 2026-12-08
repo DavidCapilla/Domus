@@ -1,8 +1,8 @@
 package com.domus.chores.application
 
 import com.domus.chores.core.ChoreName
-import com.domus.chores.createChore
 import com.domus.chores.core.ChoreRepository
+import com.domus.chores.createChore
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -12,13 +12,14 @@ import org.mockito.kotlin.whenever
 import java.time.LocalDate
 
 class ListChoresUseCaseTest {
-
-    private val repository = mock<ChoreRepository> {
-        on { findAll() } doReturn listOf(
-            createChore(name = "Clean kitchen"),
-            createChore(name = "Do laundry")
-        )
-    }
+    private val repository =
+        mock<ChoreRepository> {
+            on { findAll() } doReturn
+                listOf(
+                    createChore(name = "Clean kitchen"),
+                    createChore(name = "Do laundry"),
+                )
+        }
     private val useCase = ListChoresUseCase(repository)
 
     @Test

@@ -9,7 +9,10 @@ data class DashboardResponse(
     val upcoming: List<ChoreResponse>,
 ) {
     companion object {
-        fun fromDomain(dashboard: Dashboard, householdMembers: HouseholdMembersView) = DashboardResponse(
+        fun fromDomain(
+            dashboard: Dashboard,
+            householdMembers: HouseholdMembersView,
+        ) = DashboardResponse(
             overdue = dashboard.overdue.map { ChoreResponse.fromDomain(it, householdMembers) },
             dueToday = dashboard.dueToday.map { ChoreResponse.fromDomain(it, householdMembers) },
             upcoming = dashboard.upcoming.map { ChoreResponse.fromDomain(it, householdMembers) },

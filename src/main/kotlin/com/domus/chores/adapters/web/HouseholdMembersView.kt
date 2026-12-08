@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component
 
 interface HouseholdMembersView {
     fun all(): List<HouseholdMemberDto>
+
     fun byId(id: String): HouseholdMemberDto?
 }
 
@@ -13,15 +14,15 @@ interface HouseholdMembersView {
 class ConfiguredHouseholdMembersView(
     properties: HouseholdProperties,
 ) : HouseholdMembersView {
-
-    private val members: List<HouseholdMemberDto> = properties.members.map {
-        HouseholdMemberDto(
-            id = it.id,
-            displayName = it.displayName,
-            emoji = it.emoji,
-            colour = it.colour,
-        )
-    }
+    private val members: List<HouseholdMemberDto> =
+        properties.members.map {
+            HouseholdMemberDto(
+                id = it.id,
+                displayName = it.displayName,
+                emoji = it.emoji,
+                colour = it.colour,
+            )
+        }
 
     override fun all(): List<HouseholdMemberDto> = members
 

@@ -20,6 +20,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      - name: Check Kotlin formatting
+        run: mvn -B ktlint:check
       - name: Run tests
         run: mvn -B test
 

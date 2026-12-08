@@ -1,5 +1,6 @@
 package com.domus.chores.application
 
+import com.domus.chores.FakeHouseholdMembers
 import com.domus.chores.core.Area
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreName
@@ -9,7 +10,6 @@ import com.domus.chores.core.HistoryEventType
 import com.domus.chores.core.HistoryRepository
 import com.domus.chores.core.Schedule
 import com.domus.chores.core.UnknownAssigneeException
-import com.domus.chores.FakeHouseholdMembers
 import com.domus.chores.createChore
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -29,15 +29,15 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 class UpdateChoreUseCaseTest {
-
     private val repository = mock<ChoreRepository>()
     private val historyRepository = mock<HistoryRepository>()
     private val clock = Clock.fixed(Instant.parse("2026-06-09T10:00:00Z"), ZoneOffset.UTC)
-    private val useCase = UpdateChoreUseCase(
-        repository,
-        FakeHouseholdMembers(),
-        ChoreMutationService(repository, historyRepository, clock),
-    )
+    private val useCase =
+        UpdateChoreUseCase(
+            repository,
+            FakeHouseholdMembers(),
+            ChoreMutationService(repository, historyRepository, clock),
+        )
 
     @Test
     fun `updateChore updates existing chore with new fields`() {
@@ -46,13 +46,14 @@ class UpdateChoreUseCaseTest {
         whenever(repository.findByName(ChoreName.of("Clean kitchen (updated)"))).doReturn(null)
         whenever(repository.update(any())).doReturn(true)
 
-        val updated = useCase.updateChore(
-            id = existing.id,
-            name = "Clean kitchen (updated)",
-            dueDate = LocalDate.now().plusDays(5),
-            schedule = Schedule.EveryNDays(3),
-            area = Area.KITCHEN,
-        )
+        val updated =
+            useCase.updateChore(
+                id = existing.id,
+                name = "Clean kitchen (updated)",
+                dueDate = LocalDate.now().plusDays(5),
+                schedule = Schedule.EveryNDays(3),
+                area = Area.KITCHEN,
+            )
 
         assertEquals(ChoreName.of("Clean kitchen (updated)"), updated.name)
         assertEquals(existing.id, updated.id)
@@ -66,13 +67,14 @@ class UpdateChoreUseCaseTest {
         val existing = createChore(name = "Clean kitchen", dueDate = LocalDate.now().plusDays(1))
         whenever(repository.findById(existing.id)).doReturn(existing)
 
-        val updated = useCase.updateChore(
-            id = existing.id,
-            name = "Clean kitchen",
-            dueDate = existing.dueDate,
-            schedule = existing.schedule,
-            area = existing.area,
-        )
+        val updated =
+            useCase.updateChore(
+                id = existing.id,
+                name = "Clean kitchen",
+                dueDate = existing.dueDate,
+                schedule = existing.schedule,
+                area = existing.area,
+            )
 
         assertEquals(existing, updated)
         verify(repository, never()).update(any())
@@ -106,14 +108,15 @@ class UpdateChoreUseCaseTest {
         whenever(repository.findById(existing.id)).doReturn(existing)
         whenever(repository.update(any())).doReturn(true)
 
-        val updated = useCase.updateChore(
-            id = existing.id,
-            name = "Clean kitchen",
-            dueDate = LocalDate.now().plusDays(2),
-            schedule = Schedule.OneTime,
-            area = Area.NONE,
-            assigneeId = "partner",
-        )
+        val updated =
+            useCase.updateChore(
+                id = existing.id,
+                name = "Clean kitchen",
+                dueDate = LocalDate.now().plusDays(2),
+                schedule = Schedule.OneTime,
+                area = Area.NONE,
+                assigneeId = "partner",
+            )
 
         assertEquals("partner", updated.assigneeId)
     }
@@ -174,13 +177,14 @@ class UpdateChoreUseCaseTest {
         whenever(repository.findById(existing.id)).doReturn(existing)
         whenever(repository.update(any())).doReturn(true)
 
-        val updated = useCase.updateChore(
-            id = existing.id,
-            name = "Clean kitchen",
-            dueDate = LocalDate.now().plusDays(10),
-            schedule = Schedule.OneTime,
-            area = Area.KITCHEN,
-        )
+        val updated =
+            useCase.updateChore(
+                id = existing.id,
+                name = "Clean kitchen",
+                dueDate = LocalDate.now().plusDays(10),
+                schedule = Schedule.OneTime,
+                area = Area.KITCHEN,
+            )
 
         assertEquals(ChoreName.of("Clean kitchen"), updated.name)
         assertEquals(existing.id, updated.id)

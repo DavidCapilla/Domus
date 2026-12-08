@@ -19,10 +19,11 @@ import java.util.UUID
 class CsvHistoryRepository(
     @param:Value("\${domus.persistence.history.path}") private val csvPath: Path,
 ) : HistoryRepository {
-
     private fun readAll(): List<HistoryEvent> {
         if (!Files.exists(csvPath)) return emptyList()
-        return Files.readAllLines(csvPath).drop(1)
+        return Files
+            .readAllLines(csvPath)
+            .drop(1)
             .filter { it.isNotBlank() }
             .map { line ->
                 val parts = line.split(",", limit = 11)
@@ -30,33 +31,35 @@ class CsvHistoryRepository(
                     eventId = UUID.fromString(parts[0]),
                     type = HistoryEventType.valueOf(parts[2]),
                     occurredAt = Instant.parse(parts[3]),
-                    snapshot = Chore(
-                        id = UUID.fromString(parts[1]),
-                        name = ChoreName.of(parts[4]),
-                        dueDate = LocalDate.parse(parts[5]),
-                        schedule = parseSchedule(parts[6]),
-                        area = Area.valueOf(parts[7]),
-                        assigneeId = parts.getOrNull(8)?.takeIf { it.isNotBlank() },
-                        autoRotate = parts.getOrNull(9) == "true",
-                    ),
+                    snapshot =
+                        Chore(
+                            id = UUID.fromString(parts[1]),
+                            name = ChoreName.of(parts[4]),
+                            dueDate = LocalDate.parse(parts[5]),
+                            schedule = parseSchedule(parts[6]),
+                            area = Area.valueOf(parts[7]),
+                            assigneeId = parts.getOrNull(8)?.takeIf { it.isNotBlank() },
+                            autoRotate = parts.getOrNull(9) == "true",
+                        ),
                     outcome = parts.getOrNull(10)?.takeIf { it.isNotBlank() }?.let(HistoryOutcome::valueOf),
                 )
             }
     }
 
-    private fun HistoryEvent.toCsvLine(): String = listOf(
-        eventId.toString(),
-        choreId.toString(),
-        type.name,
-        occurredAt.toString(),
-        snapshot.name.value,
-        snapshot.dueDate.toString(),
-        formatSchedule(snapshot.schedule),
-        snapshot.area.name,
-        snapshot.assigneeId.orEmpty(),
-        snapshot.autoRotate.toString(),
-        outcome?.name.orEmpty(),
-    ).joinToString(",")
+    private fun HistoryEvent.toCsvLine(): String =
+        listOf(
+            eventId.toString(),
+            choreId.toString(),
+            type.name,
+            occurredAt.toString(),
+            snapshot.name.value,
+            snapshot.dueDate.toString(),
+            formatSchedule(snapshot.schedule),
+            snapshot.area.name,
+            snapshot.assigneeId.orEmpty(),
+            snapshot.autoRotate.toString(),
+            outcome?.name.orEmpty(),
+        ).joinToString(",")
 
     @Synchronized
     override fun append(event: HistoryEvent) {

@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 class ChoreCompletionTest {
-
     private val on = LocalDate.of(2026, 6, 8)
 
     @Test
@@ -21,12 +20,13 @@ class ChoreCompletionTest {
 
     @Test
     fun `recurring chore with autoRotate rotates to the next member`() {
-        val chore = createChore(
-            name = "Water plants",
-            schedule = Schedule.EveryNDays(3),
-            assigneeId = "david",
-            autoRotate = true,
-        )
+        val chore =
+            createChore(
+                name = "Water plants",
+                schedule = Schedule.EveryNDays(3),
+                assigneeId = "david",
+                autoRotate = true,
+            )
 
         val outcome = ChoreCompletion.complete(chore, on, testHouseholdMembers)
 
@@ -37,11 +37,12 @@ class ChoreCompletionTest {
 
     @Test
     fun `recurring chore without autoRotate keeps the current assignee`() {
-        val chore = createChore(
-            name = "Water plants",
-            schedule = Schedule.EveryNDays(3),
-            assigneeId = "david",
-        )
+        val chore =
+            createChore(
+                name = "Water plants",
+                schedule = Schedule.EveryNDays(3),
+                assigneeId = "david",
+            )
 
         val outcome = ChoreCompletion.complete(chore, on, testHouseholdMembers)
 
@@ -54,11 +55,12 @@ class ChoreCompletionTest {
 
     @Test
     fun `recurring chore with autoRotate assigns the first member when unassigned`() {
-        val chore = createChore(
-            name = "Water plants",
-            schedule = Schedule.EveryNDays(3),
-            autoRotate = true,
-        )
+        val chore =
+            createChore(
+                name = "Water plants",
+                schedule = Schedule.EveryNDays(3),
+                autoRotate = true,
+            )
 
         val outcome = ChoreCompletion.complete(chore, on, testHouseholdMembers)
 
@@ -68,12 +70,13 @@ class ChoreCompletionTest {
 
     @Test
     fun `recurring chore with autoRotate clears the assignee when there are no members`() {
-        val chore = createChore(
-            name = "Water plants",
-            schedule = Schedule.EveryNDays(3),
-            assigneeId = "david",
-            autoRotate = true,
-        )
+        val chore =
+            createChore(
+                name = "Water plants",
+                schedule = Schedule.EveryNDays(3),
+                assigneeId = "david",
+                autoRotate = true,
+            )
 
         val outcome = ChoreCompletion.complete(chore, on, emptyList())
 

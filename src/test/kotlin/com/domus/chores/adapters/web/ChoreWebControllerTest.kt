@@ -15,10 +15,10 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
 import org.springframework.context.annotation.Import
 import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
@@ -27,7 +27,6 @@ import java.time.LocalDate
 @WebMvcTest(ChoreWebController::class)
 @Import(ChoreWebControllerTestConfig::class)
 class ChoreWebControllerTest {
-
     @Autowired
     private lateinit var mockMvc: MockMvc
 
@@ -45,10 +44,10 @@ class ChoreWebControllerTest {
 
     @Nested
     inner class DashboardPage {
-
         @Test
         fun `renders full page with title and add button`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(status().isOk)
                 .andExpect(content().string(containsString("Chores Dashboard")))
                 .andExpect(content().string(containsString("openModal")))
@@ -56,7 +55,8 @@ class ChoreWebControllerTest {
 
         @Test
         fun `renders modal with form fields`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(status().isOk)
                 .andExpect(content().string(containsString("add-chore-modal")))
                 .andExpect(content().string(containsString("name=\"name\"")))
@@ -70,13 +70,15 @@ class ChoreWebControllerTest {
 
         @Test
         fun `add form defaults to no area`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("value=\"NONE\" selected=\"selected\"")))
         }
 
         @Test
         fun `modal form posts to correct endpoint`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("hx-post=\"/chores\"")))
                 .andExpect(content().string(containsString("hx-target=\"#chore-list\"")))
                 .andExpect(content().string(containsString("hx-swap=\"outerHTML\"")))
@@ -84,7 +86,8 @@ class ChoreWebControllerTest {
 
         @Test
         fun `add form has assignee select with members and unassigned default`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("name=\"assigneeId\"")))
                 .andExpect(content().string(containsString(">Unassigned</option>")))
                 .andExpect(content().string(containsString("value=\"david\"")))
@@ -95,21 +98,24 @@ class ChoreWebControllerTest {
 
         @Test
         fun `add form has an auto rotate checkbox`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("name=\"autoRotate\"")))
                 .andExpect(content().string(containsString("Rotate assignee on completion")))
         }
 
         @Test
         fun `days field defaults to 7 and is hidden by default`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("value=\"7\"")))
                 .andExpect(content().string(containsString("display:none")))
         }
 
         @Test
         fun `recurring days group is in the add form`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("recurring-days")))
                 .andExpect(content().string(containsString("style=\"display:none\"")))
                 .andExpect(content().string(containsString("every")))
@@ -120,7 +126,8 @@ class ChoreWebControllerTest {
         fun `renders overdue section with chore names`() {
             repository.save(createChore(name = "Overdue chore", dueDate = LocalDate.of(2026, 6, 8)))
 
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("Overdue")))
                 .andExpect(content().string(containsString("Overdue chore")))
         }
@@ -130,8 +137,11 @@ class ChoreWebControllerTest {
             repository.save(createChore(name = "Earlier overdue", dueDate = LocalDate.of(2026, 6, 1)))
             repository.save(createChore(name = "Later overdue", dueDate = LocalDate.of(2026, 6, 5)))
 
-            val content = mockMvc.perform(get("/"))
-                .andReturn().response.contentAsString
+            val content =
+                mockMvc
+                    .perform(get("/"))
+                    .andReturn()
+                    .response.contentAsString
 
             assertTrue(content.indexOf("Earlier overdue") < content.indexOf("Later overdue"))
         }
@@ -141,7 +151,8 @@ class ChoreWebControllerTest {
             repository.save(createChore(name = "Today chore", dueDate = LocalDate.of(2026, 6, 9)))
             repository.save(createChore(name = "Future chore", dueDate = LocalDate.of(2026, 6, 15)))
 
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("Due Today")))
                 .andExpect(content().string(containsString("Today chore")))
                 .andExpect(content().string(containsString("Upcoming")))
@@ -152,7 +163,8 @@ class ChoreWebControllerTest {
         fun `shows empty message when no chores`() {
             repository.allChores.forEach { repository.delete(it.id) }
 
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("No overdue chores")))
                 .andExpect(content().string(containsString("No chores due today")))
                 .andExpect(content().string(containsString("No upcoming chores")))
@@ -160,14 +172,16 @@ class ChoreWebControllerTest {
 
         @Test
         fun `modal is hidden by default`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("add-chore-modal")))
                 .andExpect(content().string(containsString("hidden")))
         }
 
         @Test
         fun `detail modal is present in page`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("detail-chore-modal")))
                 .andExpect(content().string(containsString("Chore details")))
                 .andExpect(content().string(containsString("closeDetailModal")))
@@ -178,18 +192,20 @@ class ChoreWebControllerTest {
             repository.save(
                 createChore(
                     name = "Badge test chore",
-                    dueDate = LocalDate.of(2026, 6, 2)
-                )
+                    dueDate = LocalDate.of(2026, 6, 2),
+                ),
             )
 
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("data-status=\"overdue\"")))
                 .andExpect(content().string(containsString("Overdue")))
         }
 
         @Test
         fun `renders area filter bar with all option`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("id=\"area-filter\"")))
                 .andExpect(content().string(containsString("data-filter-area=\"ALL\"")))
                 .andExpect(content().string(containsString(">All</button>")))
@@ -197,7 +213,8 @@ class ChoreWebControllerTest {
 
         @Test
         fun `renders a filter option per area with emoji and label`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("data-filter-area=\"KITCHEN\"")))
                 .andExpect(content().string(containsString("data-filter-area=\"BATHROOM\"")))
                 .andExpect(content().string(containsString("data-filter-area=\"ENTIRE_HOUSE\"")))
@@ -207,14 +224,16 @@ class ChoreWebControllerTest {
 
         @Test
         fun `area filter includes the no area option`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("data-filter-area=\"NONE\"")))
                 .andExpect(content().string(containsString("❓ No Area")))
         }
 
         @Test
         fun `renders assignee filter with everyone members and unassigned`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("id=\"assignee-filter\"")))
                 .andExpect(content().string(containsString("data-filter-assignee=\"ALL\"")))
                 .andExpect(content().string(containsString(">Everyone</button>")))
@@ -228,7 +247,8 @@ class ChoreWebControllerTest {
 
         @Test
         fun `renders mobile filter toggle and collapsed filter wrapper`() {
-            mockMvc.perform(get("/"))
+            mockMvc
+                .perform(get("/"))
                 .andExpect(content().string(containsString("id=\"filter-toggle\"")))
                 .andExpect(content().string(containsString("aria-controls=\"chore-filters\"")))
                 .andExpect(content().string(containsString("aria-expanded=\"false\"")))
@@ -236,15 +256,14 @@ class ChoreWebControllerTest {
                 .andExpect(content().string(containsString("id=\"chore-filters\"")))
                 .andExpect(content().string(containsString("class=\"hidden md:block\"")))
         }
-
     }
 
     @Nested
     inner class ChoreListFragment {
-
         @Test
         fun `returns only the chore-list fragment`() {
-            mockMvc.perform(get("/chores"))
+            mockMvc
+                .perform(get("/chores"))
                 .andExpect(status().isOk)
                 .andExpect(content().string(containsString("chore-list")))
                 .andExpect(content().string(not(containsString("<html"))))
@@ -252,13 +271,15 @@ class ChoreWebControllerTest {
 
         @Test
         fun `lists chores in the fragment`() {
-            mockMvc.perform(get("/chores"))
+            mockMvc
+                .perform(get("/chores"))
                 .andExpect(content().string(containsString("Placeholder chore")))
         }
 
         @Test
         fun `fragment contains overdue today and upcoming sections`() {
-            mockMvc.perform(get("/chores"))
+            mockMvc
+                .perform(get("/chores"))
                 .andExpect(content().string(containsString("Overdue")))
                 .andExpect(content().string(containsString("Due Today")))
                 .andExpect(content().string(containsString("Upcoming")))
@@ -268,7 +289,8 @@ class ChoreWebControllerTest {
         fun `card shows area emoji as secondary metadata`() {
             repository.save(createChore(name = "Kitchen chore", area = Area.KITCHEN))
 
-            mockMvc.perform(get("/chores"))
+            mockMvc
+                .perform(get("/chores"))
                 .andExpect(content().string(containsString("Kitchen chore")))
                 .andExpect(content().string(containsString("data-area=\"KITCHEN\"")))
                 .andExpect(content().string(containsString(">🔪<")))
@@ -277,7 +299,8 @@ class ChoreWebControllerTest {
 
         @Test
         fun `card does not show an area emoji when no area is set`() {
-            mockMvc.perform(get("/chores"))
+            mockMvc
+                .perform(get("/chores"))
                 .andExpect(content().string(containsString("data-area=\"NONE\"")))
                 .andExpect(content().string(not(containsString(">No Area<"))))
                 .andExpect(content().string(not(containsString(">🔪<"))))
@@ -287,7 +310,8 @@ class ChoreWebControllerTest {
         fun `card shows the assignee when assigned`() {
             repository.save(createChore(name = "Assigned chore", assigneeId = "david"))
 
-            mockMvc.perform(get("/chores"))
+            mockMvc
+                .perform(get("/chores"))
                 .andExpect(content().string(containsString("Assigned chore")))
                 .andExpect(content().string(containsString(">🙂<")))
                 .andExpect(content().string(containsString(">David<")))
@@ -295,7 +319,8 @@ class ChoreWebControllerTest {
 
         @Test
         fun `card does not show an assignee when unassigned`() {
-            mockMvc.perform(get("/chores"))
+            mockMvc
+                .perform(get("/chores"))
                 .andExpect(content().string(not(containsString(">David<"))))
                 .andExpect(content().string(not(containsString(">🙂<"))))
         }
@@ -304,192 +329,193 @@ class ChoreWebControllerTest {
         fun `cards expose the assignee id for filtering`() {
             repository.save(createChore(name = "Assigned chore", assigneeId = "david"))
 
-            mockMvc.perform(get("/chores"))
+            mockMvc
+                .perform(get("/chores"))
                 .andExpect(content().string(containsString("data-assignee=\"david\"")))
         }
 
         @Test
         fun `unassigned cards expose the none assignee for filtering`() {
-            mockMvc.perform(get("/chores"))
+            mockMvc
+                .perform(get("/chores"))
                 .andExpect(content().string(containsString("data-assignee=\"NONE\"")))
         }
     }
 
     @Nested
     inner class AddChore {
-
         @Test
         fun `creates chore and returns updated fragment`() {
-            mockMvc.perform(
-                post("/chores")
-                    .param("name", "New chore")
-                    .param("dueDate", "2026-06-20")
-                    .param("scheduleType", "one_time")
-                    .param("area", Area.NONE.name)
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "New chore")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "one_time")
+                        .param("area", Area.NONE.name),
+                ).andExpect(status().isOk)
                 .andExpect(content().string(containsString("New chore")))
                 .andExpect(content().string(containsString("Placeholder chore")))
         }
 
         @Test
         fun `creates recurring chore with every_n_days`() {
-            mockMvc.perform(
-                post("/chores")
-                    .param("name", "Recurring chore")
-                    .param("dueDate", "2026-06-20")
-                    .param("scheduleType", "every_n_days")
-                    .param("days", "3")
-                    .param("area", Area.NONE.name)
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "Recurring chore")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "every_n_days")
+                        .param("days", "3")
+                        .param("area", Area.NONE.name),
+                ).andExpect(status().isOk)
                 .andExpect(content().string(containsString("Recurring chore")))
         }
 
         @Test
         fun `creates chore assigned to a member`() {
-            mockMvc.perform(
-                post("/chores")
-                    .param("name", "New assigned chore")
-                    .param("dueDate", "2026-06-20")
-                    .param("scheduleType", "one_time")
-                    .param("area", Area.NONE.name)
-                    .param("assigneeId", "david")
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "New assigned chore")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "one_time")
+                        .param("area", Area.NONE.name)
+                        .param("assigneeId", "david"),
+                ).andExpect(status().isOk)
                 .andExpect(content().string(containsString("New assigned chore")))
                 .andExpect(content().string(containsString(">David<")))
         }
 
         @Test
         fun `creates a chore with auto rotate`() {
-            mockMvc.perform(
-                post("/chores")
-                    .param("name", "Rotating chore")
-                    .param("dueDate", "2026-06-20")
-                    .param("scheduleType", "every_n_days")
-                    .param("days", "3")
-                    .param("area", Area.NONE.name)
-                    .param("assigneeId", "david")
-                    .param("autoRotate", "on")
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "Rotating chore")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "every_n_days")
+                        .param("days", "3")
+                        .param("area", Area.NONE.name)
+                        .param("assigneeId", "david")
+                        .param("autoRotate", "on"),
+                ).andExpect(status().isOk)
 
             assertTrue(repository.findByName(ChoreName.of("Rotating chore"))!!.autoRotate)
         }
 
         @Test
         fun `returns error for unknown assignee`() {
-            mockMvc.perform(
-                post("/chores")
-                    .param("name", "Bad assignee chore")
-                    .param("dueDate", "2026-06-20")
-                    .param("scheduleType", "one_time")
-                    .param("area", Area.NONE.name)
-                    .param("assigneeId", "unknown")
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "Bad assignee chore")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "one_time")
+                        .param("area", Area.NONE.name)
+                        .param("assigneeId", "unknown"),
+                ).andExpect(status().isOk)
                 .andExpect(header().string("HX-Trigger", containsString("Unknown assignee")))
         }
 
         @Test
         fun `returns error when name is blank`() {
-            mockMvc.perform(
-                post("/chores")
-                    .param("name", "")
-                    .param("dueDate", "2026-06-20")
-                    .param("scheduleType", "one_time")
-                    .param("area", Area.NONE.name)
-            )
-                .andExpect(header().string("HX-Trigger", containsString("Name is required")))
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "one_time")
+                        .param("area", Area.NONE.name),
+                ).andExpect(header().string("HX-Trigger", containsString("Name is required")))
         }
 
         @Test
         fun `returns error when days is invalid`() {
-            mockMvc.perform(
-                post("/chores")
-                    .param("name", "Bad chore")
-                    .param("dueDate", "2026-06-20")
-                    .param("scheduleType", "every_n_days")
-                    .param("days", "")
-                    .param("area", Area.NONE.name)
-            )
-                .andExpect(
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "Bad chore")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "every_n_days")
+                        .param("days", "")
+                        .param("area", Area.NONE.name),
+                ).andExpect(
                     header().string(
                         "HX-Trigger",
-                        containsString("Days must be a positive number")
-                    )
+                        containsString("Days must be a positive number"),
+                    ),
                 )
         }
 
         @Test
         fun `returns error when days is zero`() {
-            mockMvc.perform(
-                post("/chores")
-                    .param("name", "Bad chore")
-                    .param("dueDate", "2026-06-20")
-                    .param("scheduleType", "every_n_days")
-                    .param("days", "0")
-                    .param("area", Area.NONE.name)
-            )
-                .andExpect(
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "Bad chore")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "every_n_days")
+                        .param("days", "0")
+                        .param("area", Area.NONE.name),
+                ).andExpect(
                     header().string(
                         "HX-Trigger",
-                        containsString("Days must be a positive number")
-                    )
+                        containsString("Days must be a positive number"),
+                    ),
                 )
         }
 
         @Test
         fun `returns error message when chore already exists`() {
-            mockMvc.perform(
-                post("/chores")
-                    .param("name", "Placeholder chore")
-                    .param("dueDate", "2026-06-20")
-                    .param("scheduleType", "one_time")
-                    .param("area", Area.NONE.name)
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "Placeholder chore")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "one_time")
+                        .param("area", Area.NONE.name),
+                ).andExpect(status().isOk)
                 .andExpect(
                     header().string(
                         "HX-Trigger",
-                        containsString("A chore with this name already exists")
-                    )
+                        containsString("A chore with this name already exists"),
+                    ),
                 )
         }
 
         @Test
         fun `creates chore without area succeeds`() {
-            mockMvc.perform(
-                post("/chores")
-                    .param("name", "No-area chore")
-                    .param("dueDate", "2026-06-20")
-                    .param("scheduleType", "one_time")
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "No-area chore")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "one_time"),
+                ).andExpect(status().isOk)
                 .andExpect(content().string(containsString("No-area chore")))
         }
 
         @Test
         fun `returns fragment without html wrapping`() {
-            mockMvc.perform(
-                post("/chores")
-                    .param("name", "Fragment test")
-                    .param("dueDate", "2026-06-20")
-                    .param("scheduleType", "one_time")
-                    .param("area", Area.NONE.name)
-            )
-                .andExpect(content().string(not(containsString("<html"))))
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "Fragment test")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "one_time")
+                        .param("area", Area.NONE.name),
+                ).andExpect(content().string(not(containsString("<html"))))
         }
     }
 
     @Nested
     inner class EditChore {
-
         @Test
         fun `returns edit form with pre-filled name`() {
             val id = repository.allChores.first().id
-            mockMvc.perform(get("/chores/{id}/edit", id))
+            mockMvc
+                .perform(get("/chores/{id}/edit", id))
                 .andExpect(status().isOk)
                 .andExpect(content().string(containsString("value=\"Placeholder chore\"")))
                 .andExpect(content().string(containsString("hx-put=\"/chores/$id\"")))
@@ -498,7 +524,8 @@ class ChoreWebControllerTest {
         @Test
         fun `edit form has save and cancel buttons`() {
             val id = repository.allChores.first().id
-            mockMvc.perform(get("/chores/{id}/edit", id))
+            mockMvc
+                .perform(get("/chores/{id}/edit", id))
                 .andExpect(content().string(containsString("Save")))
                 .andExpect(content().string(containsString("Cancel")))
                 .andExpect(content().string(containsString("name=\"area\"")))
@@ -509,7 +536,8 @@ class ChoreWebControllerTest {
             repository.save(createChore(name = "Rotating edit", autoRotate = true))
             val id = repository.findByName(ChoreName.of("Rotating edit"))!!.id
 
-            mockMvc.perform(get("/chores/{id}/edit", id))
+            mockMvc
+                .perform(get("/chores/{id}/edit", id))
                 .andExpect(content().string(containsString("name=\"autoRotate\"")))
                 .andExpect(content().string(containsString("checked=\"checked\"")))
         }
@@ -519,7 +547,8 @@ class ChoreWebControllerTest {
             repository.save(createChore(name = "Assigned edit", assigneeId = "partner"))
             val id = repository.findByName(ChoreName.of("Assigned edit"))!!.id
 
-            mockMvc.perform(get("/chores/{id}/edit", id))
+            mockMvc
+                .perform(get("/chores/{id}/edit", id))
                 .andExpect(content().string(containsString("name=\"assigneeId\"")))
                 .andExpect(content().string(containsString("value=\"partner\"")))
                 .andExpect(content().string(containsString("selected=\"selected\">🌷 Partner</option>")))
@@ -527,7 +556,8 @@ class ChoreWebControllerTest {
 
         @Test
         fun `returns error message for non-existent chore`() {
-            mockMvc.perform(get("/chores/{id}/edit", "00000000-0000-0000-0000-000000000000"))
+            mockMvc
+                .perform(get("/chores/{id}/edit", "00000000-0000-0000-0000-000000000000"))
                 .andExpect(status().isOk)
                 .andExpect(content().string(containsString("Chore not found")))
         }
@@ -535,18 +565,17 @@ class ChoreWebControllerTest {
 
     @Nested
     inner class UpdateChore {
-
         @Test
         fun `updates chore and returns fragment`() {
             val id = repository.allChores.first().id
-            mockMvc.perform(
-                put("/chores/{id}", id)
-                    .param("name", "Updated chore")
-                    .param("dueDate", "2026-06-25")
-                    .param("scheduleType", "one_time")
-                    .param("area", Area.NONE.name)
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    put("/chores/{id}", id)
+                        .param("name", "Updated chore")
+                        .param("dueDate", "2026-06-25")
+                        .param("scheduleType", "one_time")
+                        .param("area", Area.NONE.name),
+                ).andExpect(status().isOk)
                 .andExpect(content().string(not(containsString("Placeholder chore"))))
                 .andExpect(content().string(containsString("Updated chore")))
         }
@@ -554,29 +583,29 @@ class ChoreWebControllerTest {
         @Test
         fun `returns error when new name is blank`() {
             val id = repository.allChores.first().id
-            mockMvc.perform(
-                put("/chores/{id}", id)
-                    .param("name", "")
-                    .param("dueDate", "2026-06-25")
-                    .param("scheduleType", "one_time")
-                    .param("area", Area.NONE.name)
-            )
-                .andExpect(header().string("HX-Trigger", containsString("Name is required")))
+            mockMvc
+                .perform(
+                    put("/chores/{id}", id)
+                        .param("name", "")
+                        .param("dueDate", "2026-06-25")
+                        .param("scheduleType", "one_time")
+                        .param("area", Area.NONE.name),
+                ).andExpect(header().string("HX-Trigger", containsString("Name is required")))
         }
 
         @Test
         fun `updates chore auto rotate`() {
             val id = repository.allChores.first().id
-            mockMvc.perform(
-                put("/chores/{id}", id)
-                    .param("name", "Placeholder chore")
-                    .param("dueDate", "2026-06-25")
-                    .param("scheduleType", "every_n_days")
-                    .param("days", "3")
-                    .param("area", Area.NONE.name)
-                    .param("autoRotate", "on")
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    put("/chores/{id}", id)
+                        .param("name", "Placeholder chore")
+                        .param("dueDate", "2026-06-25")
+                        .param("scheduleType", "every_n_days")
+                        .param("days", "3")
+                        .param("area", Area.NONE.name)
+                        .param("autoRotate", "on"),
+                ).andExpect(status().isOk)
 
             assertTrue(repository.findById(id)!!.autoRotate)
         }
@@ -584,39 +613,39 @@ class ChoreWebControllerTest {
         @Test
         fun `updates chore assignee`() {
             val id = repository.allChores.first().id
-            mockMvc.perform(
-                put("/chores/{id}", id)
-                    .param("name", "Placeholder chore")
-                    .param("dueDate", "2026-06-25")
-                    .param("scheduleType", "one_time")
-                    .param("area", Area.NONE.name)
-                    .param("assigneeId", "partner")
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    put("/chores/{id}", id)
+                        .param("name", "Placeholder chore")
+                        .param("dueDate", "2026-06-25")
+                        .param("scheduleType", "one_time")
+                        .param("area", Area.NONE.name)
+                        .param("assigneeId", "partner"),
+                ).andExpect(status().isOk)
                 .andExpect(content().string(containsString(">Partner<")))
         }
 
         @Test
         fun `updates chore without area succeeds`() {
             val id = repository.allChores.first().id
-            mockMvc.perform(
-                put("/chores/{id}", id)
-                    .param("name", "Updated chore")
-                    .param("dueDate", "2026-06-25")
-                    .param("scheduleType", "one_time")
-            )
-                .andExpect(status().isOk)
+            mockMvc
+                .perform(
+                    put("/chores/{id}", id)
+                        .param("name", "Updated chore")
+                        .param("dueDate", "2026-06-25")
+                        .param("scheduleType", "one_time"),
+                ).andExpect(status().isOk)
                 .andExpect(content().string(containsString("Updated chore")))
         }
     }
 
     @Nested
     inner class ChoreDetail {
-
         @Test
         fun `returns detail with name due date schedule and area`() {
             val id = repository.allChores.first().id
-            mockMvc.perform(get("/chores/{id}/detail", id))
+            mockMvc
+                .perform(get("/chores/{id}/detail", id))
                 .andExpect(status().isOk)
                 .andExpect(content().string(containsString("Placeholder chore")))
                 .andExpect(content().string(containsString("Due date")))
@@ -627,7 +656,8 @@ class ChoreWebControllerTest {
         @Test
         fun `detail has edit and delete buttons`() {
             val id = repository.allChores.first().id
-            mockMvc.perform(get("/chores/{id}/detail", id))
+            mockMvc
+                .perform(get("/chores/{id}/detail", id))
                 .andExpect(status().isOk)
                 .andExpect(content().string(containsString("Edit")))
                 .andExpect(content().string(containsString("Delete")))
@@ -638,7 +668,8 @@ class ChoreWebControllerTest {
             val repo = repository
             repo.save(com.domus.chores.createChore(name = "Kitchen Chore", area = Area.KITCHEN))
             val id = repo.findByName(ChoreName.of("Kitchen Chore"))!!.id
-            mockMvc.perform(get("/chores/{id}/detail", id))
+            mockMvc
+                .perform(get("/chores/{id}/detail", id))
                 .andExpect(content().string(containsString("Area")))
                 .andExpect(content().string(containsString("Kitchen")))
         }
@@ -648,7 +679,8 @@ class ChoreWebControllerTest {
             repository.save(createChore(name = "Assigned detail", assigneeId = "david"))
             val id = repository.findByName(ChoreName.of("Assigned detail"))!!.id
 
-            mockMvc.perform(get("/chores/{id}/detail", id))
+            mockMvc
+                .perform(get("/chores/{id}/detail", id))
                 .andExpect(content().string(containsString("Assignee")))
                 .andExpect(content().string(containsString("David")))
         }
@@ -657,14 +689,16 @@ class ChoreWebControllerTest {
         fun `detail shows unassigned when no assignee is set`() {
             val id = repository.allChores.first().id
 
-            mockMvc.perform(get("/chores/{id}/detail", id))
+            mockMvc
+                .perform(get("/chores/{id}/detail", id))
                 .andExpect(content().string(containsString("Assignee")))
                 .andExpect(content().string(containsString("Unassigned")))
         }
 
         @Test
         fun `returns error message for non-existent chore`() {
-            mockMvc.perform(get("/chores/{id}/detail", "00000000-0000-0000-0000-000000000000"))
+            mockMvc
+                .perform(get("/chores/{id}/detail", "00000000-0000-0000-0000-000000000000"))
                 .andExpect(status().isOk)
                 .andExpect(content().string(containsString("Chore not found")))
         }
@@ -678,7 +712,7 @@ class ChoreWebControllerTest {
                     type = HistoryEventType.CREATED,
                     occurredAt = java.time.Instant.parse("2026-06-09T10:00:00Z"),
                     snapshot = chore,
-                )
+                ),
             )
             historyRepository.append(
                 HistoryEvent(
@@ -686,13 +720,16 @@ class ChoreWebControllerTest {
                     type = HistoryEventType.UPDATED,
                     occurredAt = java.time.Instant.parse("2026-06-09T11:00:00Z"),
                     snapshot = chore.copy(name = ChoreName.of("Renamed")),
-                )
+                ),
             )
 
-            val content = mockMvc.perform(get("/chores/{id}/detail", chore.id))
-                .andExpect(status().isOk)
-                .andExpect(content().string(containsString("History")))
-                .andReturn().response.contentAsString
+            val content =
+                mockMvc
+                    .perform(get("/chores/{id}/detail", chore.id))
+                    .andExpect(status().isOk)
+                    .andExpect(content().string(containsString("History")))
+                    .andReturn()
+                    .response.contentAsString
 
             assertTrue(content.indexOf("UPDATED") < content.indexOf("CREATED"))
         }
@@ -706,24 +743,27 @@ class ChoreWebControllerTest {
                     type = HistoryEventType.CREATED,
                     occurredAt = java.time.Instant.parse("2026-06-09T10:01:00Z"),
                     snapshot = chore.copy(name = ChoreName.of("Version 1")),
-                )
+                ),
             )
             (2..4).forEach { version ->
                 historyRepository.append(
                     HistoryEvent(
                         eventId = java.util.UUID.randomUUID(),
                         type = HistoryEventType.UPDATED,
-                        occurredAt = java.time.Instant.parse("2026-06-09T1${version}:00:00Z"),
+                        occurredAt = java.time.Instant.parse("2026-06-09T1$version:00:00Z"),
                         snapshot = chore.copy(name = ChoreName.of("Version $version")),
-                    )
+                    ),
                 )
             }
 
-            val content = mockMvc.perform(get("/chores/{id}/detail", chore.id))
-                .andExpect(status().isOk)
-                .andExpect(content().string(containsString("Show all 4 events")))
-                .andExpect(content().string(containsString("Show less")))
-                .andReturn().response.contentAsString
+            val content =
+                mockMvc
+                    .perform(get("/chores/{id}/detail", chore.id))
+                    .andExpect(status().isOk)
+                    .andExpect(content().string(containsString("Show all 4 events")))
+                    .andExpect(content().string(containsString("Show less")))
+                    .andReturn()
+                    .response.contentAsString
 
             assertTrue(content.contains("Name: Version 3 → Version 4"))
             assertTrue(content.indexOf("Name: Version 3 → Version 4") < content.indexOf("Show all 4 events"))
@@ -734,13 +774,13 @@ class ChoreWebControllerTest {
 
     @Nested
     inner class RotateChore {
-
         @Test
         fun `rotates the assignee and returns the updated fragment`() {
             repository.save(createChore(name = "Rotate me", assigneeId = "david"))
             val id = repository.findByName(ChoreName.of("Rotate me"))!!.id
 
-            mockMvc.perform(post("/chores/{id}/rotate", id))
+            mockMvc
+                .perform(post("/chores/{id}/rotate", id))
                 .andExpect(status().isOk)
                 .andExpect(content().string(containsString("Rotate me")))
                 .andExpect(content().string(containsString(">Partner<")))
@@ -749,7 +789,8 @@ class ChoreWebControllerTest {
 
         @Test
         fun `returns an error toast when the chore is missing`() {
-            mockMvc.perform(post("/chores/{id}/rotate", "00000000-0000-0000-0000-000000000000"))
+            mockMvc
+                .perform(post("/chores/{id}/rotate", "00000000-0000-0000-0000-000000000000"))
                 .andExpect(status().isOk)
                 .andExpect(header().string("HX-Trigger", containsString("Chore not found")))
         }
@@ -757,11 +798,11 @@ class ChoreWebControllerTest {
 
     @Nested
     inner class CompleteChore {
-
         @Test
         fun `completes chore and returns fragment`() {
             val chore = repository.allChores.first()
-            mockMvc.perform(post("/chores/{id}/complete", chore.id))
+            mockMvc
+                .perform(post("/chores/{id}/complete", chore.id))
                 .andExpect(status().isOk)
                 .andExpect(content().string(not(containsString("Placeholder chore"))))
         }
@@ -769,18 +810,19 @@ class ChoreWebControllerTest {
         @Test
         fun `returns fragment without html wrapping after complete`() {
             val chore = repository.allChores.first()
-            mockMvc.perform(post("/chores/{id}/complete", chore.id))
+            mockMvc
+                .perform(post("/chores/{id}/complete", chore.id))
                 .andExpect(content().string(not(containsString("<html"))))
         }
     }
 
     @Nested
     inner class DeleteChore {
-
         @Test
         fun `deletes chore and returns fragment`() {
             val chore = repository.allChores.first()
-            mockMvc.perform(delete("/chores/{id}", chore.id))
+            mockMvc
+                .perform(delete("/chores/{id}", chore.id))
                 .andExpect(status().isOk)
                 .andExpect(content().string(not(containsString("Placeholder chore"))))
         }
@@ -788,7 +830,8 @@ class ChoreWebControllerTest {
         @Test
         fun `returns fragment without html wrapping after delete`() {
             val chore = repository.allChores.first()
-            mockMvc.perform(delete("/chores/{id}", chore.id))
+            mockMvc
+                .perform(delete("/chores/{id}", chore.id))
                 .andExpect(content().string(not(containsString("<html"))))
         }
     }

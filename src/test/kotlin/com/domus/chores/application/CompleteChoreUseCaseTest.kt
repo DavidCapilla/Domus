@@ -21,23 +21,22 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.time.Clock
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.UUID
 
 class CompleteChoreUseCaseTest {
-
     private val repository = mock<ChoreRepository>()
     private val historyRepository = mock<HistoryRepository>()
     private val fixedDate = LocalDate.of(2026, 6, 9)
     private val clock = Clock.fixed(fixedDate.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
-    private val useCase = CompleteChoreUseCase(
-        repository,
-        FakeHouseholdMembers(),
-        ChoreMutationService(repository, historyRepository, clock),
-        clock,
-    )
+    private val useCase =
+        CompleteChoreUseCase(
+            repository,
+            FakeHouseholdMembers(),
+            ChoreMutationService(repository, historyRepository, clock),
+            clock,
+        )
 
     @Test
     fun `completeChore deletes one-time chore`() {
@@ -50,11 +49,13 @@ class CompleteChoreUseCaseTest {
         assertEquals(CompletionOutcome.Finished, outcome)
         verify(repository).delete(chore.id)
         verify(repository, never()).update(any())
-        verify(historyRepository).append(argThat { event ->
-            event.type == HistoryEventType.COMPLETED &&
-                event.outcome == HistoryOutcome.FINISHED &&
-                event.snapshot == chore
-        })
+        verify(historyRepository).append(
+            argThat { event ->
+                event.type == HistoryEventType.COMPLETED &&
+                    event.outcome == HistoryOutcome.FINISHED &&
+                    event.snapshot == chore
+            },
+        )
     }
 
     @Test
@@ -70,21 +71,24 @@ class CompleteChoreUseCaseTest {
         assertEquals(fixedDate.plusDays(3), continued.chore.dueDate)
         verify(repository, never()).delete(any())
         verify(repository).update(continued.chore)
-        verify(historyRepository).append(argThat { event ->
-            event.type == HistoryEventType.COMPLETED &&
-                event.outcome == HistoryOutcome.CONTINUED &&
-                event.snapshot == continued.chore
-        })
+        verify(historyRepository).append(
+            argThat { event ->
+                event.type == HistoryEventType.COMPLETED &&
+                    event.outcome == HistoryOutcome.CONTINUED &&
+                    event.snapshot == continued.chore
+            },
+        )
     }
 
     @Test
     fun `completeChore persists the rotated assignee when autoRotate is enabled`() {
-        val chore = createChore(
-            name = "Water plants",
-            schedule = Schedule.EveryNDays(3),
-            assigneeId = "david",
-            autoRotate = true,
-        )
+        val chore =
+            createChore(
+                name = "Water plants",
+                schedule = Schedule.EveryNDays(3),
+                assigneeId = "david",
+                autoRotate = true,
+            )
         whenever(repository.findById(chore.id)).doReturn(chore)
         whenever(repository.update(any())).doReturn(true)
 

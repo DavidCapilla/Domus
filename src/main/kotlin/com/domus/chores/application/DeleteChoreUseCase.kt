@@ -11,7 +11,6 @@ class DeleteChoreUseCase(
     private val choreRepository: ChoreRepository,
     private val choreMutationService: ChoreMutationService,
 ) {
-
     companion object {
         private val log = LoggerFactory.getLogger(DeleteChoreUseCase::class.java)
     }

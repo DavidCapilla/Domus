@@ -13,19 +13,19 @@ import java.time.Instant
 import java.util.UUID
 
 class GetChoreHistoryUseCaseTest {
-
     private val historyRepository = mock<HistoryRepository>()
     private val useCase = GetChoreHistoryUseCase(historyRepository)
 
     @Test
     fun `returns the repository history for the chore`() {
         val chore = createChore(name = "Clean kitchen")
-        val event = HistoryEvent(
-            eventId = UUID.randomUUID(),
-            type = HistoryEventType.CREATED,
-            occurredAt = Instant.parse("2026-06-09T10:00:00Z"),
-            snapshot = chore,
-        )
+        val event =
+            HistoryEvent(
+                eventId = UUID.randomUUID(),
+                type = HistoryEventType.CREATED,
+                occurredAt = Instant.parse("2026-06-09T10:00:00Z"),
+                snapshot = chore,
+            )
         whenever(historyRepository.findByChoreId(chore.id)).doReturn(listOf(event))
 
         assertEquals(listOf(event), useCase.getHistory(chore.id))

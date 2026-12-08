@@ -39,7 +39,10 @@ data class HistoryEventResponse(
         private val DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
         /** Expects events newest first; each description compares against the next, older event. */
-        fun fromDomain(events: List<HistoryEvent>, householdMembers: HouseholdMembersView): List<HistoryEventResponse> =
+        fun fromDomain(
+            events: List<HistoryEvent>,
+            householdMembers: HouseholdMembersView,
+        ): List<HistoryEventResponse> =
             events.mapIndexed { index, event ->
                 fromDomain(event, events.getOrNull(index + 1)?.snapshot, householdMembers)
             }
@@ -53,15 +56,16 @@ data class HistoryEventResponse(
             choreId = event.choreId.toString(),
             type = event.type,
             occurredAt = event.occurredAt,
-            snapshot = HistorySnapshotResponse(
-                name = event.snapshot.name.value,
-                dueDate = event.snapshot.dueDate,
-                schedule = event.snapshot.schedule.toDto(),
-                area = event.snapshot.area.toDto(),
-                assigneeId = event.snapshot.assigneeId,
-                assignee = event.snapshot.assigneeId?.let(householdMembers::byId),
-                autoRotate = event.snapshot.autoRotate,
-            ),
+            snapshot =
+                HistorySnapshotResponse(
+                    name = event.snapshot.name.value,
+                    dueDate = event.snapshot.dueDate,
+                    schedule = event.snapshot.schedule.toDto(),
+                    area = event.snapshot.area.toDto(),
+                    assigneeId = event.snapshot.assigneeId,
+                    assignee = event.snapshot.assigneeId?.let(householdMembers::byId),
+                    autoRotate = event.snapshot.autoRotate,
+                ),
             outcome = event.outcome,
             description = describe(event, previous, householdMembers),
         )
@@ -73,20 +77,41 @@ data class HistoryEventResponse(
         ): String {
             val changes = if (previous == null) emptyList() else changesBetween(previous, event.snapshot, householdMembers)
             return when (event.type) {
-                HistoryEventType.CREATED ->
+                HistoryEventType.CREATED -> {
                     "Initial: due ${date(event.snapshot.dueDate)} · ${assigneeName(event.snapshot, householdMembers)}"
-                HistoryEventType.DELETED -> "Removed"
-                HistoryEventType.COMPLETED -> when (event.outcome) {
-                    HistoryOutcome.FINISHED -> "Finished"
-                    HistoryOutcome.CONTINUED ->
-                        (listOf("Continued") + changes.ifEmpty {
-                            listOf(snapshotSummary(event.snapshot, householdMembers))
-                        }).joinToString(" · ")
-                    null -> "Completed"
                 }
-                HistoryEventType.UPDATED -> changes.ifEmpty {
-                    listOf("State: ${snapshotSummary(event.snapshot, householdMembers)}")
-                }.joinToString(" · ")
+
+                HistoryEventType.DELETED -> {
+                    "Removed"
+                }
+
+                HistoryEventType.COMPLETED -> {
+                    when (event.outcome) {
+                        HistoryOutcome.FINISHED -> {
+                            "Finished"
+                        }
+
+                        HistoryOutcome.CONTINUED -> {
+                            (
+                                listOf("Continued") +
+                                    changes.ifEmpty {
+                                        listOf(snapshotSummary(event.snapshot, householdMembers))
+                                    }
+                            ).joinToString(" · ")
+                        }
+
+                        null -> {
+                            "Completed"
+                        }
+                    }
+                }
+
+                HistoryEventType.UPDATED -> {
+                    changes
+                        .ifEmpty {
+                            listOf("State: ${snapshotSummary(event.snapshot, householdMembers)}")
+                        }.joinToString(" · ")
+                }
             }
         }
 
@@ -94,33 +119,39 @@ data class HistoryEventResponse(
             previous: Chore,
             current: Chore,
             householdMembers: HouseholdMembersView,
-        ): List<String> = buildList {
-            if (previous.name != current.name) add("Name: ${previous.name.value} → ${current.name.value}")
-            if (previous.dueDate != current.dueDate) {
-                add("Due: ${date(previous.dueDate)} → ${date(current.dueDate)}")
+        ): List<String> =
+            buildList {
+                if (previous.name != current.name) add("Name: ${previous.name.value} → ${current.name.value}")
+                if (previous.dueDate != current.dueDate) {
+                    add("Due: ${date(previous.dueDate)} → ${date(current.dueDate)}")
+                }
+                if (previous.schedule != current.schedule) {
+                    add("Schedule: ${previous.schedule.toDto().displayName} → ${current.schedule.toDto().displayName}")
+                }
+                if (previous.area != current.area) {
+                    add("Area: ${previous.area.toDto().displayName} → ${current.area.toDto().displayName}")
+                }
+                if (previous.assigneeId != current.assigneeId) {
+                    add("Assignee: ${assigneeName(previous, householdMembers)} → ${assigneeName(current, householdMembers)}")
+                }
+                if (previous.autoRotate != current.autoRotate) {
+                    add("Auto-rotate: ${onOff(previous.autoRotate)} → ${onOff(current.autoRotate)}")
+                }
             }
-            if (previous.schedule != current.schedule) {
-                add("Schedule: ${previous.schedule.toDto().displayName} → ${current.schedule.toDto().displayName}")
-            }
-            if (previous.area != current.area) {
-                add("Area: ${previous.area.toDto().displayName} → ${current.area.toDto().displayName}")
-            }
-            if (previous.assigneeId != current.assigneeId) {
-                add("Assignee: ${assigneeName(previous, householdMembers)} → ${assigneeName(current, householdMembers)}")
-            }
-            if (previous.autoRotate != current.autoRotate) {
-                add("Auto-rotate: ${onOff(previous.autoRotate)} → ${onOff(current.autoRotate)}")
-            }
-        }
 
         private fun date(value: LocalDate): String = DATE_FORMAT.format(value)
 
-        private fun snapshotSummary(chore: Chore, householdMembers: HouseholdMembersView): String =
+        private fun snapshotSummary(
+            chore: Chore,
+            householdMembers: HouseholdMembersView,
+        ): String =
             "due ${date(chore.dueDate)} · ${assigneeName(chore, householdMembers)} · " +
                 "${chore.schedule.toDto().displayName} · ${chore.area.toDto().displayName}"
 
-        private fun assigneeName(chore: Chore, householdMembers: HouseholdMembersView): String =
-            chore.assigneeId?.let { householdMembers.byId(it)?.displayName ?: it } ?: "Unassigned"
+        private fun assigneeName(
+            chore: Chore,
+            householdMembers: HouseholdMembersView,
+        ): String = chore.assigneeId?.let { householdMembers.byId(it)?.displayName ?: it } ?: "Unassigned"
 
         private fun onOff(value: Boolean): String = if (value) "on" else "off"
     }

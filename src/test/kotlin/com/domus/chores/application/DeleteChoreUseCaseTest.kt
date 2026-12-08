@@ -21,7 +21,6 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 class DeleteChoreUseCaseTest {
-
     private val repository = mock<ChoreRepository>()
     private val historyRepository = mock<HistoryRepository>()
     private val clock = Clock.fixed(Instant.parse("2026-06-09T10:00:00Z"), ZoneOffset.UTC)
