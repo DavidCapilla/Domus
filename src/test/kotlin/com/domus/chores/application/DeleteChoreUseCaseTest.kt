@@ -25,7 +25,7 @@ class DeleteChoreUseCaseTest {
     private val repository = mock<ChoreRepository>()
     private val historyRepository = mock<HistoryRepository>()
     private val clock = Clock.fixed(Instant.parse("2026-06-09T10:00:00Z"), ZoneOffset.UTC)
-    private val useCase = DeleteChoreUseCase(repository, HistoryRecorder(historyRepository, clock))
+    private val useCase = DeleteChoreUseCase(repository, ChoreMutationService(repository, historyRepository, clock))
 
     @Test
     fun `deleteChore deletes existing chore and records DELETED`() {

@@ -33,7 +33,7 @@ class CreateChoreUseCaseTest {
     private val useCase = CreateChoreUseCase(
         repository,
         FakeHouseholdMembers(),
-        HistoryRecorder(historyRepository, clock),
+        ChoreMutationService(repository, historyRepository, clock),
     )
     private val dueDate = LocalDate.now().plusDays(3)
 

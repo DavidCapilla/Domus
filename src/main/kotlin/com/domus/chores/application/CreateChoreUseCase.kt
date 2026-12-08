@@ -5,7 +5,6 @@ import com.domus.chores.core.Chore
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreName
 import com.domus.chores.core.ChoreRepository
-import com.domus.chores.core.HistoryEventType
 import com.domus.chores.core.HouseholdMembers
 import com.domus.chores.core.Schedule
 import org.slf4j.LoggerFactory
@@ -15,9 +14,9 @@ import java.util.UUID
 
 @Service
 class CreateChoreUseCase(
-    val choreRepository: ChoreRepository,
+    private val choreRepository: ChoreRepository,
     private val householdMembers: HouseholdMembers,
-    private val historyRecorder: HistoryRecorder,
+    private val choreMutationService: ChoreMutationService,
 ) {
 
     companion object {
@@ -46,26 +45,7 @@ class CreateChoreUseCase(
             assigneeId = resolvedAssigneeId,
             autoRotate = autoRotate,
         )
-        if (!choreRepository.save(chore)) {
-            log.warn(
-                "Chore not created, try again [id={}, name={}, dueDate={}, schedule={}, area={}, assigneeId={}, autoRotate={}]",
-                chore.id,
-                chore.name.value,
-                chore.dueDate,
-                chore.schedule,
-                chore.area,
-                chore.assigneeId,
-                chore.autoRotate,
-            )
-            throw ChoreAlreadyExistsException(name)
-        }
-        try {
-            historyRecorder.record(HistoryEventType.CREATED, chore)
-        } catch (e: Exception) {
-            runCatching { choreRepository.delete(chore.id) }
-            log.error("Chore created but history failed; rolled back [id={}]", chore.id, e)
-            throw e
-        }
+        choreMutationService.create(chore)
         log.info(
             "Chore created [id={}, name={}, dueDate={}, schedule={}, area={}, assigneeId={}, autoRotate={}]",
             chore.id,
