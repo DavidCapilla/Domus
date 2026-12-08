@@ -12,6 +12,8 @@
     <style>
         .overdue-section .card { border-color: #c00 !important; }
         #toast { transition: opacity 0.3s ease-in-out; }
+        details[open] .when-closed { display: none; }
+        details:not([open]) .when-open { display: none; }
     </style>
 </head>
 <body class="max-w-4xl mx-auto p-4">
