@@ -2,10 +2,12 @@ package com.domus.chores.adapters.web
 
 import com.domus.chores.adapters.web.dto.ChoreRequest
 import com.domus.chores.adapters.web.dto.ChoreResponse
+import com.domus.chores.adapters.web.dto.HistoryEventResponse
 import com.domus.chores.adapters.web.dto.toDomain
 import com.domus.chores.application.CompleteChoreUseCase
 import com.domus.chores.application.CreateChoreUseCase
 import com.domus.chores.application.DeleteChoreUseCase
+import com.domus.chores.application.GetChoreHistoryUseCase
 import com.domus.chores.application.ListChoresUseCase
 import com.domus.chores.application.RotateChoreUseCase
 import com.domus.chores.application.UpdateChoreUseCase
@@ -35,6 +37,7 @@ class ChoreController(
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
     private val rotateChoreUseCase: RotateChoreUseCase,
+    private val getChoreHistoryUseCase: GetChoreHistoryUseCase,
     private val householdMembers: HouseholdMembersView,
 ) {
 
@@ -64,6 +67,11 @@ class ChoreController(
     @PostMapping("/{id}/rotate")
     fun rotateChore(@PathVariable id: UUID): ChoreResponse =
         ChoreResponse.fromDomain(rotateChoreUseCase.rotate(id), householdMembers)
+
+    @GetMapping("/{id}/history")
+    fun getChoreHistory(@PathVariable id: UUID): List<HistoryEventResponse> =
+        getChoreHistoryUseCase.getHistory(id)
+            .map { HistoryEventResponse.fromDomain(it, householdMembers) }
 
     @PutMapping("/{id}")
     fun updateChore(@PathVariable id: UUID, @Valid @RequestBody request: ChoreRequest): ChoreResponse {
