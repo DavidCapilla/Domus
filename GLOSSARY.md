@@ -53,6 +53,16 @@ next due date and rotates its assignee when auto-rotate is enabled.
 The grouped view of chores: Overdue, Due today, and Upcoming, sorted by due date
 then name.
 
+### Chore history
+
+The append-only record of a chore's changes over time. It is kept for completed
+and deleted chores too.
+
+### History event
+
+One recorded change to a chore, with its type, a timestamp, and a snapshot of the
+chore at that moment.
+
 ## Process
 
 Canonical rules live in [AGENTS.md](AGENTS.md) and the ADRs; this is a quick
