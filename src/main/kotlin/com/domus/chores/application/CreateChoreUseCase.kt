@@ -32,9 +32,10 @@ class CreateChoreUseCase(
         autoRotate: Boolean = false,
     ) {
         val resolvedAssigneeId = householdMembers.requireKnownAssignee(assigneeId)
-        if (choreRepository.findByName(ChoreName.of(name)) != null) {
+        val existing = choreRepository.findByName(ChoreName.of(name))
+        if (existing != null) {
             log.warn("Chore not created: name already exists [name={}]", name)
-            throw ChoreAlreadyExistsException(name)
+            throw ChoreAlreadyExistsException(name, existing)
         }
         val chore = Chore(
             id = UUID.randomUUID(),

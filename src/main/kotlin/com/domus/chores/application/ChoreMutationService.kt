@@ -4,7 +4,6 @@ import com.domus.chores.core.Chore
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.ChoreRepository
-import com.domus.chores.core.CompletionOutcome
 import com.domus.chores.core.HistoryEvent
 import com.domus.chores.core.HistoryEventType
 import com.domus.chores.core.HistoryOutcome
@@ -27,37 +26,33 @@ class ChoreMutationService(
     }
 
     fun create(chore: Chore) {
-        if (!choreRepository.save(chore)) throw ChoreAlreadyExistsException(chore.name.value)
+        if (!choreRepository.save(chore)) throw ChoreAlreadyExistsException(chore.name.value, chore)
         persist(HistoryEventType.CREATED, chore) { choreRepository.delete(chore.id) }
     }
 
     fun update(previous: Chore, updated: Chore): Chore {
-        if (!choreRepository.update(updated)) throw ChoreNotFoundException(previous.id)
+        if (!choreRepository.update(updated)) throw ChoreNotFoundException(previous.id, previous)
         persist(HistoryEventType.UPDATED, updated) { choreRepository.update(previous) }
         return updated
     }
 
     fun delete(chore: Chore) {
-        if (!choreRepository.delete(chore.id)) throw ChoreNotFoundException(chore.id)
+        if (!choreRepository.delete(chore.id)) throw ChoreNotFoundException(chore.id, chore)
         persist(HistoryEventType.DELETED, chore) { choreRepository.save(chore) }
     }
 
-    fun complete(previous: Chore, outcome: CompletionOutcome): CompletionOutcome {
-        when (outcome) {
-            is CompletionOutcome.Finished -> {
-                if (!choreRepository.delete(previous.id)) throw ChoreNotFoundException(previous.id)
-                persist(HistoryEventType.COMPLETED, previous, HistoryOutcome.FINISHED) {
-                    choreRepository.save(previous)
-                }
-            }
-            is CompletionOutcome.Continued -> {
-                if (!choreRepository.update(outcome.chore)) throw ChoreNotFoundException(previous.id)
-                persist(HistoryEventType.COMPLETED, outcome.chore, HistoryOutcome.CONTINUED) {
-                    choreRepository.update(previous)
-                }
-            }
+    fun completeFinished(previous: Chore) {
+        if (!choreRepository.delete(previous.id)) throw ChoreNotFoundException(previous.id, previous)
+        persist(HistoryEventType.COMPLETED, previous, HistoryOutcome.FINISHED) {
+            choreRepository.save(previous)
         }
-        return outcome
+    }
+
+    fun completeContinued(previous: Chore, next: Chore) {
+        if (!choreRepository.update(next)) throw ChoreNotFoundException(previous.id, previous)
+        persist(HistoryEventType.COMPLETED, next, HistoryOutcome.CONTINUED) {
+            choreRepository.update(previous)
+        }
     }
 
     private fun persist(

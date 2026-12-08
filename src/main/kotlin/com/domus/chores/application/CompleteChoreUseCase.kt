@@ -30,17 +30,20 @@ class CompleteChoreUseCase(
             throw ChoreNotFoundException(id)
         }
         val outcome = ChoreCompletion.complete(chore, LocalDate.now(clock), householdMembers.all())
-        choreMutationService.complete(chore, outcome)
         when (outcome) {
-            is CompletionOutcome.Finished ->
+            is CompletionOutcome.Finished -> {
+                choreMutationService.completeFinished(chore)
                 log.info("Chore completed and removed [id={}]", id)
-            is CompletionOutcome.Continued ->
+            }
+            is CompletionOutcome.Continued -> {
+                choreMutationService.completeContinued(chore, outcome.chore)
                 log.info(
                     "Chore completed and rescheduled [id={}, nextDueDate={}, assigneeId={}]",
                     id,
                     outcome.chore.dueDate,
                     outcome.chore.assigneeId,
                 )
+            }
         }
         return outcome
     }

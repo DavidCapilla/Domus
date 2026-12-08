@@ -41,9 +41,12 @@ class UpdateChoreUseCase(
             throw ChoreNotFoundException(id)
         }
 
-        if (existing.name != choreName && choreRepository.findByName(choreName) != null) {
-            log.warn("Chore not updated: name already exists [id={}, name={}]", id, name)
-            throw ChoreAlreadyExistsException(name)
+        if (existing.name != choreName) {
+            val conflicting = choreRepository.findByName(choreName)
+            if (conflicting != null) {
+                log.warn("Chore not updated: name already exists [id={}, name={}]", id, name)
+                throw ChoreAlreadyExistsException(name, conflicting)
+            }
         }
 
         val updated = Chore(existing.id, choreName, dueDate, schedule, area, resolvedAssigneeId, autoRotate)
