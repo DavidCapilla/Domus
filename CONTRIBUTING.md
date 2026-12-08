@@ -4,6 +4,7 @@
 
 - JDK 21+ and Maven 3.9+.
 - `mvn test` runs the full test suite.
+- `mvn ktlint:check` checks Kotlin formatting; `mvn ktlint:format` fixes it.
 - `mvn spring-boot:run` starts the application at http://localhost:8080.
 - Chores persist to `./data/chores.csv` and their history to
   `./data/history.csv`; both are gitignored. Household members are configured
@@ -23,13 +24,14 @@ Branch from an up-to-date `master` and name the branch
 ## Checks before pushing
 
 - `mvn test`
+- `mvn ktlint:check`
 - `python3 scripts/check-md-links.py`
 - `git diff --check`
 
-All three must pass. CI runs `mvn test` and an offline lychee Markdown link
-check (`--offline --include-fragments`) on every push and pull request; keep the
-local checks above as the pre-push gate. If a change touches an ADR, state in
-the pull request whether it conforms, updates, or supersedes it.
+All four must pass. CI runs `mvn test`, `mvn ktlint:check`, and an offline lychee
+Markdown link check (`--offline --include-fragments`) on every push and pull
+request; keep the local checks above as the pre-push gate. If a change touches an
+ADR, state in the pull request whether it conforms, updates, or supersedes it.
 
 ## Branch, commit, and pull requests
 
