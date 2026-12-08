@@ -15,12 +15,13 @@ fun createChore(
     area: Area = Area.NONE,
     assigneeId: String? = null,
     autoRotate: Boolean = false,
-): Chore = Chore(
-    id = id,
-    name = ChoreName.of(name),
-    dueDate = dueDate,
-    schedule = schedule,
-    area = area,
-    assigneeId = assigneeId,
-    autoRotate = autoRotate,
-)
+): Chore =
+    Chore(
+        id = id,
+        name = ChoreName.of(name),
+        dueDate = dueDate,
+        schedule = schedule,
+        area = area,
+        assigneeId = assigneeId,
+        autoRotate = autoRotate,
+    )

@@ -18,7 +18,6 @@ class CreateChoreUseCase(
     private val householdMembers: HouseholdMembers,
     private val choreMutationService: ChoreMutationService,
 ) {
-
     companion object {
         private val log = LoggerFactory.getLogger(CreateChoreUseCase::class.java)
     }
@@ -37,15 +36,16 @@ class CreateChoreUseCase(
             log.warn("Chore not created: name already exists [name={}]", name)
             throw ChoreAlreadyExistsException(name, existing)
         }
-        val chore = Chore(
-            id = UUID.randomUUID(),
-            name = ChoreName.of(name),
-            dueDate = dueDate,
-            schedule = schedule,
-            area = area,
-            assigneeId = resolvedAssigneeId,
-            autoRotate = autoRotate,
-        )
+        val chore =
+            Chore(
+                id = UUID.randomUUID(),
+                name = ChoreName.of(name),
+                dueDate = dueDate,
+                schedule = schedule,
+                area = area,
+                assigneeId = resolvedAssigneeId,
+                autoRotate = autoRotate,
+            )
         choreMutationService.create(chore)
         log.info(
             "Chore created [id={}, name={}, dueDate={}, schedule={}, area={}, assigneeId={}, autoRotate={}]",

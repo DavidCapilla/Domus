@@ -40,15 +40,16 @@ class ChoreController(
     private val getChoreHistoryUseCase: GetChoreHistoryUseCase,
     private val householdMembers: HouseholdMembersView,
 ) {
-
     @GetMapping
-    fun getChores(): List<ChoreResponse> {
-        return listChoresUseCase.getChores()
+    fun getChores(): List<ChoreResponse> =
+        listChoresUseCase
+            .getChores()
             .map { ChoreResponse.fromDomain(it, householdMembers) }
-    }
 
     @PostMapping
-    fun addChore(@Valid @RequestBody request: ChoreRequest) {
+    fun addChore(
+        @Valid @RequestBody request: ChoreRequest,
+    ) {
         createChoreUseCase.addChore(
             name = request.name,
             dueDate = request.dueDate,
@@ -60,46 +61,53 @@ class ChoreController(
     }
 
     @PostMapping("/{id}/complete")
-    fun completeChore(@PathVariable id: UUID) {
+    fun completeChore(
+        @PathVariable id: UUID,
+    ) {
         completeChoreUseCase.completeChore(id)
     }
 
     @PostMapping("/{id}/rotate")
-    fun rotateChore(@PathVariable id: UUID): ChoreResponse =
-        ChoreResponse.fromDomain(rotateChoreUseCase.rotate(id), householdMembers)
+    fun rotateChore(
+        @PathVariable id: UUID,
+    ): ChoreResponse = ChoreResponse.fromDomain(rotateChoreUseCase.rotate(id), householdMembers)
 
     @GetMapping("/{id}/history")
-    fun getChoreHistory(@PathVariable id: UUID): List<HistoryEventResponse> =
-        HistoryEventResponse.fromDomain(getChoreHistoryUseCase.getHistory(id), householdMembers)
+    fun getChoreHistory(
+        @PathVariable id: UUID,
+    ): List<HistoryEventResponse> = HistoryEventResponse.fromDomain(getChoreHistoryUseCase.getHistory(id), householdMembers)
 
     @PutMapping("/{id}")
-    fun updateChore(@PathVariable id: UUID, @Valid @RequestBody request: ChoreRequest): ChoreResponse {
-        return ChoreResponse.fromDomain(
-            chore = updateChoreUseCase.updateChore(
-                id = id,
-                name = request.name,
-                dueDate = request.dueDate,
-                schedule = request.schedule.toDomain(),
-                area = request.area.toDomain(),
-                assigneeId = request.assigneeId,
-                autoRotate = request.autoRotate,
-            ),
+    fun updateChore(
+        @PathVariable id: UUID,
+        @Valid @RequestBody request: ChoreRequest,
+    ): ChoreResponse =
+        ChoreResponse.fromDomain(
+            chore =
+                updateChoreUseCase.updateChore(
+                    id = id,
+                    name = request.name,
+                    dueDate = request.dueDate,
+                    schedule = request.schedule.toDomain(),
+                    area = request.area.toDomain(),
+                    assigneeId = request.assigneeId,
+                    autoRotate = request.autoRotate,
+                ),
             householdMembers = householdMembers,
         )
-    }
 
     @DeleteMapping("/{id}")
-    fun deleteChore(@PathVariable id: UUID) {
+    fun deleteChore(
+        @PathVariable id: UUID,
+    ) {
         deleteChoreUseCase.deleteChore(id)
     }
 
     @ExceptionHandler(ChoreAlreadyExistsException::class)
-    fun handleChoreAlreadyExists(): ResponseEntity<String> =
-        ResponseEntity("Chore already exists", HttpStatus.CONFLICT)
+    fun handleChoreAlreadyExists(): ResponseEntity<String> = ResponseEntity("Chore already exists", HttpStatus.CONFLICT)
 
     @ExceptionHandler(ChoreNotFoundException::class)
-    fun handleChoreNotFound(): ResponseEntity<String> =
-        ResponseEntity("Chore not found", HttpStatus.NOT_FOUND)
+    fun handleChoreNotFound(): ResponseEntity<String> = ResponseEntity("Chore not found", HttpStatus.NOT_FOUND)
 
     @ExceptionHandler(UnknownAssigneeException::class)
     fun handleUnknownAssignee(exception: UnknownAssigneeException): ResponseEntity<String> =

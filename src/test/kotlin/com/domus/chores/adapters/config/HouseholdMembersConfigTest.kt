@@ -8,7 +8,6 @@ import org.springframework.boot.test.context.SpringBootTest
 
 @SpringBootTest
 class HouseholdMembersConfigTest {
-
     @Autowired
     private lateinit var householdMembers: HouseholdMembers
 

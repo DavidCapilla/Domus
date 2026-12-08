@@ -18,7 +18,6 @@ class CompleteChoreUseCase(
     private val choreMutationService: ChoreMutationService,
     private val clock: Clock,
 ) {
-
     companion object {
         private val log = LoggerFactory.getLogger(CompleteChoreUseCase::class.java)
     }
@@ -35,6 +34,7 @@ class CompleteChoreUseCase(
                 choreMutationService.completeFinished(chore)
                 log.info("Chore completed and removed [id={}]", id)
             }
+
             is CompletionOutcome.Continued -> {
                 choreMutationService.completeContinued(chore, outcome.chore)
                 log.info(

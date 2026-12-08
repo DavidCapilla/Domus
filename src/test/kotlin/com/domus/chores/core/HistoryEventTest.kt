@@ -7,7 +7,6 @@ import java.time.Instant
 import java.util.UUID
 
 class HistoryEventTest {
-
     private val snapshot = createChore(name = "Clean kitchen")
 
     @Test

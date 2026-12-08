@@ -17,32 +17,34 @@ import java.time.LocalDate
 import java.util.UUID
 
 class HistoryEventResponseTest {
-
     private val members = FakeHouseholdMembersView()
-    private val base = createChore(
-        name = "Clean kitchen",
-        dueDate = LocalDate.parse("2026-06-09"),
-        schedule = Schedule.EveryNDays(7),
-        area = Area.KITCHEN,
-        assigneeId = "david",
-    )
+    private val base =
+        createChore(
+            name = "Clean kitchen",
+            dueDate = LocalDate.parse("2026-06-09"),
+            schedule = Schedule.EveryNDays(7),
+            area = Area.KITCHEN,
+            assigneeId = "david",
+        )
 
     @Test
     fun `describes the initial state for the oldest event`() {
-        val responses = HistoryEventResponse.fromDomain(
-            listOf(event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base)),
-            members,
-        )
+        val responses =
+            HistoryEventResponse.fromDomain(
+                listOf(event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base)),
+                members,
+            )
 
         assertEquals("Initial: due 09/06/2026 · David", responses.single().description)
     }
 
     @Test
     fun `describes field changes against the older event`() {
-        val events = listOf(
-            event(HistoryEventType.UPDATED, "2026-06-09T11:00:00Z", base.copy(assigneeId = "partner")),
-            event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
-        )
+        val events =
+            listOf(
+                event(HistoryEventType.UPDATED, "2026-06-09T11:00:00Z", base.copy(assigneeId = "partner")),
+                event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
+            )
 
         val responses = HistoryEventResponse.fromDomain(events, members)
 
@@ -51,19 +53,21 @@ class HistoryEventResponseTest {
 
     @Test
     fun `describes an unassigned to assigned change`() {
-        val events = listOf(
-            event(HistoryEventType.UPDATED, "2026-06-09T11:00:00Z", base),
-            event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base.copy(assigneeId = null)),
-        )
+        val events =
+            listOf(
+                event(HistoryEventType.UPDATED, "2026-06-09T11:00:00Z", base),
+                event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base.copy(assigneeId = null)),
+            )
 
         assertEquals("Assignee: Unassigned → David", HistoryEventResponse.fromDomain(events, members)[0].description)
     }
 
     @Test
     fun `describes a state when the event has no previous event`() {
-        val events = listOf(
-            event(HistoryEventType.UPDATED, "2026-06-09T11:00:00Z", base),
-        )
+        val events =
+            listOf(
+                event(HistoryEventType.UPDATED, "2026-06-09T11:00:00Z", base),
+            )
 
         assertEquals(
             "State: due 09/06/2026 · David · recurrent chore: every 7 days · Kitchen",
@@ -73,10 +77,11 @@ class HistoryEventResponseTest {
 
     @Test
     fun `describes a continued completion without changes using the state`() {
-        val events = listOf(
-            event(HistoryEventType.COMPLETED, "2026-06-09T11:00:00Z", base, HistoryOutcome.CONTINUED),
-            event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
-        )
+        val events =
+            listOf(
+                event(HistoryEventType.COMPLETED, "2026-06-09T11:00:00Z", base, HistoryOutcome.CONTINUED),
+                event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
+            )
 
         assertEquals(
             "Continued · due 09/06/2026 · David · recurrent chore: every 7 days · Kitchen",
@@ -86,18 +91,20 @@ class HistoryEventResponseTest {
 
     @Test
     fun `describes all changed fields`() {
-        val updated = base.copy(
-            name = ChoreName.of("Clean bathroom"),
-            dueDate = LocalDate.parse("2026-06-20"),
-            schedule = Schedule.EveryNDays(3),
-            area = Area.BATHROOM,
-            assigneeId = "partner",
-            autoRotate = true,
-        )
-        val events = listOf(
-            event(HistoryEventType.UPDATED, "2026-06-09T11:00:00Z", updated),
-            event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
-        )
+        val updated =
+            base.copy(
+                name = ChoreName.of("Clean bathroom"),
+                dueDate = LocalDate.parse("2026-06-20"),
+                schedule = Schedule.EveryNDays(3),
+                area = Area.BATHROOM,
+                assigneeId = "partner",
+                autoRotate = true,
+            )
+        val events =
+            listOf(
+                event(HistoryEventType.UPDATED, "2026-06-09T11:00:00Z", updated),
+                event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
+            )
 
         val description = HistoryEventResponse.fromDomain(events, members)[0].description
 
@@ -113,11 +120,12 @@ class HistoryEventResponseTest {
     fun `describes a continued completion with the reschedule`() {
         val previous = base.copy(assigneeId = "partner")
         val next = previous.copy(dueDate = LocalDate.parse("2026-06-16"))
-        val events = listOf(
-            event(HistoryEventType.COMPLETED, "2026-06-09T11:00:00Z", next, HistoryOutcome.CONTINUED),
-            event(HistoryEventType.UPDATED, "2026-06-09T10:30:00Z", previous),
-            event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
-        )
+        val events =
+            listOf(
+                event(HistoryEventType.COMPLETED, "2026-06-09T11:00:00Z", next, HistoryOutcome.CONTINUED),
+                event(HistoryEventType.UPDATED, "2026-06-09T10:30:00Z", previous),
+                event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
+            )
 
         val responses = HistoryEventResponse.fromDomain(events, members)
 
@@ -126,10 +134,11 @@ class HistoryEventResponseTest {
 
     @Test
     fun `describes removals`() {
-        val events = listOf(
-            event(HistoryEventType.DELETED, "2026-06-09T11:00:00Z", base),
-            event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
-        )
+        val events =
+            listOf(
+                event(HistoryEventType.DELETED, "2026-06-09T11:00:00Z", base),
+                event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
+            )
 
         assertEquals("Removed", HistoryEventResponse.fromDomain(events, members)[0].description)
     }

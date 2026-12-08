@@ -1,8 +1,8 @@
 package com.domus.chores.application
 
 import com.domus.chores.core.ChoreName
-import com.domus.chores.createChore
 import com.domus.chores.core.ChoreRepository
+import com.domus.chores.createChore
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -14,12 +14,12 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 class GetDashboardUseCaseTest {
-
     private val fixedDate = LocalDate.of(2026, 6, 9)
-    private val clock = Clock.fixed(
-        fixedDate.atStartOfDay(ZoneOffset.UTC).toInstant(),
-        ZoneOffset.UTC,
-    )
+    private val clock =
+        Clock.fixed(
+            fixedDate.atStartOfDay(ZoneOffset.UTC).toInstant(),
+            ZoneOffset.UTC,
+        )
     val repository = mock<ChoreRepository>()
     private val useCase = GetDashboardUseCase(repository, clock)
 
@@ -95,7 +95,7 @@ class GetDashboardUseCaseTest {
         val laterUpcoming = createChore(name = "Later upcoming", dueDate = fixedDate.plusDays(7))
         val soonerUpcoming = createChore(name = "Sooner upcoming", dueDate = fixedDate.plusDays(2))
         whenever(repository.findAll()).doReturn(
-            listOf(laterOverdue, laterUpcoming, earlierOverdue, soonerUpcoming)
+            listOf(laterOverdue, laterUpcoming, earlierOverdue, soonerUpcoming),
         )
 
         val dashboard = useCase.getDashboard()

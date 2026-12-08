@@ -18,21 +18,28 @@ import java.time.LocalDate
 )
 sealed interface ScheduleDto {
     data object OneTime : ScheduleDto
-    data class EveryNDays(val days: Int) : ScheduleDto
+
+    data class EveryNDays(
+        val days: Int,
+    ) : ScheduleDto
 
     @get:JsonIgnore
     val displayName: String
-        get() = when (this) {
-            is OneTime -> "one time chore"
-            is EveryNDays -> "recurrent chore: every $days days"
-        }
+        get() =
+            when (this) {
+                is OneTime -> "one time chore"
+                is EveryNDays -> "recurrent chore: every $days days"
+            }
 
     @get:JsonIgnore
     val isOneTime: Boolean
         get() = this is OneTime
 }
 
-enum class AreaDto(val displayName: String, val emoji: String) {
+enum class AreaDto(
+    val displayName: String,
+    val emoji: String,
+) {
     KITCHEN("Kitchen", "🔪"),
     BATHROOM("Bathroom", "🚽"),
     EXTERIOR("Exterior", "🪴"),
@@ -42,35 +49,39 @@ enum class AreaDto(val displayName: String, val emoji: String) {
     NONE("No Area", "❓"),
 }
 
-fun ScheduleDto.toDomain() = when (this) {
-    is ScheduleDto.OneTime -> Schedule.OneTime
-    is ScheduleDto.EveryNDays -> Schedule.EveryNDays(days)
-}
+fun ScheduleDto.toDomain() =
+    when (this) {
+        is ScheduleDto.OneTime -> Schedule.OneTime
+        is ScheduleDto.EveryNDays -> Schedule.EveryNDays(days)
+    }
 
-fun Schedule.toDto() = when (this) {
-    is Schedule.OneTime -> ScheduleDto.OneTime
-    is Schedule.EveryNDays -> ScheduleDto.EveryNDays(days)
-}
+fun Schedule.toDto() =
+    when (this) {
+        is Schedule.OneTime -> ScheduleDto.OneTime
+        is Schedule.EveryNDays -> ScheduleDto.EveryNDays(days)
+    }
 
-fun AreaDto.toDomain() = when (this) {
-    AreaDto.KITCHEN -> Area.KITCHEN
-    AreaDto.BATHROOM -> Area.BATHROOM
-    AreaDto.EXTERIOR -> Area.EXTERIOR
-    AreaDto.LIVING_ROOM -> Area.LIVING_ROOM
-    AreaDto.BEDROOM -> Area.BEDROOM
-    AreaDto.ENTIRE_HOUSE -> Area.ENTIRE_HOUSE
-    AreaDto.NONE -> Area.NONE
-}
+fun AreaDto.toDomain() =
+    when (this) {
+        AreaDto.KITCHEN -> Area.KITCHEN
+        AreaDto.BATHROOM -> Area.BATHROOM
+        AreaDto.EXTERIOR -> Area.EXTERIOR
+        AreaDto.LIVING_ROOM -> Area.LIVING_ROOM
+        AreaDto.BEDROOM -> Area.BEDROOM
+        AreaDto.ENTIRE_HOUSE -> Area.ENTIRE_HOUSE
+        AreaDto.NONE -> Area.NONE
+    }
 
-fun Area.toDto() = when (this) {
-    Area.KITCHEN -> AreaDto.KITCHEN
-    Area.BATHROOM -> AreaDto.BATHROOM
-    Area.EXTERIOR -> AreaDto.EXTERIOR
-    Area.LIVING_ROOM -> AreaDto.LIVING_ROOM
-    Area.BEDROOM -> AreaDto.BEDROOM
-    Area.ENTIRE_HOUSE -> AreaDto.ENTIRE_HOUSE
-    Area.NONE -> AreaDto.NONE
-}
+fun Area.toDto() =
+    when (this) {
+        Area.KITCHEN -> AreaDto.KITCHEN
+        Area.BATHROOM -> AreaDto.BATHROOM
+        Area.EXTERIOR -> AreaDto.EXTERIOR
+        Area.LIVING_ROOM -> AreaDto.LIVING_ROOM
+        Area.BEDROOM -> AreaDto.BEDROOM
+        Area.ENTIRE_HOUSE -> AreaDto.ENTIRE_HOUSE
+        Area.NONE -> AreaDto.NONE
+    }
 
 data class HouseholdMemberDto(
     val id: String,
@@ -100,7 +111,10 @@ data class ChoreResponse(
     val autoRotate: Boolean,
 ) {
     companion object {
-        fun fromDomain(chore: Chore, householdMembers: HouseholdMembersView) = ChoreResponse(
+        fun fromDomain(
+            chore: Chore,
+            householdMembers: HouseholdMembersView,
+        ) = ChoreResponse(
             id = chore.id.toString(),
             name = chore.name.value,
             dueDate = chore.dueDate,

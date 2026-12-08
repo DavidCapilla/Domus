@@ -20,7 +20,6 @@ class ChoreMutationService(
     private val historyRepository: HistoryRepository,
     private val clock: Clock,
 ) {
-
     companion object {
         private val log = LoggerFactory.getLogger(ChoreMutationService::class.java)
     }
@@ -30,7 +29,10 @@ class ChoreMutationService(
         persist(HistoryEventType.CREATED, chore) { choreRepository.delete(chore.id) }
     }
 
-    fun update(previous: Chore, updated: Chore): Chore {
+    fun update(
+        previous: Chore,
+        updated: Chore,
+    ): Chore {
         if (!choreRepository.update(updated)) throw ChoreNotFoundException(previous.id, previous)
         persist(HistoryEventType.UPDATED, updated) { choreRepository.update(previous) }
         return updated
@@ -48,7 +50,10 @@ class ChoreMutationService(
         }
     }
 
-    fun completeContinued(previous: Chore, next: Chore) {
+    fun completeContinued(
+        previous: Chore,
+        next: Chore,
+    ) {
         if (!choreRepository.update(next)) throw ChoreNotFoundException(previous.id, previous)
         persist(HistoryEventType.COMPLETED, next, HistoryOutcome.CONTINUED) {
             choreRepository.update(previous)
@@ -69,7 +74,7 @@ class ChoreMutationService(
                     occurredAt = Instant.now(clock),
                     snapshot = snapshot,
                     outcome = outcome,
-                )
+                ),
             )
         } catch (e: Exception) {
             runCatching(compensate)

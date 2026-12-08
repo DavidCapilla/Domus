@@ -27,17 +27,25 @@ data class ChoreUpdateForm(
     val autoRotate: Boolean? = null,
 )
 
-private fun parseSchedule(scheduleType: String, days: String?): Schedule {
-    return when (scheduleType) {
-        "one_time" -> Schedule.OneTime
+private fun parseSchedule(
+    scheduleType: String,
+    days: String?,
+): Schedule =
+    when (scheduleType) {
+        "one_time" -> {
+            Schedule.OneTime
+        }
+
         "every_n_days" -> {
             val daysInt = days?.toIntOrNull()
             require(daysInt != null && daysInt > 0) { "Days must be a positive number" }
             Schedule.EveryNDays(daysInt)
         }
-        else -> error("Unknown schedule type: $scheduleType")
+
+        else -> {
+            error("Unknown schedule type: $scheduleType")
+        }
     }
-}
 
 fun ChoreForm.toSchedule(): Schedule = parseSchedule(scheduleType, days)
 

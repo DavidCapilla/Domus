@@ -6,9 +6,8 @@ import org.springframework.stereotype.Service
 import java.util.UUID
 
 @Service
-class GetChoreUseCase(private val choreRepository: ChoreRepository) {
-
-    fun getChore(id: UUID): Chore? {
-        return choreRepository.findById(id)
-    }
+class GetChoreUseCase(
+    private val choreRepository: ChoreRepository,
+) {
+    fun getChore(id: UUID): Chore? = choreRepository.findById(id)
 }

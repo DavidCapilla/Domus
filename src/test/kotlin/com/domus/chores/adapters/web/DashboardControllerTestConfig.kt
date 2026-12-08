@@ -10,12 +10,12 @@ import java.time.ZoneOffset
 
 @TestConfiguration
 class DashboardControllerTestConfig {
-
     @Bean
-    fun clock(): Clock = Clock.fixed(
-        Instant.parse("2026-06-09T00:00:00Z"),
-        ZoneOffset.UTC,
-    )
+    fun clock(): Clock =
+        Clock.fixed(
+            Instant.parse("2026-06-09T00:00:00Z"),
+            ZoneOffset.UTC,
+        )
 
     @Bean
     fun choreRepository(): ChoreRepository = FakeChoreRepository()
@@ -24,6 +24,8 @@ class DashboardControllerTestConfig {
     fun householdMembersView(): HouseholdMembersView = FakeHouseholdMembersView()
 
     @Bean
-    fun getDashboardUseCase(repo: ChoreRepository, clock: Clock): GetDashboardUseCase =
-        GetDashboardUseCase(repo, clock)
+    fun getDashboardUseCase(
+        repo: ChoreRepository,
+        clock: Clock,
+    ): GetDashboardUseCase = GetDashboardUseCase(repo, clock)
 }

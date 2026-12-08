@@ -14,7 +14,6 @@ import java.time.LocalDate
 
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 class DashboardIntegrationTest {
-
     @Autowired
     private lateinit var restTemplate: TestRestTemplate
 
@@ -28,8 +27,8 @@ class DashboardIntegrationTest {
         repository.save(
             createChore(
                 name = "Another overdue chore",
-                dueDate = LocalDate.now().minusDays(1)
-            )
+                dueDate = LocalDate.now().minusDays(1),
+            ),
         )
         repository.save(createChore(name = "Due today chore", dueDate = LocalDate.now()))
         repository.save(createChore(name = "Upcoming chore", dueDate = LocalDate.now().plusDays(3)))
@@ -42,7 +41,7 @@ class DashboardIntegrationTest {
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(response.body!!.overdue.map { it.name }).containsExactly(
             "Overdue chore",
-            "Another overdue chore"
+            "Another overdue chore",
         )
         assertThat(response.body!!.dueToday.map { it.name }).containsExactly("Due today chore")
         assertThat(response.body!!.upcoming.map { it.name }).containsExactly("Upcoming chore")

@@ -15,7 +15,6 @@ import java.time.Instant
 import java.util.UUID
 
 class CsvHistoryRepositoryTest {
-
     @TempDir
     lateinit var tempDir: Path
 
@@ -29,21 +28,23 @@ class CsvHistoryRepositoryTest {
     @Test
     fun `round-trips an event snapshot and outcome`() {
         val repository = repository()
-        val chore = createChore(
-            name = "Water plants",
-            dueDate = java.time.LocalDate.parse("2026-06-12"),
-            schedule = Schedule.EveryNDays(3),
-            area = Area.EXTERIOR,
-            assigneeId = "partner",
-            autoRotate = true,
-        )
-        val event = HistoryEvent(
-            eventId = UUID.randomUUID(),
-            type = HistoryEventType.COMPLETED,
-            occurredAt = Instant.parse("2026-06-09T10:00:00Z"),
-            snapshot = chore,
-            outcome = HistoryOutcome.CONTINUED,
-        )
+        val chore =
+            createChore(
+                name = "Water plants",
+                dueDate = java.time.LocalDate.parse("2026-06-12"),
+                schedule = Schedule.EveryNDays(3),
+                area = Area.EXTERIOR,
+                assigneeId = "partner",
+                autoRotate = true,
+            )
+        val event =
+            HistoryEvent(
+                eventId = UUID.randomUUID(),
+                type = HistoryEventType.COMPLETED,
+                occurredAt = Instant.parse("2026-06-09T10:00:00Z"),
+                snapshot = chore,
+                outcome = HistoryOutcome.CONTINUED,
+            )
 
         repository.append(event)
 
@@ -89,7 +90,11 @@ class CsvHistoryRepositoryTest {
         assertEquals(kitchen.id, repository.findByChoreId(kitchen.id).single().choreId)
     }
 
-    private fun event(chore: com.domus.chores.core.Chore, type: HistoryEventType, at: String) = HistoryEvent(
+    private fun event(
+        chore: com.domus.chores.core.Chore,
+        type: HistoryEventType,
+        at: String,
+    ) = HistoryEvent(
         eventId = UUID.randomUUID(),
         type = type,
         occurredAt = Instant.parse(at),

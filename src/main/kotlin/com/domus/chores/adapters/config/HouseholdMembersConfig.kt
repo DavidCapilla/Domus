@@ -27,13 +27,13 @@ data class HouseholdMemberProperties(
 class ConfiguredHouseholdMembers(
     properties: HouseholdProperties,
 ) : HouseholdMembers {
-
-    private val members: List<HouseholdMember> = properties.members.map {
-        HouseholdMember(
-            id = it.id,
-            name = it.displayName,
-        )
-    }
+    private val members: List<HouseholdMember> =
+        properties.members.map {
+            HouseholdMember(
+                id = it.id,
+                name = it.displayName,
+            )
+        }
 
     init {
         require(members.map { it.id }.distinct().size == members.size) {

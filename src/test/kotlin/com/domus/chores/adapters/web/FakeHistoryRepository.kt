@@ -5,7 +5,6 @@ import com.domus.chores.core.HistoryRepository
 import java.util.UUID
 
 class FakeHistoryRepository : HistoryRepository {
-
     private val events = mutableListOf<HistoryEvent>()
 
     fun reset() {

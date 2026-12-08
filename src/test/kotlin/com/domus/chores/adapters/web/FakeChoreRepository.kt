@@ -1,13 +1,12 @@
 package com.domus.chores.adapters.web
 
-import com.domus.chores.createChore
 import com.domus.chores.core.Chore
 import com.domus.chores.core.ChoreName
 import com.domus.chores.core.ChoreRepository
+import com.domus.chores.createChore
 import java.util.UUID
 
 class FakeChoreRepository : ChoreRepository {
-
     private val chores = mutableListOf<Chore>()
 
     fun reset() {

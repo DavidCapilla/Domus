@@ -25,7 +25,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 class ChoreMutationServiceTest {
-
     private val repository = mock<ChoreRepository>()
     private val historyRepository = mock<HistoryRepository>()
     private val clock = Clock.fixed(Instant.parse("2026-06-09T10:00:00Z"), ZoneOffset.UTC)
@@ -39,11 +38,13 @@ class ChoreMutationServiceTest {
         service.create(chore)
 
         verify(repository).save(chore)
-        verify(historyRepository).append(argThat { event ->
-            event.type == HistoryEventType.CREATED &&
-                event.snapshot == chore &&
-                event.occurredAt == Instant.parse("2026-06-09T10:00:00Z")
-        })
+        verify(historyRepository).append(
+            argThat { event ->
+                event.type == HistoryEventType.CREATED &&
+                    event.snapshot == chore &&
+                    event.occurredAt == Instant.parse("2026-06-09T10:00:00Z")
+            },
+        )
     }
 
     @Test
@@ -67,9 +68,11 @@ class ChoreMutationServiceTest {
         assertEquals(updated, service.update(previous, updated))
 
         verify(repository).update(updated)
-        verify(historyRepository).append(argThat { event ->
-            event.type == HistoryEventType.UPDATED && event.snapshot == updated
-        })
+        verify(historyRepository).append(
+            argThat { event ->
+                event.type == HistoryEventType.UPDATED && event.snapshot == updated
+            },
+        )
     }
 
     @Test
@@ -104,9 +107,11 @@ class ChoreMutationServiceTest {
         service.delete(chore)
 
         verify(repository).delete(chore.id)
-        verify(historyRepository).append(argThat { event ->
-            event.type == HistoryEventType.DELETED && event.snapshot == chore
-        })
+        verify(historyRepository).append(
+            argThat { event ->
+                event.type == HistoryEventType.DELETED && event.snapshot == chore
+            },
+        )
     }
 
     @Test
@@ -128,11 +133,13 @@ class ChoreMutationServiceTest {
         service.completeFinished(chore)
 
         verify(repository).delete(chore.id)
-        verify(historyRepository).append(argThat { event ->
-            event.type == HistoryEventType.COMPLETED &&
-                event.outcome == HistoryOutcome.FINISHED &&
-                event.snapshot == chore
-        })
+        verify(historyRepository).append(
+            argThat { event ->
+                event.type == HistoryEventType.COMPLETED &&
+                    event.outcome == HistoryOutcome.FINISHED &&
+                    event.snapshot == chore
+            },
+        )
     }
 
     @Test
@@ -144,11 +151,13 @@ class ChoreMutationServiceTest {
         service.completeContinued(previous, next)
 
         verify(repository).update(next)
-        verify(historyRepository).append(argThat { event ->
-            event.type == HistoryEventType.COMPLETED &&
-                event.outcome == HistoryOutcome.CONTINUED &&
-                event.snapshot == next
-        })
+        verify(historyRepository).append(
+            argThat { event ->
+                event.type == HistoryEventType.COMPLETED &&
+                    event.outcome == HistoryOutcome.CONTINUED &&
+                    event.snapshot == next
+            },
+        )
     }
 
     @Test

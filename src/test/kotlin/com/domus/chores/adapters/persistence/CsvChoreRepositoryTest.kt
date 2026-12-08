@@ -16,7 +16,6 @@ import java.time.LocalDate
 import java.util.UUID
 
 class CsvChoreRepositoryTest {
-
     @TempDir
     lateinit var tempDir: Path
 
@@ -31,14 +30,15 @@ class CsvChoreRepositoryTest {
     @Test
     fun `round-trips the full chore model`() {
         val repository = repository()
-        val chore = createChore(
-            name = "Water plants",
-            dueDate = LocalDate.parse("2026-06-12"),
-            schedule = Schedule.EveryNDays(3),
-            area = Area.EXTERIOR,
-            assigneeId = "partner",
-            autoRotate = true,
-        )
+        val chore =
+            createChore(
+                name = "Water plants",
+                dueDate = LocalDate.parse("2026-06-12"),
+                schedule = Schedule.EveryNDays(3),
+                area = Area.EXTERIOR,
+                assigneeId = "partner",
+                autoRotate = true,
+            )
 
         assertTrue(repository.save(chore))
 

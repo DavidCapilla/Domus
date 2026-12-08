@@ -18,19 +18,18 @@ data class Chore(
     }
 }
 
-data class ChoreName private constructor(val value: String) {
-
+data class ChoreName private constructor(
+    val value: String,
+) {
     init {
         require(value.isNotBlank()) { "Name cannot be blank" }
     }
 
     companion object {
-        fun of(raw: String): ChoreName =
-            ChoreName(raw.trim())
+        fun of(raw: String): ChoreName = ChoreName(raw.trim())
     }
 
-    override fun equals(other: Any?): Boolean =
-        other is ChoreName && value.equals(other.value, ignoreCase = true)
+    override fun equals(other: Any?): Boolean = other is ChoreName && value.equals(other.value, ignoreCase = true)
 
     override fun hashCode(): Int = value.lowercase().hashCode()
 }

@@ -22,7 +22,6 @@ import java.time.LocalDate
 
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 class HistoryIntegrationTest {
-
     @Autowired
     private lateinit var restTemplate: TestRestTemplate
 
@@ -43,11 +42,12 @@ class HistoryIntegrationTest {
         val headers = HttpHeaders().apply { contentType = MediaType.APPLICATION_JSON }
         val dueDate = LocalDate.now().plusDays(10).toString()
 
-        restTemplate.postForEntity(
-            "/api/chores",
-            HttpEntity("""{"name":"History lifecycle","dueDate":"$dueDate","assigneeId":"david"}""", headers),
-            String::class.java,
-        ).also { assertThat(it.statusCode).isEqualTo(HttpStatus.OK) }
+        restTemplate
+            .postForEntity(
+                "/api/chores",
+                HttpEntity("""{"name":"History lifecycle","dueDate":"$dueDate","assigneeId":"david"}""", headers),
+                String::class.java,
+            ).also { assertThat(it.statusCode).isEqualTo(HttpStatus.OK) }
 
         val id = repository.findByName(ChoreName.of("History lifecycle"))!!.id
 
@@ -70,9 +70,11 @@ class HistoryIntegrationTest {
     }
 
     private fun history(id: java.util.UUID): List<HistoryEventResponse> =
-        restTemplate.getForEntity(
-            "/api/chores/{id}/history",
-            Array<HistoryEventResponse>::class.java,
-            id,
-        ).body!!.toList()
+        restTemplate
+            .getForEntity(
+                "/api/chores/{id}/history",
+                Array<HistoryEventResponse>::class.java,
+                id,
+            ).body!!
+            .toList()
 }

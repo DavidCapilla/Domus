@@ -15,10 +15,11 @@ import java.util.UUID
 class CsvChoreRepository(
     @param:Value("\${domus.persistence.csv.path}") private val csvPath: Path,
 ) : ChoreRepository {
-
     private fun readAll(): List<Chore> {
         if (!Files.exists(csvPath)) return emptyList()
-        return Files.readAllLines(csvPath).drop(1)
+        return Files
+            .readAllLines(csvPath)
+            .drop(1)
             .filter { it.isNotBlank() }
             .map { line ->
                 val parts = line.split(",", limit = 7)
@@ -40,8 +41,8 @@ class CsvChoreRepository(
         writeAtomically(csvPath, lines)
     }
 
-    private fun Chore.toCsvLine(): String {
-        return listOf(
+    private fun Chore.toCsvLine(): String =
+        listOf(
             id.toString(),
             name.value,
             dueDate.toString(),
@@ -50,7 +51,6 @@ class CsvChoreRepository(
             assigneeId.orEmpty(),
             autoRotate.toString(),
         ).joinToString(",")
-    }
 
     @Synchronized
     override fun findAll(): List<Chore> = readAll()

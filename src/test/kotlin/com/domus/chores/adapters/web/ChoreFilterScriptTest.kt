@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ChoreFilterScriptTest {
-
     @Test
     fun `only shows cards and sections matching the selected area`() {
         withDashboard { page ->
@@ -139,11 +138,13 @@ class ChoreFilterScriptTest {
     }
 
     private fun withDashboard(block: (HtmlPage) -> Unit) {
-        val script = checkNotNull(javaClass.getResource("/static/js/chore-filter.js")) {
-            "chore-filter.js not found on classpath"
-        }.readText()
+        val script =
+            checkNotNull(javaClass.getResource("/static/js/chore-filter.js")) {
+                "chore-filter.js not found on classpath"
+            }.readText()
 
-        val html = """
+        val html =
+            """
             <!DOCTYPE html>
             <html>
             <body>
@@ -183,11 +184,11 @@ class ChoreFilterScriptTest {
                 </div>
             </div>
             <script>
-            ${script}
+            $script
             </script>
             </body>
             </html>
-        """.trimIndent()
+            """.trimIndent()
 
         WebClient().use { client ->
             client.options.isJavaScriptEnabled = true
@@ -196,26 +197,42 @@ class ChoreFilterScriptTest {
         }
     }
 
-    private fun clickAreaFilter(page: HtmlPage, area: String) {
+    private fun clickAreaFilter(
+        page: HtmlPage,
+        area: String,
+    ) {
         areaFilterButton(page, area).click<HtmlPage>()
     }
 
-    private fun clickAssigneeFilter(page: HtmlPage, assignee: String) {
+    private fun clickAssigneeFilter(
+        page: HtmlPage,
+        assignee: String,
+    ) {
         assigneeFilterButton(page, assignee).click<HtmlPage>()
     }
 
-    private fun areaFilterButton(page: HtmlPage, area: String): HtmlElement =
-        page.getByXPath<HtmlElement>("//button[@data-filter-area='$area']").first()
+    private fun areaFilterButton(
+        page: HtmlPage,
+        area: String,
+    ): HtmlElement = page.getByXPath<HtmlElement>("//button[@data-filter-area='$area']").first()
 
-    private fun assigneeFilterButton(page: HtmlPage, assignee: String): HtmlElement =
-        page.getByXPath<HtmlElement>("//button[@data-filter-assignee='$assignee']").first()
+    private fun assigneeFilterButton(
+        page: HtmlPage,
+        assignee: String,
+    ): HtmlElement = page.getByXPath<HtmlElement>("//button[@data-filter-assignee='$assignee']").first()
 
-    private fun isCardHidden(page: HtmlPage, area: String): Boolean =
-        hasClass(page.getByXPath<HtmlElement>("//*[@data-area='$area']").first(), "hidden")
+    private fun isCardHidden(
+        page: HtmlPage,
+        area: String,
+    ): Boolean = hasClass(page.getByXPath<HtmlElement>("//*[@data-area='$area']").first(), "hidden")
 
-    private fun isSectionHidden(page: HtmlPage, id: String): Boolean =
-        hasClass(page.getHtmlElementById(id), "hidden")
+    private fun isSectionHidden(
+        page: HtmlPage,
+        id: String,
+    ): Boolean = hasClass(page.getHtmlElementById(id), "hidden")
 
-    private fun hasClass(element: HtmlElement, className: String): Boolean =
-        element.getAttribute("class").split(Regex("\\s+")).contains(className)
+    private fun hasClass(
+        element: HtmlElement,
+        className: String,
+    ): Boolean = element.getAttribute("class").split(Regex("\\s+")).contains(className)
 }

@@ -15,7 +15,6 @@ import java.time.LocalDate
 @WebMvcTest(DashboardController::class)
 @Import(DashboardControllerTestConfig::class)
 class DashboardControllerTest {
-
     @Autowired
     private lateinit var mockMvc: MockMvc
 
@@ -34,7 +33,8 @@ class DashboardControllerTest {
         repository.save(createChore(name = "Due today", dueDate = LocalDate.of(2026, 6, 9)))
         repository.save(createChore(name = "Upcoming", dueDate = LocalDate.of(2026, 6, 10)))
 
-        mockMvc.perform(get("/api/dashboard"))
+        mockMvc
+            .perform(get("/api/dashboard"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.overdue.length()").value(1))
             .andExpect(jsonPath("$.overdue[0].name").value("Overdue"))
@@ -49,7 +49,8 @@ class DashboardControllerTest {
         repository.save(createChore(name = "Later overdue", dueDate = LocalDate.of(2026, 6, 8)))
         repository.save(createChore(name = "Earlier overdue", dueDate = LocalDate.of(2026, 6, 5)))
 
-        mockMvc.perform(get("/api/dashboard"))
+        mockMvc
+            .perform(get("/api/dashboard"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.overdue[0].name").value("Earlier overdue"))
             .andExpect(jsonPath("$.overdue[1].name").value("Later overdue"))
@@ -57,7 +58,8 @@ class DashboardControllerTest {
 
     @Test
     fun `getDashboard returns empty when no chores exist`() {
-        mockMvc.perform(get("/api/dashboard"))
+        mockMvc
+            .perform(get("/api/dashboard"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.overdue").isEmpty())
             .andExpect(jsonPath("$.dueToday").isEmpty())
