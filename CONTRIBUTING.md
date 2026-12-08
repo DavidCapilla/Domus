@@ -5,8 +5,9 @@
 - JDK 21+ and Maven 3.9+.
 - `mvn test` runs the full test suite.
 - `mvn spring-boot:run` starts the application at http://localhost:8080.
-- Chores persist to `./data/chores.csv`, which is gitignored. Household members
-  are configured in `src/main/resources/application.yml`.
+- Chores persist to `./data/chores.csv` and their history to
+  `./data/history.csv`; both are gitignored. Household members are configured
+  in `src/main/resources/application.yml`.
 
 ## Pick a task
 

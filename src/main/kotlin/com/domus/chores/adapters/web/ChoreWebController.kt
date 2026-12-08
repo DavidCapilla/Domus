@@ -4,10 +4,12 @@ import com.domus.chores.adapters.web.dto.AreaDto
 import com.domus.chores.adapters.web.dto.HouseholdMemberDto
 import com.domus.chores.adapters.web.dto.ChoreResponse
 import com.domus.chores.adapters.web.dto.DashboardResponse
+import com.domus.chores.adapters.web.dto.HistoryEventResponse
 import com.domus.chores.adapters.web.dto.toDomain
 import com.domus.chores.application.CompleteChoreUseCase
 import com.domus.chores.application.CreateChoreUseCase
 import com.domus.chores.application.DeleteChoreUseCase
+import com.domus.chores.application.GetChoreHistoryUseCase
 import com.domus.chores.application.GetChoreUseCase
 import com.domus.chores.application.RotateChoreUseCase
 import com.domus.chores.application.UpdateChoreUseCase
@@ -36,6 +38,7 @@ class ChoreWebController(
     private val completeChoreUseCase: CompleteChoreUseCase,
     private val deleteChoreUseCase: DeleteChoreUseCase,
     private val rotateChoreUseCase: RotateChoreUseCase,
+    private val getChoreHistoryUseCase: GetChoreHistoryUseCase,
     private val householdMembers: HouseholdMembersView,
 ) {
     @ModelAttribute("today")
@@ -114,6 +117,10 @@ class ChoreWebController(
             return "fragments/error :: error-message"
         }
         model.addAttribute("chore", ChoreResponse.fromDomain(chore, householdMembers))
+        model.addAttribute(
+            "history",
+            getChoreHistoryUseCase.getHistory(id).map { HistoryEventResponse.fromDomain(it, householdMembers) },
+        )
         return "dashboard/detail-chore :: chore-detail"
     }
 

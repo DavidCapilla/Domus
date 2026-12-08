@@ -22,8 +22,9 @@ Current product requirements:
 [PRD-0001](prds/0001-chore-history.md).
 
 Current architecture decisions:
-[ADR-0001](adrs/0001-adopt-spec-driven-development.md) and
-[ADR-0002](adrs/0002-csv-persistence-and-expand-then-contract.md).
+[ADR-0001](adrs/0001-adopt-spec-driven-development.md),
+[ADR-0002](adrs/0002-csv-persistence-and-expand-then-contract.md), and
+[ADR-0003](adrs/0003-chore-history-persistence.md).
 
 ## Ownership
 

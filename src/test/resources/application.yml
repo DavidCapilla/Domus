@@ -2,6 +2,8 @@ domus:
   persistence:
     csv:
       path: ./target/test-chores.csv
+    history:
+      path: ./target/test-history.csv
   household:
     members:
       - id: david

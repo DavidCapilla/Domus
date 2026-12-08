@@ -28,9 +28,13 @@ class ChoreControllerTest {
     @Autowired
     private lateinit var repository: FakeChoreRepository
 
+    @Autowired
+    private lateinit var historyRepository: FakeHistoryRepository
+
     @BeforeEach
     fun setUp() {
         repository.reset()
+        historyRepository.reset()
     }
 
     @Test
@@ -216,5 +220,48 @@ class ChoreControllerTest {
     fun `deleteChore returns 404 when chore not found`() {
         mockMvc.perform(delete("/api/chores/{id}", "00000000-0000-0000-0000-000000000000"))
             .andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `getChoreHistory returns events newest first`() {
+        val dueDate = LocalDate.now().plusDays(14).toString()
+        mockMvc.perform(
+            post("/api/chores")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"name":"History chore","dueDate":"$dueDate"}""")
+        ).andExpect(status().isOk)
+        val id = repository.findByName(ChoreName.of("History chore"))!!.id
+        val newDueDate = LocalDate.now().plusDays(20).toString()
+
+        mockMvc.perform(
+            put("/api/chores/{id}", id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"name":"History chore","dueDate":"$newDueDate"}""")
+        ).andExpect(status().isOk)
+
+        mockMvc.perform(get("/api/chores/{id}/history", id))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$[0].type").value("UPDATED"))
+            .andExpect(jsonPath("$[1].type").value("CREATED"))
+    }
+
+    @Test
+    fun `getChoreHistory resolves after the chore is deleted`() {
+        val dueDate = LocalDate.now().plusDays(14).toString()
+        mockMvc.perform(
+            post("/api/chores")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"name":"Deleted history","dueDate":"$dueDate"}""")
+        ).andExpect(status().isOk)
+        val id = repository.findByName(ChoreName.of("Deleted history"))!!.id
+
+        mockMvc.perform(delete("/api/chores/{id}", id)).andExpect(status().isOk)
+
+        mockMvc.perform(get("/api/chores/{id}/history", id))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$[0].type").value("DELETED"))
+            .andExpect(jsonPath("$[1].type").value("CREATED"))
     }
 }
