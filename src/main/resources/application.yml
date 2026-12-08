@@ -9,6 +9,8 @@ domus:
   persistence:
     csv:
       path: ./data/chores.csv
+    history:
+      path: ./data/history.csv
   household:
     members:
       - id: david

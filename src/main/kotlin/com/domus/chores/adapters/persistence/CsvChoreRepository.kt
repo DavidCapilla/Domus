@@ -4,7 +4,6 @@ import com.domus.chores.core.Area
 import com.domus.chores.core.Chore
 import com.domus.chores.core.ChoreName
 import com.domus.chores.core.ChoreRepository
-import com.domus.chores.core.Schedule
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Repository
 import java.nio.file.Files
@@ -27,14 +26,7 @@ class CsvChoreRepository(
                     id = UUID.fromString(parts[0]),
                     name = ChoreName.of(parts[1]),
                     dueDate = LocalDate.parse(parts[2]),
-                    schedule = when {
-                        parts[3] == "one_time" -> Schedule.OneTime
-                        parts[3].startsWith("every_n_days") -> {
-                            val days = parts[3].removeSurrounding("every_n_days(", ")").toInt()
-                            Schedule.EveryNDays(days)
-                        }
-                        else -> error("Unknown schedule type: ${parts[3]}")
-                    },
+                    schedule = parseSchedule(parts[3]),
                     area = Area.valueOf(parts[4]),
                     assigneeId = parts.getOrNull(5)?.takeIf { it.isNotBlank() },
                     autoRotate = parts.getOrNull(6) == "true",
@@ -43,23 +35,17 @@ class CsvChoreRepository(
     }
 
     private fun writeAll(chores: List<Chore>) {
-        val dir = csvPath.parent
-        if (dir != null && !Files.exists(dir)) Files.createDirectories(dir)
         val lines = mutableListOf("id,name,dueDate,scheduleType,area,assignee,autoRotate")
         lines.addAll(chores.map { it.toCsvLine() })
-        Files.write(csvPath, lines)
+        writeAtomically(csvPath, lines)
     }
 
     private fun Chore.toCsvLine(): String {
-        val scheduleType = when (val s = schedule) {
-            is Schedule.OneTime -> "one_time"
-            is Schedule.EveryNDays -> "every_n_days(${s.days})"
-        }
         return listOf(
             id.toString(),
             name.value,
             dueDate.toString(),
-            scheduleType,
+            formatSchedule(schedule),
             area.name,
             assigneeId.orEmpty(),
             autoRotate.toString(),
