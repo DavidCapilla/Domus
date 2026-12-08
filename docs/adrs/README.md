@@ -7,3 +7,4 @@ next number. Superseded decisions stay in place and point to their replacement.
 | --- | --- | --- | --- |
 | [ADR-0001](0001-adopt-spec-driven-development.md) | Adopt Spec-Driven Development | Accepted | 2026-12-06 |
 | [ADR-0002](0002-csv-persistence-and-expand-then-contract.md) | Use CSV persistence and expand-then-contract schema changes | Accepted | 2026-12-06 |
+| [ADR-0003](0003-chore-history-persistence.md) | Persist chore history in an append-only CSV with compensating writes | Accepted | 2026-12-08 |
