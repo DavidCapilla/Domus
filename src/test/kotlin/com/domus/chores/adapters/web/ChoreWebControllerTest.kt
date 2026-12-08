@@ -696,6 +696,31 @@ class ChoreWebControllerTest {
 
             assertTrue(content.indexOf("UPDATED") < content.indexOf("CREATED"))
         }
+
+        @Test
+        fun `detail collapses history beyond the latest three events`() {
+            val chore = repository.allChores.first()
+            (1..4).forEach { version ->
+                historyRepository.append(
+                    HistoryEvent(
+                        eventId = java.util.UUID.randomUUID(),
+                        type = HistoryEventType.UPDATED,
+                        occurredAt = java.time.Instant.parse("2026-06-09T1${version}:00:00Z"),
+                        snapshot = chore.copy(name = ChoreName.of("Version $version")),
+                    )
+                )
+            }
+
+            val content = mockMvc.perform(get("/chores/{id}/detail", chore.id))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("Show all 4 events")))
+                .andReturn().response.contentAsString
+
+            assertTrue(content.indexOf("Version 4") < content.indexOf("Version 3"))
+            assertTrue(content.indexOf("Version 3") < content.indexOf("Version 2"))
+            assertTrue(content.indexOf("Version 2") < content.indexOf("Show all 4 events"))
+            assertTrue(content.indexOf("Show all 4 events") < content.indexOf("Version 1"))
+        }
     }
 
     @Nested

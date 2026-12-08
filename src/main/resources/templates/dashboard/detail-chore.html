@@ -28,25 +28,23 @@
         </div>
         <div th:if="${chore.assignee == null}" class="text-gray-500 italic">Unassigned</div>
     </div>
-    <div class="mb-6" th:if="${history != null}">
+    <div class="mb-6" th:if="${history != null}" th:with="recentCount=3">
         <label class="block text-sm font-medium text-gray-600 mb-1">History</label>
         <div th:if="${history.isEmpty()}" class="text-gray-500 italic">No history yet</div>
         <ul class="space-y-2">
-            <li th:each="event : ${history}" class="border-b border-gray-100 pb-2 last:border-b-0">
-                <div class="flex items-center justify-between text-sm">
-                    <span class="font-medium" th:text="${event.type}">CREATED</span>
-                    <span class="text-gray-500" th:text="${event.occurredAtDisplay}">timestamp</span>
-                </div>
-                <div class="text-sm text-gray-600">
-                    <span th:text="${event.snapshot.name}">name</span>
-                    &middot; <span th:text="${#temporals.format(event.snapshot.dueDate, 'dd/MM/yyyy')}">due</span>
-                    &middot; <span th:text="${event.snapshot.schedule.displayName}">schedule</span>
-                    &middot; <span th:text="${event.snapshot.area.displayName}">area</span>
-                    &middot; <span th:text="${event.snapshot.assignee != null ? event.snapshot.assignee.displayName : 'Unassigned'}">assignee</span>
-                    <span th:if="${event.outcome != null}" th:text="|(${event.outcome})|">(CONTINUED)</span>
-                </div>
-            </li>
+            <th:block th:each="event, iter : ${history}" th:if="${iter.index < recentCount}">
+                <li th:replace="~{chores/history-event :: history-event(event=${event})}"></li>
+            </th:block>
         </ul>
+        <details th:if="${history.size() > recentCount}" class="mt-2">
+            <summary class="cursor-pointer text-sm text-blue-600"
+                     th:text="|Show all ${history.size()} events|">Show all events</summary>
+            <ul class="space-y-2 max-h-64 overflow-y-auto mt-2">
+                <th:block th:each="event, iter : ${history}" th:if="${iter.index >= recentCount}">
+                    <li th:replace="~{chores/history-event :: history-event(event=${event})}"></li>
+                </th:block>
+            </ul>
+        </details>
     </div>
     <div class="flex gap-2 pt-2 border-t">
         <button th:attr="hx-get=|/chores/${chore.id}/edit|" hx-target="#edit-modal-content" hx-swap="innerHTML"

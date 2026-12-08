@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<li th:fragment="history-event(event)" class="border-b border-gray-100 pb-2 last:border-b-0">
+    <div class="flex items-center justify-between text-sm">
+        <span class="font-medium" th:text="${event.type}">CREATED</span>
+        <span class="text-gray-500" th:text="${event.occurredAtDisplay}">timestamp</span>
+    </div>
+    <div class="text-sm text-gray-600">
+        <span th:text="${event.snapshot.name}">name</span>
+        &middot; <span th:text="${#temporals.format(event.snapshot.dueDate, 'dd/MM/yyyy')}">due</span>
+        &middot; <span th:text="${event.snapshot.schedule.displayName}">schedule</span>
+        &middot; <span th:text="${event.snapshot.area.displayName}">area</span>
+        &middot; <span th:text="${event.snapshot.assignee != null ? event.snapshot.assignee.displayName : 'Unassigned'}">assignee</span>
+        <span th:if="${event.outcome != null}" th:text="|(${event.outcome})|">(CONTINUED)</span>
+    </div>
+</li>
+</body>
+</html>
