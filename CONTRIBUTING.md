@@ -4,7 +4,8 @@
 
 - JDK 21+ and Maven 3.9+.
 - `mvn test` runs the full test suite.
-- `mvn ktlint:check` checks Kotlin formatting; `mvn ktlint:format` fixes it.
+- `mvn ktlint:check` checks Kotlin style (formatting, import order, no
+  wildcard/unused imports); `mvn ktlint:format` auto-fixes what it can.
 - `mvn spring-boot:run` starts the application at http://localhost:8080.
 - Chores persist to `./data/chores.csv` and their history to
   `./data/history.csv`; both are gitignored. Household members are configured
