@@ -5,6 +5,8 @@ import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreName
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.ChoreRepository
+import com.domus.chores.core.HistoryEventType
+import com.domus.chores.core.HistoryRepository
 import com.domus.chores.core.Schedule
 import com.domus.chores.core.UnknownAssigneeException
 import com.domus.chores.FakeHouseholdMembers
@@ -13,17 +15,29 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argThat
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 
 class UpdateChoreUseCaseTest {
 
     private val repository = mock<ChoreRepository>()
-    private val useCase = UpdateChoreUseCase(repository, FakeHouseholdMembers())
+    private val historyRepository = mock<HistoryRepository>()
+    private val clock = Clock.fixed(Instant.parse("2026-06-09T10:00:00Z"), ZoneOffset.UTC)
+    private val useCase = UpdateChoreUseCase(
+        repository,
+        FakeHouseholdMembers(),
+        HistoryRecorder(historyRepository, clock),
+    )
 
     @Test
     fun `updateChore updates existing chore with new fields`() {
@@ -44,6 +58,46 @@ class UpdateChoreUseCaseTest {
         assertEquals(existing.id, updated.id)
         assertEquals(Area.KITCHEN, updated.area)
         verify(repository).update(updated)
+        verify(historyRepository).append(argThat { event -> event.type == HistoryEventType.UPDATED && event.snapshot == updated })
+    }
+
+    @Test
+    fun `updateChore records nothing when no field changes`() {
+        val existing = createChore(name = "Clean kitchen", dueDate = LocalDate.now().plusDays(1))
+        whenever(repository.findById(existing.id)).doReturn(existing)
+
+        val updated = useCase.updateChore(
+            id = existing.id,
+            name = "Clean kitchen",
+            dueDate = existing.dueDate,
+            schedule = existing.schedule,
+            area = existing.area,
+        )
+
+        assertEquals(existing, updated)
+        verify(repository, never()).update(any())
+        verify(historyRepository, never()).append(any())
+    }
+
+    @Test
+    fun `updateChore rolls back when history cannot be recorded`() {
+        val existing = createChore(name = "Clean kitchen", dueDate = LocalDate.now().plusDays(1))
+        whenever(repository.findById(existing.id)).doReturn(existing)
+        whenever(repository.findByName(ChoreName.of("Clean kitchen (updated)"))).doReturn(null)
+        whenever(repository.update(any())).doReturn(true)
+        whenever(historyRepository.append(any())).doThrow(RuntimeException("history unavailable"))
+
+        assertThrows(RuntimeException::class.java) {
+            useCase.updateChore(
+                id = existing.id,
+                name = "Clean kitchen (updated)",
+                dueDate = LocalDate.now().plusDays(5),
+                schedule = Schedule.OneTime,
+                area = Area.NONE,
+            )
+        }
+
+        verify(repository).update(existing)
     }
 
     @Test
