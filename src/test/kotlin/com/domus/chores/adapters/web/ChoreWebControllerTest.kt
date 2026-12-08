@@ -2,6 +2,8 @@ package com.domus.chores.adapters.web
 
 import com.domus.chores.core.Area
 import com.domus.chores.core.ChoreName
+import com.domus.chores.core.HistoryEvent
+import com.domus.chores.core.HistoryEventType
 import com.domus.chores.createChore
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
@@ -32,9 +34,13 @@ class ChoreWebControllerTest {
     @Autowired
     private lateinit var repository: FakeChoreRepository
 
+    @Autowired
+    private lateinit var historyRepository: FakeHistoryRepository
+
     @BeforeEach
     fun setUp() {
         repository.reset()
+        historyRepository.reset()
     }
 
     @Nested
@@ -661,6 +667,34 @@ class ChoreWebControllerTest {
             mockMvc.perform(get("/chores/{id}/detail", "00000000-0000-0000-0000-000000000000"))
                 .andExpect(status().isOk)
                 .andExpect(content().string(containsString("Chore not found")))
+        }
+
+        @Test
+        fun `detail shows history newest first`() {
+            val chore = repository.allChores.first()
+            historyRepository.append(
+                HistoryEvent(
+                    eventId = java.util.UUID.randomUUID(),
+                    type = HistoryEventType.CREATED,
+                    occurredAt = java.time.Instant.parse("2026-06-09T10:00:00Z"),
+                    snapshot = chore,
+                )
+            )
+            historyRepository.append(
+                HistoryEvent(
+                    eventId = java.util.UUID.randomUUID(),
+                    type = HistoryEventType.UPDATED,
+                    occurredAt = java.time.Instant.parse("2026-06-09T11:00:00Z"),
+                    snapshot = chore.copy(name = ChoreName.of("Renamed")),
+                )
+            )
+
+            val content = mockMvc.perform(get("/chores/{id}/detail", chore.id))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("History")))
+                .andReturn().response.contentAsString
+
+            assertTrue(content.indexOf("UPDATED") < content.indexOf("CREATED"))
         }
     }
 
