@@ -63,6 +63,39 @@ and deleted chores too.
 One recorded change to a chore, with its type, a timestamp, and a snapshot of the
 chore at that moment.
 
+### Shopping list
+
+The shared set of goods a household needs to buy, optimized for quick capture and
+clearing during a shopping trip.
+
+### Shopping item
+
+One entry on the **Shopping list**, identified by its name; it is either pending or
+purchased.
+
+### Pending item
+
+A **Shopping item** that has not yet been bought, and so still needs buying.
+
+### Purchased item
+
+A **Shopping item** that has been marked bought. It stays on the **Shopping list**
+until it is cleared, then it is removed.
+
+### Clear purchased
+
+The action that removes all **Purchased items** from the **Shopping list** at once.
+
+### Shopping category
+
+An optional label used to group **Shopping items**, for example Produce, Dairy, or
+Household. An item without one is ungrouped.
+
+### Default shopping list
+
+The **Shopping list** the application resolves when no list is chosen. In v1 it is
+created automatically with a default name.
+
 ## Process
 
 Canonical rules live in [AGENTS.md](AGENTS.md) and the ADRs; this is a quick

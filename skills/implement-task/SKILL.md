@@ -14,6 +14,8 @@ Follow this order. Stop and ask when a required input is missing.
   [docs/adrs/README.md](../../docs/adrs/README.md).
 - Decide whether the change needs a PRD or ADR. Many changes need neither; do not
   invent one.
+- If a PRD or ADR is needed, it ships in its own documentation-only pull request.
+  Stop and deliver that before writing implementation code.
 - If a hard-to-reverse decision appears, propose an ADR before coding.
 - Done when you can restate the goal, acceptance criteria, and ADR conformance.
 
@@ -21,7 +23,7 @@ Follow this order. Stop and ask when a required input is missing.
 
 - Confirm a clean tree and branch from an up-to-date `master`.
 - Name the branch `<issue-number>-<kebab-case-summary>`; keep one branch per
-  issue.
+  issue. A spec branch is separate from every implementation branch.
 - Done when the branch exists and tracks the issue.
 
 ## 3. Read the code and tests
@@ -47,6 +49,8 @@ Follow this order. Stop and ask when a required input is missing.
 ## 5. Update docs and decisions
 
 - Update PRDs or ADRs when behavior or a decision changed.
+- A spec or docs change that is not part of this implementation ships in its own
+  documentation-only pull request; do not bundle it here.
 - If the change contradicts an accepted ADR, update or supersede it in this pull
   request.
 - Done when the docs match the change and ADR conformance is stated.
