@@ -8,8 +8,8 @@
   wildcard/unused imports); `mvn ktlint:format` auto-fixes what it can.
 - `mvn spring-boot:run` starts the application at http://localhost:8080.
 - Chores persist to `./data/chores.csv` and their history to
-  `./data/history.csv`; the shopping list persists to `./data/shopping.csv`.
-  All are gitignored. Household members are configured in
+  `./data/history.csv`; the shopping list persists as JSON files under
+  `./data/shopping/`. All are gitignored. Household members are configured in
   `src/main/resources/application.yml`.
 
 ## Pick a task
