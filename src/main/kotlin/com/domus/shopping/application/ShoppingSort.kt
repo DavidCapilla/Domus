@@ -1,5 +1,7 @@
 package com.domus.shopping.application
 
+import com.domus.shopping.core.ShoppingItem
+
 enum class ShoppingSort {
     RECENT,
     NAME,
@@ -14,3 +16,9 @@ enum class ShoppingSort {
             }
     }
 }
+
+fun List<ShoppingItem>.ordered(sort: ShoppingSort): List<ShoppingItem> =
+    when (sort) {
+        ShoppingSort.RECENT -> reversed()
+        ShoppingSort.NAME -> sortedWith(ShoppingItem.byName)
+    }

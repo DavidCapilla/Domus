@@ -17,7 +17,7 @@ data class ShoppingItemName private constructor(
     init {
         require(value.isNotBlank()) { "Name cannot be blank" }
         require(value.length <= MAX_LENGTH) { "Name cannot exceed $MAX_LENGTH characters" }
-        require(value.none { it == ',' || it == '\n' || it == '\r' }) { "Name cannot contain commas or line breaks" }
+        require(value.none { it == '\n' || it == '\r' }) { "Name cannot contain line breaks" }
     }
 
     companion object {

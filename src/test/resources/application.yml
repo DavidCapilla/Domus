@@ -5,7 +5,7 @@ domus:
     history:
       path: ./target/test-history.csv
     shopping:
-      path: ./target/test-shopping.csv
+      dir: ./target/test-shopping
   household:
     members:
       - id: david

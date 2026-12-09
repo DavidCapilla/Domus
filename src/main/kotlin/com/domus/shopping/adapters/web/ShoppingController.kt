@@ -4,8 +4,9 @@ import com.domus.shopping.adapters.web.dto.ShoppingItemRequest
 import com.domus.shopping.adapters.web.dto.ShoppingItemResponse
 import com.domus.shopping.application.AddShoppingItemUseCase
 import com.domus.shopping.application.DeleteShoppingItemUseCase
-import com.domus.shopping.application.ListShoppingItemsUseCase
+import com.domus.shopping.application.GetShoppingListUseCase
 import com.domus.shopping.application.ShoppingSort
+import com.domus.shopping.application.ordered
 import com.domus.shopping.core.ShoppingItemAlreadyExistsException
 import com.domus.shopping.core.ShoppingItemNotFoundException
 import jakarta.validation.Valid
@@ -26,23 +27,29 @@ import java.util.UUID
 @RestController
 @RequestMapping("/api/shopping")
 class ShoppingController(
-    private val listShoppingItemsUseCase: ListShoppingItemsUseCase,
+    private val getShoppingListUseCase: GetShoppingListUseCase,
     private val addShoppingItemUseCase: AddShoppingItemUseCase,
     private val deleteShoppingItemUseCase: DeleteShoppingItemUseCase,
 ) {
     @GetMapping
     fun getItems(
         @RequestParam(required = false) sort: String?,
-    ): List<ShoppingItemResponse> =
-        listShoppingItemsUseCase
-            .getItems(ShoppingSort.from(sort))
-            .map(ShoppingItemResponse::fromDomain)
+    ): List<ShoppingItemResponse> {
+        val ordering = ShoppingSort.from(sort)
+        val list = getShoppingListUseCase.get() ?: return emptyList()
+        return list.items
+            .ordered(ordering)
+            .map { ShoppingItemResponse.fromDomain(it, list.id) }
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun addItem(
         @Valid @RequestBody request: ShoppingItemRequest,
-    ): ShoppingItemResponse = ShoppingItemResponse.fromDomain(addShoppingItemUseCase.add(request.name))
+    ): ShoppingItemResponse {
+        val list = addShoppingItemUseCase.add(request.name)
+        return ShoppingItemResponse.fromDomain(list.items.last(), list.id)
+    }
 
     @DeleteMapping("/{id}")
     fun deleteItem(

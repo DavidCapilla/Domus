@@ -21,8 +21,8 @@ class ShoppingItemTest {
     }
 
     @Test
-    fun `rejects commas`() {
-        assertThatThrownBy { ShoppingItemName.of("Milk, eggs") }.isInstanceOf(IllegalArgumentException::class.java)
+    fun `allows commas`() {
+        assertThat(ShoppingItemName.of("Milk, eggs").value).isEqualTo("Milk, eggs")
     }
 
     @Test

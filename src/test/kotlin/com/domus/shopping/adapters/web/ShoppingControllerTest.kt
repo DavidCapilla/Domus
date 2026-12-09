@@ -1,6 +1,8 @@
 package com.domus.shopping.adapters.web
 
 import com.domus.shopping.createShoppingItem
+import com.domus.shopping.createShoppingList
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -21,54 +23,64 @@ class ShoppingControllerTest {
     private lateinit var mockMvc: MockMvc
 
     @Autowired
-    private lateinit var repository: FakeShoppingItemRepository
+    private lateinit var repository: FakeShoppingListRepository
 
     @BeforeEach
     fun setUp() {
-        repository.reset()
+        repository.clear()
     }
 
     @Test
-    fun `getItems returns the list`() {
+    fun `getItems returns an empty list when there is no list`() {
         mockMvc
             .perform(get("/api/shopping"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$[0].name").value("Placeholder item"))
+            .andExpect(jsonPath("$.length()").value(0))
+    }
+
+    @Test
+    fun `getItems returns items with the list id`() {
+        val list = createShoppingList(items = listOf(createShoppingItem(name = "Milk")))
+        repository.save(list)
+
+        mockMvc
+            .perform(get("/api/shopping"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].name").value("Milk"))
+            .andExpect(jsonPath("$[0].listId").value(list.id.toString()))
     }
 
     @Test
     fun `getItems defaults to recent order`() {
-        repository.save(createShoppingItem(name = "Older"))
-        repository.save(createShoppingItem(name = "Newer"))
+        repository.save(
+            createShoppingList(items = listOf(createShoppingItem(name = "Older"), createShoppingItem(name = "Newer"))),
+        )
 
         mockMvc
             .perform(get("/api/shopping"))
-            .andExpect(status().isOk)
             .andExpect(jsonPath("$[0].name").value("Newer"))
             .andExpect(jsonPath("$[1].name").value("Older"))
     }
 
     @Test
     fun `getItems sorts by name when requested`() {
-        repository.save(createShoppingItem(name = "banana"))
-        repository.save(createShoppingItem(name = "Apple"))
+        repository.save(
+            createShoppingList(items = listOf(createShoppingItem(name = "banana"), createShoppingItem(name = "Apple"))),
+        )
 
         mockMvc
             .perform(get("/api/shopping").param("sort", "name"))
-            .andExpect(status().isOk)
             .andExpect(jsonPath("$[0].name").value("Apple"))
             .andExpect(jsonPath("$[1].name").value("banana"))
     }
 
     @Test
     fun `getItems returns 400 for an unknown sort`() {
-        mockMvc
-            .perform(get("/api/shopping").param("sort", "bogus"))
-            .andExpect(status().isBadRequest)
+        mockMvc.perform(get("/api/shopping").param("sort", "bogus")).andExpect(status().isBadRequest)
     }
 
     @Test
-    fun `addItem creates an item`() {
+    fun `addItem creates the default list and returns the item`() {
         mockMvc
             .perform(
                 post("/api/shopping")
@@ -76,6 +88,11 @@ class ShoppingControllerTest {
                     .content("""{"name":"Milk"}"""),
             ).andExpect(status().isCreated)
             .andExpect(jsonPath("$.name").value("Milk"))
+            .andExpect(jsonPath("$.listId").isNotEmpty)
+
+        assertThat(repository.allLists).hasSize(1)
+        val list = repository.allLists.single()
+        assertThat(list.name.value).isEqualTo("Shopping")
     }
 
     @Test
@@ -100,32 +117,33 @@ class ShoppingControllerTest {
     }
 
     @Test
-    fun `addItem returns 400 for a comma in the name`() {
+    fun `addItem returns 400 for a line break in the name`() {
         mockMvc
             .perform(
                 post("/api/shopping")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"Milk, eggs"}"""),
+                    .content("""{"name":"Milk\nEggs"}"""),
             ).andExpect(status().isBadRequest)
     }
 
     @Test
-    fun `addItem returns 409 for a duplicate pending name`() {
+    fun `addItem returns 409 for a duplicate name`() {
+        repository.save(createShoppingList(items = listOf(createShoppingItem(name = "Milk"))))
+
         mockMvc
             .perform(
                 post("/api/shopping")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"placeholder ITEM"}"""),
+                    .content("""{"name":"milk"}"""),
             ).andExpect(status().isConflict)
     }
 
     @Test
     fun `deleteItem removes the item`() {
-        val id = repository.allItems.first().id
+        val item = createShoppingItem(name = "Milk")
+        repository.save(createShoppingList(items = listOf(item)))
 
-        mockMvc
-            .perform(delete("/api/shopping/{id}", id))
-            .andExpect(status().isOk)
+        mockMvc.perform(delete("/api/shopping/{id}", item.id)).andExpect(status().isOk)
     }
 
     @Test

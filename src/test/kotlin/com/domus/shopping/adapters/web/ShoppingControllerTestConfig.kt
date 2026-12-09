@@ -1,23 +1,33 @@
 package com.domus.shopping.adapters.web
 
 import com.domus.shopping.application.AddShoppingItemUseCase
+import com.domus.shopping.application.CurrentShoppingList
 import com.domus.shopping.application.DeleteShoppingItemUseCase
-import com.domus.shopping.application.ListShoppingItemsUseCase
-import com.domus.shopping.core.ShoppingItemRepository
+import com.domus.shopping.application.GetShoppingListUseCase
+import com.domus.shopping.core.ShoppingListRepository
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 
 @TestConfiguration
 class ShoppingControllerTestConfig {
     @Bean
-    fun shoppingItemRepository(): ShoppingItemRepository = FakeShoppingItemRepository()
+    fun shoppingListRepository(): ShoppingListRepository = FakeShoppingListRepository()
 
     @Bean
-    fun listShoppingItemsUseCase(repository: ShoppingItemRepository): ListShoppingItemsUseCase = ListShoppingItemsUseCase(repository)
+    fun currentShoppingList(repository: ShoppingListRepository): CurrentShoppingList = CurrentShoppingList(repository)
 
     @Bean
-    fun addShoppingItemUseCase(repository: ShoppingItemRepository): AddShoppingItemUseCase = AddShoppingItemUseCase(repository)
+    fun getShoppingListUseCase(currentList: CurrentShoppingList): GetShoppingListUseCase = GetShoppingListUseCase(currentList)
 
     @Bean
-    fun deleteShoppingItemUseCase(repository: ShoppingItemRepository): DeleteShoppingItemUseCase = DeleteShoppingItemUseCase(repository)
+    fun addShoppingItemUseCase(
+        repository: ShoppingListRepository,
+        currentList: CurrentShoppingList,
+    ): AddShoppingItemUseCase = AddShoppingItemUseCase(repository, currentList)
+
+    @Bean
+    fun deleteShoppingItemUseCase(
+        repository: ShoppingListRepository,
+        currentList: CurrentShoppingList,
+    ): DeleteShoppingItemUseCase = DeleteShoppingItemUseCase(repository, currentList)
 }

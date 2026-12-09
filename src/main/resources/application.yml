@@ -12,7 +12,7 @@ domus:
     history:
       path: ./data/history.csv
     shopping:
-      path: ./data/shopping.csv
+      dir: ./data/shopping
   household:
     members:
       - id: david
