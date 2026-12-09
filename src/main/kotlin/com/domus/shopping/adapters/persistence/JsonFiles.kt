@@ -1,23 +1,23 @@
-package com.domus.shared.persistence
+package com.domus.shopping.adapters.persistence
 
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 
-fun writeAtomically(
+internal fun writeAtomically(
     path: Path,
-    lines: List<String>,
+    content: String,
 ) {
     val dir = path.toAbsolutePath().parent
     if (dir == null) {
-        Files.write(path, lines)
+        Files.writeString(path, content)
         return
     }
     Files.createDirectories(dir)
     val temp = Files.createTempFile(dir, "${path.fileName}.", ".tmp")
     try {
-        Files.write(temp, lines)
+        Files.writeString(temp, content)
         try {
             Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         } catch (_: AtomicMoveNotSupportedException) {

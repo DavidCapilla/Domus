@@ -1,6 +1,5 @@
 package com.domus.shopping.adapters.persistence
 
-import com.domus.shared.persistence.writeAtomically
 import com.domus.shopping.core.ShoppingItem
 import com.domus.shopping.core.ShoppingItemName
 import com.domus.shopping.core.ShoppingList
@@ -42,7 +41,7 @@ class JsonShoppingListRepository(
     override fun save(list: ShoppingList) {
         val document = ShoppingListDocument.fromDomain(list)
         val json = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(document)
-        writeAtomically(fileFor(list.id), listOf(json))
+        writeAtomically(fileFor(list.id), json)
     }
 
     private fun fileFor(id: UUID): Path = directory.resolve("$id$JSON_SUFFIX")

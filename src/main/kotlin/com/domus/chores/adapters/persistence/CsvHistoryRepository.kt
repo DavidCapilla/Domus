@@ -7,7 +7,6 @@ import com.domus.chores.core.HistoryEvent
 import com.domus.chores.core.HistoryEventType
 import com.domus.chores.core.HistoryOutcome
 import com.domus.chores.core.HistoryRepository
-import com.domus.shared.persistence.writeAtomically
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Repository
 import java.nio.file.Files
