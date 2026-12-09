@@ -91,6 +91,11 @@ The action that removes all **Purchased items** from the **Shopping list** at on
 An optional label used to group **Shopping items**, for example Produce, Dairy, or
 Household. An item without one is ungrouped.
 
+### Default shopping list
+
+The **Shopping list** the application resolves when no list is chosen. In v1 it is
+created automatically with a default name.
+
 ## Process
 
 Canonical rules live in [AGENTS.md](AGENTS.md) and the ADRs; this is a quick

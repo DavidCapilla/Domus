@@ -29,7 +29,7 @@ Ad-hoc notes and memory do not survive between people or devices.
 ## Goals
 
 - Capture a **Shopping item** quickly by name.
-- Show a single shared **Shopping list** to every household member.
+- Show a shared **Shopping list** to every household member.
 - Mark items bought during a trip, and clear them in one sweep afterwards.
 - Remove items that are no longer needed.
 - Optional grouping by **Shopping category**, and a simple manual order.
@@ -46,6 +46,8 @@ Ad-hoc notes and memory do not survive between people or devices.
   inventory system ([#32](https://github.com/DavidCapilla/Domus/issues/32)).
 - Scheduling, recurrence, or reminders.
 - Cross-household or multi-tenant lists.
+- Multiple named lists in the first version. Several named lists for the same
+  household are a future extension ([#165](https://github.com/DavidCapilla/Domus/issues/165)).
 - Config-driven categories in the first version; the category set starts as a
   fixed enum and may become configurable later.
 
@@ -57,10 +59,9 @@ Ad-hoc notes and memory do not survive between people or devices.
 ## Functional requirements
 
 - **FR-1 Add.** Add an item by name. The name is trimmed and must be non-blank,
-  at most 100 characters, and free of commas and line breaks (the CSV format
-  splits on commas and has no quoting, see
-  [ADR-0002](../adrs/0002-csv-persistence-and-expand-then-contract.md)). A name
-  that matches a pending item case-insensitively is rejected as a duplicate.
+  at most 100 characters, and free of line breaks. Commas are allowed because
+  storage is JSON (see FR-13). A name that matches a pending item
+  case-insensitively in the same list is rejected as a duplicate.
 - **FR-2 List.** List items with their state. Pending items and purchased items
   are shown in separate sections; pending items come first.
 - **FR-3 Sorting.** Pending items sort by **Recent** (newest-added first,
@@ -75,65 +76,84 @@ Ad-hoc notes and memory do not survive between people or devices.
   purchased state; only purchased items are soft, and clearing is what removes
   them in bulk.
 - **FR-7 Rename.** Rename an item, applying the same name rules as FR-1.
-  Re-adding a name that belongs to a purchased item reactivates that row instead
+  Re-adding a name that belongs to a purchased item reactivates that item instead
   of creating a duplicate.
 - **FR-8 Category.** An item may carry one **Shopping category** from a fixed
   set, or none. Items can be shown grouped by category and sorted by category.
 - **FR-9 Manual order.** Members can reorder pending items by hand; the order is
   persisted and used when sorting by manual order.
-- **FR-10 Single shared list.** There is exactly one shopping list per
-  deployment. There is no per-user or per-household separation.
+- **FR-10 One default list in v1.** A **Shopping list** is an aggregate that owns
+  its items. The application resolves the current list and, if none exists,
+  creates one with a generated id and the default name `Shopping`. There is no
+  hardcoded list id. Multiple named lists for the same household are a future
+  extension, and the model already stores list identity so no item data has to be
+  migrated when they arrive.
 - **FR-11 JSON API.** The list is available at `/api/shopping`: list, add,
   delete, and later mark purchased, un-purchase, clear purchased, rename, and set
-  category. The UI consumes the same application use cases; the API contract is
-  defined first.
+  category. Responses include the current list's id. The UI consumes the same
+  application use cases; the API contract is defined first.
 - **FR-12 Web UI.** A `/shopping` page provides quick add, list, buy, and clear,
   optimized for a phone. The chores dashboard stays at `/`. A shared top
   navigation links Chores and Shopping on both pages.
-- **FR-13 Persistence.** Items persist to CSV at a configurable path, defaulting
-  to `./data/shopping.csv`, following
-  [ADR-0002](../adrs/0002-csv-persistence-and-expand-then-contract.md). Schema
-  additions (purchased, category, manual position) follow expand-then-contract.
+- **FR-13 Persistence.** Each **Shopping list** aggregate is stored as one JSON
+  document per list under `domus.persistence.shopping.dir` (default
+  `./data/shopping`), named `<listId>.json`, written atomically, following
+  [ADR-0004](../adrs/0004-shopping-list-aggregate-and-json-persistence.md).
+  Optional fields (purchased, category, manual position) are added later and read
+  with defaults, following expand-then-contract. Chores and history remain CSV
+  under [ADR-0002](../adrs/0002-csv-persistence-and-expand-then-contract.md).
 
 ## Non-functional requirements
 
 - **Validation and errors.** Invalid input and duplicate or missing items return
   clear outcomes: `400` for bad input, `409` for duplicates, `404` for missing
   items, and toast feedback in the UI.
+- **Aggregate consistency.** List-wide rules (duplicate prevention, purchase
+  transitions, clear purchased, ordering) are enforced inside the **Shopping
+  list** aggregate and saved atomically.
 - **Accessibility.** Forms have labels, controls are keyboard-operable, and
   status changes are conveyed in text, not colour alone.
 - **Mobile-first.** Primary actions are reachable one-handed; no hover-only
   interactions.
-- **Atomic writes.** CSV writes reuse the atomic-write approach from
-  [ADR-0002](../adrs/0002-csv-persistence-and-expand-then-contract.md);
-  repository access is serialized within the JVM.
+- **Atomic writes.** A list save is a single atomic file write via the shared
+  atomic-write helper; repository access is serialized within the JVM.
 - **Privacy.** No secrets or personal data beyond item names and the existing
   household configuration.
 - **Language.** All content is in English.
 - **Tests.** Non-trivial logic (name validation, duplicate handling, sorting,
-  purchase transitions, parsing) leaves a test.
+  purchase transitions, JSON round-trips) leaves a test.
 
 ## Conceptual data model
 
-A **Shopping item** records:
+A **Shopping list** is the aggregate root and records:
 
-- `id`: a unique identifier.
-- `name`: the item's identifier, following FR-1.
+- `id`: a unique identifier, also the storage file name.
+- `name`: the list name, following the name rules.
+- `items`: the list's **Shopping items**.
+
+A **Shopping item** is an entity inside the list and records:
+
+- `id`: a unique identifier used to target the item.
+- `name`: the item's name, following FR-1.
 - `purchased`: whether it has been bought. Added in the purchased-lifecycle
   slice via expand-then-contract.
-- `category`: an optional **Shopping category**. Added in the category slice via
-  expand-then-contract.
-- `position`: optional manual order. Added in the manual-order slice via
-  expand-then-contract.
+- `category`: an optional **Shopping category**. Added in the category slice.
+- `position`: optional manual order. Added in the manual-order slice.
 
-The first slice persists only `id` and `name`; later slices expand the row and
-the reader tolerates missing trailing columns.
+In v1 the application resolves a single default list. List selection is an
+application concern, not part of the aggregate. Optional fields are appended to
+the JSON document and read with defaults, so existing documents stay valid.
 
 ## Acceptance criteria
 
 - [ ] An item can be added, listed, and deleted through the JSON API.
-- [ ] Names are trimmed, non-blank, at most 100 characters, and reject commas and
-      line breaks; duplicates of pending items are rejected case-insensitively.
+- [ ] Every item belongs to the current **Shopping list** aggregate, and responses
+      include that list's id.
+- [ ] The current list is resolved and auto-created with a generated id and the
+      default name when none exists; no list id is hardcoded.
+- [ ] Names are trimmed, non-blank, at most 100 characters, and reject line
+      breaks; duplicates of pending items are rejected case-insensitively per
+      list.
 - [ ] Pending items sort by Recent (default) and Name; the choice is a browser
       preference.
 - [ ] An item can be marked purchased and un-purchased; purchased items stay
@@ -145,24 +165,27 @@ the reader tolerates missing trailing columns.
 - [ ] Pending items can be manually reordered and the order persists.
 - [ ] `/shopping` is a mobile-first page reachable from a shared top navigation;
       the chores dashboard remains at `/`.
-- [ ] Items persist to CSV and survive a restart.
+- [ ] Each list persists as one JSON document and survives a restart.
 - [ ] `mvn test`, `mvn ktlint:check`,
       `python3 scripts/check-md-links.py`, and `git diff --check` pass.
 
 ## Open questions
 
+- Multiple named lists and their selection are tracked in
+  [#165](https://github.com/DavidCapilla/Domus/issues/165). Item data needs no
+  migration because list identity is already stored.
 - The delivered form of the **Shopping category** set (exact labels, emoji, and
   whether it becomes config-driven) is decided in the category slice.
-- Whether manual ordering needs an explicit `position` column or can reuse row
+- Whether manual ordering needs an explicit `position` field or can reuse item
   order is decided in the manual-order slice; either way it follows
   expand-then-contract.
-- A future migration from CSV to JSON or an embedded database is out of scope
-  here. CSV with the stricter name validation is sufficient for one household;
-  revisit with a new ADR if free-text or volume makes it painful.
+- Multi-device synchronization later needs a version and merge strategy on the
+  aggregate; it is out of scope here.
 
 ## References
 
 - [Issue #31: Shopping List Management](https://github.com/DavidCapilla/Domus/issues/31)
+- [ADR-0004: Shopping list aggregate and JSON persistence](../adrs/0004-shopping-list-aggregate-and-json-persistence.md)
 - [ADR-0002: CSV persistence and expand-then-contract](../adrs/0002-csv-persistence-and-expand-then-contract.md)
 - [ADR-0001: Adopt Spec-Driven Development](../adrs/0001-adopt-spec-driven-development.md)
 

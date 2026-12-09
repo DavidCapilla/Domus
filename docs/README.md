@@ -24,8 +24,9 @@ Current product requirements:
 
 Current architecture decisions:
 [ADR-0001](adrs/0001-adopt-spec-driven-development.md),
-[ADR-0002](adrs/0002-csv-persistence-and-expand-then-contract.md), and
-[ADR-0003](adrs/0003-chore-history-persistence.md).
+[ADR-0002](adrs/0002-csv-persistence-and-expand-then-contract.md),
+[ADR-0003](adrs/0003-chore-history-persistence.md), and
+[ADR-0004](adrs/0004-shopping-list-aggregate-and-json-persistence.md).
 
 ## Ownership
 
