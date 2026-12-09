@@ -115,8 +115,8 @@ Ad-hoc notes and memory do not survive between people or devices.
   status changes are conveyed in text, not colour alone.
 - **Mobile-first.** Primary actions are reachable one-handed; no hover-only
   interactions.
-- **Atomic writes.** A list save is a single atomic file write via the shared
-  atomic-write helper; repository access is serialized within the JVM.
+- **Atomic writes.** A list save is a single atomic file write; repository
+  access is serialized within the JVM.
 - **Privacy.** No secrets or personal data beyond item names and the existing
   household configuration.
 - **Language.** All content is in English.
