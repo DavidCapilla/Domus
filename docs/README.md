@@ -19,7 +19,8 @@ Durable project documentation. All documents are written in English.
 | [skills/](../skills/README.md) | Portable agent skills |
 
 Current product requirements:
-[PRD-0001](prds/0001-chore-history.md).
+[PRD-0001](prds/0001-chore-history.md) and
+[PRD-0002](prds/0002-shopping-list.md).
 
 Current architecture decisions:
 [ADR-0001](adrs/0001-adopt-spec-driven-development.md),

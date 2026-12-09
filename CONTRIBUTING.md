@@ -8,8 +8,9 @@
   wildcard/unused imports); `mvn ktlint:format` auto-fixes what it can.
 - `mvn spring-boot:run` starts the application at http://localhost:8080.
 - Chores persist to `./data/chores.csv` and their history to
-  `./data/history.csv`; both are gitignored. Household members are configured
-  in `src/main/resources/application.yml`.
+  `./data/history.csv`; the shopping list persists to `./data/shopping.csv`.
+  All are gitignored. Household members are configured in
+  `src/main/resources/application.yml`.
 
 ## Pick a task
 
@@ -17,7 +18,8 @@ Work lives in GitHub Issues. Pick an issue and read its acceptance criteria
 before writing code. Many issues are enough on their own; add a PRD in
 `docs/prds/` when product intent is non-trivial, and an ADR in
 [docs/adrs/README.md](docs/adrs/README.md) when a decision is hard to reverse.
-Accepted ADRs are binding.
+Accepted ADRs are binding. A PRD or ADR ships in its own documentation-only pull
+request; merge it before the implementation pull requests that depend on it.
 
 Branch from an up-to-date `master` and name the branch
 `<issue-number>-<kebab-case-summary>`.
@@ -42,6 +44,8 @@ ADR, state in the pull request whether it conforms, updates, or supersedes it.
 - Commit with the issue prefix: `#<issue-number> <imperative summary>`.
 - Open a pull request against `master` with the template, link the issue and any
   spec or ADR, and include evidence that the change works.
+- Keep specs and docs in their own pull request, separate from implementation
+  code, and merge the spec before the implementation that depends on it.
 
 ## Optional AI tooling
 

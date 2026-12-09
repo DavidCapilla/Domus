@@ -12,15 +12,23 @@ Every change starts from a GitHub Issue that states the problem and acceptance
 criteria. Beyond that, the flow adapts to the change:
 
 1. **Specify** — add a PRD in `docs/prds/` when product intent is non-trivial
-   or the scope is unclear.
+   or the scope is unclear. Deliver it in its own documentation pull request.
 2. **Plan** — add an ADR in `docs/adrs/` when a decision is hard to reverse.
-   Many changes need neither a PRD nor an ADR; the issue is enough.
+   Deliver it in its own documentation pull request. Many changes need neither a
+   PRD nor an ADR; the issue is enough.
 3. **Tasks** — implementation is tracked as GitHub Issues, never as prose task
-   lists in docs.
+   lists in docs. Break an epic into tracer-bullet tickets and record the
+   blocking edges between them.
 
 No implementation without a linked issue. When one exists, follow its spec or
 ADR. Accepted ADRs are binding: a change that contradicts one must update or
 supersede it in the same pull request.
+
+**Specs and docs ship separately from code.** A PRD, ADR, glossary change, or
+process change gets its own documentation-only pull request; implementation code
+goes in separate pull requests. A spec pull request merges before the
+implementation pull requests that depend on it. Never bundle a spec or docs
+change with feature code, even when they were written in the same session.
 
 ## Team rules
 
@@ -38,10 +46,13 @@ supersede it in the same pull request.
 ## Workflow
 
 1. Pick an issue; confirm its linked spec or ADR.
-2. Branch from an up-to-date `master`.
-3. Write or confirm a failing test (red), then the minimal implementation (green).
+2. If the change needs a PRD or ADR, write it on its own branch and open a
+   documentation-only pull request. Merge it before starting implementation.
+3. For each implementation issue, branch from an up-to-date `master`, write or
+   confirm a failing test (red), then the minimal implementation (green).
 4. Run the checks below.
-5. Commit with the issue prefix and open a pull request for review.
+5. Commit with the issue prefix and open a pull request that links the issue,
+   its spec, and any ADRs.
 
 ## Build and test
 
@@ -84,15 +95,16 @@ Single-context (one glossary and one ADR directory for the whole repo). See
 - Name branches `<issue-number>-<kebab-case-summary>`, for example
   `123-order-chores-by-due-date` (mirroring existing branches such as
   `112-assignee-dashboard-filter`).
-- Keep one branch per issue.
+- Keep one branch per issue. A spec branch and each implementation branch are
+  separate branches.
 
 ## Commits
 
 - Prefix every commit with the issue number:
   `#<issue-number> <imperative summary>`, for example
   `#123 Order dashboard and list chores by due date`.
-- Keep commits focused; split refactors or documentation from feature work when
-  practical.
+- Keep commits focused. Documentation and specification commits never share a
+  branch or pull request with feature work.
 - Do not amend or force-push shared branches.
 
 ## Pull requests
@@ -103,11 +115,15 @@ Single-context (one glossary and one ADR directory for the whole repo). See
 - Link the issue and any spec or ADR, and include evidence that the change works.
 - Reference the relevant ADRs and say whether the change conforms, updates, or
   supersedes them.
+- One concern per pull request: documentation and specification pull requests
+  stay separate from implementation pull requests.
 
 ## Definition of done
 
 - The issue's acceptance criteria are met.
 - Tests are added or updated and `mvn test` passes.
 - Docs and ADRs are updated and `python3 scripts/check-md-links.py` is green.
+- Spec and documentation changes are in their own pull request, not mixed with
+  implementation code.
 - No secrets or personal data were added.
 - Schema changes follow expand-then-contract.
