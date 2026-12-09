@@ -4,6 +4,7 @@ import com.domus.chores.core.Area
 import com.domus.chores.core.Chore
 import com.domus.chores.core.ChoreName
 import com.domus.chores.core.ChoreRepository
+import com.domus.shared.persistence.writeAtomically
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Repository
 import java.nio.file.Files

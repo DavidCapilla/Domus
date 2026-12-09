@@ -11,6 +11,8 @@ domus:
       path: ./data/chores.csv
     history:
       path: ./data/history.csv
+    shopping:
+      path: ./data/shopping.csv
   household:
     members:
       - id: david
