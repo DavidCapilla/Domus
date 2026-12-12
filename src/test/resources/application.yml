@@ -6,6 +6,32 @@ domus:
       path: ./target/test-history.csv
     shopping:
       dir: ./target/test-shopping
+  shopping:
+    categories:
+      - id: produce
+        display-name: Produce
+        emoji: "🥬"
+      - id: dairy
+        display-name: Dairy
+        emoji: "🥛"
+      - id: meat
+        display-name: Meat & Fish
+        emoji: "🍖"
+      - id: bakery
+        display-name: Bakery
+        emoji: "🍞"
+      - id: frozen
+        display-name: Frozen
+        emoji: "🧊"
+      - id: pantry
+        display-name: Pantry
+        emoji: "🥫"
+      - id: household
+        display-name: Household
+        emoji: "🧻"
+      - id: other
+        display-name: Other
+        emoji: "📦"
   household:
     members:
       - id: david

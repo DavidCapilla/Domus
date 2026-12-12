@@ -1,17 +1,20 @@
 package com.domus.shopping.adapters.web
 
+import com.domus.shopping.adapters.web.dto.ShoppingGroupView
 import com.domus.shopping.adapters.web.dto.ShoppingItemView
 import com.domus.shopping.application.AddShoppingItemUseCase
 import com.domus.shopping.application.ClearPurchasedItemsUseCase
 import com.domus.shopping.application.DeleteShoppingItemUseCase
 import com.domus.shopping.application.GetShoppingListUseCase
 import com.domus.shopping.application.RenameShoppingItemUseCase
+import com.domus.shopping.application.SetShoppingItemCategoryUseCase
 import com.domus.shopping.application.SetShoppingItemPurchasedUseCase
 import com.domus.shopping.application.ShoppingSort
 import com.domus.shopping.application.ordered
 import com.domus.shopping.core.ShoppingItem
 import com.domus.shopping.core.ShoppingItemAlreadyExistsException
 import com.domus.shopping.core.ShoppingItemNotFoundException
+import com.domus.shopping.core.UnknownShoppingCategoryException
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -31,6 +34,8 @@ class ShoppingWebController(
     private val setShoppingItemPurchasedUseCase: SetShoppingItemPurchasedUseCase,
     private val clearPurchasedItemsUseCase: ClearPurchasedItemsUseCase,
     private val renameShoppingItemUseCase: RenameShoppingItemUseCase,
+    private val setShoppingItemCategoryUseCase: SetShoppingItemCategoryUseCase,
+    private val shoppingCategories: ShoppingCategoriesView,
 ) {
     @GetMapping("/shopping")
     fun index(model: Model): String {
@@ -50,6 +55,7 @@ class ShoppingWebController(
     @PostMapping("/shopping/items")
     fun add(
         @RequestParam(defaultValue = "") name: String,
+        @RequestParam(defaultValue = "") categoryId: String,
         @RequestParam(required = false) sort: String?,
         model: Model,
         response: HttpServletResponse,
@@ -59,9 +65,11 @@ class ShoppingWebController(
             toast(response, "Name is required")
         } else {
             try {
-                addShoppingItemUseCase.add(name)
+                addShoppingItemUseCase.add(name, categoryId)
             } catch (_: ShoppingItemAlreadyExistsException) {
                 toast(response, "A shopping item with this name already exists")
+            } catch (_: UnknownShoppingCategoryException) {
+                toast(response, "Unknown category")
             }
         }
         render(model, ordering)
@@ -111,6 +119,26 @@ class ShoppingWebController(
             } catch (exception: IllegalArgumentException) {
                 toast(response, exception.message ?: "Invalid name")
             }
+        }
+        render(model, ordering)
+        return "shopping/list :: shopping-list"
+    }
+
+    @PutMapping("/shopping/items/{id}/category")
+    fun setCategory(
+        @PathVariable id: UUID,
+        @RequestParam(defaultValue = "") categoryId: String,
+        @RequestParam(required = false) sort: String?,
+        model: Model,
+        response: HttpServletResponse,
+    ): String {
+        val ordering = ShoppingSort.from(sort)
+        try {
+            setShoppingItemCategoryUseCase.setCategory(id, categoryId)
+        } catch (_: UnknownShoppingCategoryException) {
+            toast(response, "Unknown category")
+        } catch (_: ShoppingItemNotFoundException) {
+            toast(response, "Shopping item not found")
         }
         render(model, ordering)
         return "shopping/list :: shopping-list"
@@ -166,10 +194,49 @@ class ShoppingWebController(
         model: Model,
         sort: ShoppingSort,
     ) {
-        val views = items().ordered(sort).map(ShoppingItemView::fromDomain)
+        val categories = shoppingCategories.all()
+        val views =
+            if (sort == ShoppingSort.CATEGORY) {
+                items().map { ShoppingItemView.fromDomain(it, shoppingCategories) }
+            } else {
+                items()
+                    .ordered(sort)
+                    .map { ShoppingItemView.fromDomain(it, shoppingCategories) }
+            }
         model.addAttribute("sort", sort)
-        model.addAttribute("pending", views.filterNot { it.purchased })
-        model.addAttribute("purchased", views.filter { it.purchased })
+        model.addAttribute("categories", categories)
+        model.addAttribute("pendingGroups", groups(views.filterNot { it.purchased }, sort, categories))
+        model.addAttribute("purchasedGroups", groups(views.filter { it.purchased }, sort, categories))
+    }
+
+    private fun groups(
+        views: List<ShoppingItemView>,
+        sort: ShoppingSort,
+        categories: List<ShoppingCategoryView>,
+    ): List<ShoppingGroupView> {
+        if (sort != ShoppingSort.CATEGORY) {
+            if (views.isEmpty()) return emptyList()
+            return listOf(ShoppingGroupView(label = null, emoji = null, items = views))
+        }
+        val knownIds = categories.map { it.id }.toSet()
+        val result = mutableListOf<ShoppingGroupView>()
+        for (category in categories) {
+            val items = views.filter { it.categoryId == category.id }.sortedBy { it.name.lowercase() }
+            if (items.isNotEmpty()) {
+                result.add(ShoppingGroupView(label = category.displayName, emoji = category.emoji, items = items))
+            }
+        }
+        val referencedIds = views.mapNotNull { it.categoryId }.distinct()
+        val unknownIds = referencedIds.filterNot { it in knownIds }.sorted()
+        for (id in unknownIds) {
+            val items = views.filter { it.categoryId == id }.sortedBy { it.name.lowercase() }
+            result.add(ShoppingGroupView(label = id, emoji = null, items = items))
+        }
+        val ungrouped = views.filter { it.categoryId == null }.sortedBy { it.name.lowercase() }
+        if (ungrouped.isNotEmpty()) {
+            result.add(ShoppingGroupView(label = "Uncategorized", emoji = null, items = ungrouped))
+        }
+        return result
     }
 
     private fun items(): List<ShoppingItem> = getShoppingListUseCase.get()?.items ?: emptyList()

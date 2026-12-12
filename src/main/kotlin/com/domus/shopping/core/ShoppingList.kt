@@ -7,16 +7,29 @@ data class ShoppingList(
     val name: ShoppingListName,
     val items: List<ShoppingItem> = emptyList(),
 ) {
-    fun addItem(itemName: ShoppingItemName): ShoppingList {
+    fun addItem(
+        itemName: ShoppingItemName,
+        categoryId: String? = null,
+    ): ShoppingList {
         val existing = items.find { it.name == itemName }
         if (existing != null) {
             if (!existing.purchased) {
                 throw ShoppingItemAlreadyExistsException(itemName.value)
             }
-            val reactivated = existing.copy(purchased = false)
+            val reactivated = existing.copy(purchased = false, categoryId = categoryId ?: existing.categoryId)
             return copy(items = items.filterNot { it.id == existing.id } + reactivated)
         }
-        return copy(items = items + ShoppingItem(id = UUID.randomUUID(), name = itemName))
+        return copy(items = items + ShoppingItem(id = UUID.randomUUID(), name = itemName, categoryId = categoryId))
+    }
+
+    fun setCategory(
+        itemId: UUID,
+        categoryId: String?,
+    ): ShoppingList {
+        if (items.none { it.id == itemId }) {
+            throw ShoppingItemNotFoundException(itemId)
+        }
+        return copy(items = items.map { if (it.id == itemId) it.copy(categoryId = categoryId) else it })
     }
 
     fun removeItem(itemId: UUID): ShoppingList {

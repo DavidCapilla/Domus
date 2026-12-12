@@ -277,4 +277,84 @@ class ShoppingControllerTest {
                     .content("""{"name":"Milk"}"""),
             ).andExpect(status().isNotFound)
     }
+
+    @Test
+    fun `addItem with a category resolves it in the response`() {
+        mockMvc
+            .perform(
+                post("/api/shopping")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"Milk","categoryId":"dairy"}"""),
+            ).andExpect(status().isCreated)
+            .andExpect(jsonPath("$.category.id").value("dairy"))
+            .andExpect(jsonPath("$.category.name").value("Dairy"))
+            .andExpect(jsonPath("$.category.emoji").value("🥛"))
+    }
+
+    @Test
+    fun `addItem with an unknown category returns 400`() {
+        mockMvc
+            .perform(
+                post("/api/shopping")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"Milk","categoryId":"nope"}"""),
+            ).andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `getItems includes the resolved category`() {
+        repository.save(createShoppingList(items = listOf(createShoppingItem(name = "Milk", categoryId = "dairy"))))
+
+        mockMvc
+            .perform(get("/api/shopping"))
+            .andExpect(jsonPath("$[0].category.id").value("dairy"))
+            .andExpect(jsonPath("$[0].category.name").value("Dairy"))
+    }
+
+    @Test
+    fun `setCategory sets and clears it`() {
+        val item = createShoppingItem(name = "Milk")
+        repository.save(createShoppingList(items = listOf(item)))
+
+        mockMvc
+            .perform(
+                put("/api/shopping/{id}/category", item.id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"categoryId":"dairy"}"""),
+            ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.category.id").value("dairy"))
+
+        mockMvc
+            .perform(
+                put("/api/shopping/{id}/category", item.id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"categoryId":null}"""),
+            ).andExpect(status().isOk)
+
+        val storedList = repository.findAll().single()
+        assertThat(storedList.items.single().categoryId).isNull()
+    }
+
+    @Test
+    fun `setCategory returns 400 for an unknown category`() {
+        val item = createShoppingItem(name = "Milk")
+        repository.save(createShoppingList(items = listOf(item)))
+
+        mockMvc
+            .perform(
+                put("/api/shopping/{id}/category", item.id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"categoryId":"nope"}"""),
+            ).andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `an unconfigured category id falls back to its raw label`() {
+        repository.save(createShoppingList(items = listOf(createShoppingItem(name = "Milk", categoryId = "legacy"))))
+
+        mockMvc
+            .perform(get("/api/shopping"))
+            .andExpect(jsonPath("$[0].category.id").value("legacy"))
+            .andExpect(jsonPath("$[0].category.name").value("legacy"))
+    }
 }

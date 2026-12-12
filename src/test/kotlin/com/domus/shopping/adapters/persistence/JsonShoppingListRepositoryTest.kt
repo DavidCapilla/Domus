@@ -31,7 +31,11 @@ class JsonShoppingListRepositoryTest {
         val list =
             createShoppingList(
                 name = "Groceries",
-                items = listOf(createShoppingItem(name = "Milk", purchased = true), createShoppingItem(name = "Eggs")),
+                items =
+                    listOf(
+                        createShoppingItem(name = "Milk", purchased = true, categoryId = "dairy"),
+                        createShoppingItem(name = "Eggs"),
+                    ),
             )
 
         repository.save(list)
@@ -76,6 +80,7 @@ class JsonShoppingListRepositoryTest {
         val item = repository().findById(listId)!!.items.single()
 
         assertThat(item.purchased).isFalse()
+        assertThat(item.categoryId).isNull()
     }
 
     @Test

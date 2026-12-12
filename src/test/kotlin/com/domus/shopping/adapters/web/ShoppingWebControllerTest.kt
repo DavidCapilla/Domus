@@ -284,4 +284,128 @@ class ShoppingWebControllerTest {
                     .param("name", "Milk"),
             ).andExpect(header().string("HX-Trigger", containsString("not found")))
     }
+
+    @Test
+    fun `renders category options in the add form`() {
+        mockMvc
+            .perform(get("/shopping"))
+            .andExpect(content().string(containsString("name=\"categoryId\"")))
+            .andExpect(content().string(containsString("value=\"produce\"")))
+            .andExpect(content().string(containsString("🥬 Produce")))
+    }
+
+    @Test
+    fun `renders the per-row category selector`() {
+        val milk = createShoppingItem(name = "Milk")
+        repository.save(createShoppingList(items = listOf(milk)))
+
+        mockMvc
+            .perform(get("/shopping/items"))
+            .andExpect(content().string(containsString("/shopping/items/${milk.id}/category")))
+            .andExpect(content().string(containsString("Category for Milk")))
+    }
+
+    @Test
+    fun `adds an item with a category`() {
+        mockMvc
+            .perform(
+                post("/shopping/items")
+                    .param("name", "Milk")
+                    .param("categoryId", "dairy"),
+            ).andExpect(status().isOk)
+
+        val storedList = repository.findAll().single()
+        assertEquals("dairy", storedList.items.single().categoryId)
+    }
+
+    @Test
+    fun `unknown category on add shows a toast`() {
+        mockMvc
+            .perform(
+                post("/shopping/items")
+                    .param("name", "Milk")
+                    .param("categoryId", "nope"),
+            ).andExpect(header().string("HX-Trigger", containsString("Unknown category")))
+    }
+
+    @Test
+    fun `changes an item category`() {
+        val milk = createShoppingItem(name = "Milk")
+        repository.save(createShoppingList(items = listOf(milk)))
+
+        mockMvc
+            .perform(
+                put("/shopping/items/{id}/category", milk.id)
+                    .param("categoryId", "dairy"),
+            ).andExpect(status().isOk)
+
+        val storedList = repository.findAll().single()
+        assertEquals("dairy", storedList.items.single().categoryId)
+    }
+
+    @Test
+    fun `clears an item category`() {
+        val milk = createShoppingItem(name = "Milk", categoryId = "dairy")
+        repository.save(createShoppingList(items = listOf(milk)))
+
+        mockMvc
+            .perform(
+                put("/shopping/items/{id}/category", milk.id)
+                    .param("categoryId", ""),
+            ).andExpect(status().isOk)
+
+        val storedList = repository.findAll().single()
+        assertFalse(storedList.items.single().categoryId != null)
+    }
+
+    @Test
+    fun `unknown category on set shows a toast`() {
+        val milk = createShoppingItem(name = "Milk")
+        repository.save(createShoppingList(items = listOf(milk)))
+
+        mockMvc
+            .perform(
+                put("/shopping/items/{id}/category", milk.id)
+                    .param("categoryId", "nope"),
+            ).andExpect(header().string("HX-Trigger", containsString("Unknown category")))
+    }
+
+    @Test
+    fun `groups pending items by category in config order`() {
+        val bread = createShoppingItem(name = "Bread")
+        val avocado = createShoppingItem(name = "Avocado", categoryId = "produce")
+        val milk = createShoppingItem(name = "Milk", categoryId = "dairy")
+        val apple = createShoppingItem(name = "Apple", categoryId = "produce")
+        repository.save(createShoppingList(items = listOf(bread, avocado, milk, apple)))
+
+        val content =
+            mockMvc
+                .perform(get("/shopping/items").param("sort", "category"))
+                .andReturn()
+                .response.contentAsString
+
+        assertTrue(content.indexOf(">🥬 Produce</h3>") < content.indexOf(">🥛 Dairy</h3>"))
+        assertTrue(content.indexOf(">🥛 Dairy</h3>") < content.indexOf(">Uncategorized</h3>"))
+        assertTrue(content.indexOf(">Apple<") < content.indexOf(">Avocado<"))
+    }
+
+    @Test
+    fun `shows a read-only category chip on purchased items`() {
+        val milk = createShoppingItem(name = "Milk", purchased = true, categoryId = "dairy")
+        repository.save(createShoppingList(items = listOf(milk)))
+
+        mockMvc
+            .perform(get("/shopping/items"))
+            .andExpect(content().string(containsString(">🥛 Dairy</span>")))
+    }
+
+    @Test
+    fun `shows a fallback option for an unconfigured category`() {
+        val milk = createShoppingItem(name = "Milk", categoryId = "legacy")
+        repository.save(createShoppingList(items = listOf(milk)))
+
+        mockMvc
+            .perform(get("/shopping/items"))
+            .andExpect(content().string(containsString("value=\"legacy\"")))
+    }
 }
