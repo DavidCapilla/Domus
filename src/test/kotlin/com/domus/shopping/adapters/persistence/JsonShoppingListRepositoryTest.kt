@@ -33,7 +33,7 @@ class JsonShoppingListRepositoryTest {
                 name = "Groceries",
                 items =
                     listOf(
-                        createShoppingItem(name = "Milk", purchased = true, categoryId = "dairy"),
+                        createShoppingItem(name = "Milk", purchased = true, categoryId = "dairy", position = 0),
                         createShoppingItem(name = "Eggs"),
                     ),
             )
@@ -81,6 +81,7 @@ class JsonShoppingListRepositoryTest {
 
         assertThat(item.purchased).isFalse()
         assertThat(item.categoryId).isNull()
+        assertThat(item.position).isNull()
     }
 
     @Test

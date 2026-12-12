@@ -11,6 +11,7 @@ class ShoppingSortTest {
         assertThat(ShoppingSort.from(null)).isEqualTo(ShoppingSort.RECENT)
         assertThat(ShoppingSort.from("name")).isEqualTo(ShoppingSort.NAME)
         assertThat(ShoppingSort.from("category")).isEqualTo(ShoppingSort.CATEGORY)
+        assertThat(ShoppingSort.from("manual")).isEqualTo(ShoppingSort.MANUAL)
         assertThatThrownBy { ShoppingSort.from("bogus") }.isInstanceOf(IllegalArgumentException::class.java)
     }
 
@@ -40,5 +41,19 @@ class ShoppingSortTest {
 
         assertThat(items.ordered(ShoppingSort.CATEGORY).map { it.name.value })
             .containsExactly("Milk", "Apple", "Avocado", "Bread")
+    }
+
+    @Test
+    fun `manual orders by position with unpositioned last`() {
+        val items =
+            listOf(
+                createShoppingItem(name = "No position"),
+                createShoppingItem(name = "Third", position = 2),
+                createShoppingItem(name = "First", position = 0),
+                createShoppingItem(name = "Second", position = 1),
+            )
+
+        assertThat(items.ordered(ShoppingSort.MANUAL).map { it.name.value })
+            .containsExactly("First", "Second", "Third", "No position")
     }
 }

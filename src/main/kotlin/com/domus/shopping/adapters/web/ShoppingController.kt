@@ -1,5 +1,6 @@
 package com.domus.shopping.adapters.web
 
+import com.domus.shopping.adapters.web.dto.ReorderShoppingItemsRequest
 import com.domus.shopping.adapters.web.dto.ShoppingCategoryRequest
 import com.domus.shopping.adapters.web.dto.ShoppingItemRequest
 import com.domus.shopping.adapters.web.dto.ShoppingItemResponse
@@ -8,6 +9,7 @@ import com.domus.shopping.application.ClearPurchasedItemsUseCase
 import com.domus.shopping.application.DeleteShoppingItemUseCase
 import com.domus.shopping.application.GetShoppingListUseCase
 import com.domus.shopping.application.RenameShoppingItemUseCase
+import com.domus.shopping.application.ReorderShoppingItemsUseCase
 import com.domus.shopping.application.SetShoppingItemCategoryUseCase
 import com.domus.shopping.application.SetShoppingItemPurchasedUseCase
 import com.domus.shopping.application.ShoppingSort
@@ -41,6 +43,7 @@ class ShoppingController(
     private val clearPurchasedItemsUseCase: ClearPurchasedItemsUseCase,
     private val renameShoppingItemUseCase: RenameShoppingItemUseCase,
     private val setShoppingItemCategoryUseCase: SetShoppingItemCategoryUseCase,
+    private val reorderShoppingItemsUseCase: ReorderShoppingItemsUseCase,
     private val shoppingCategories: ShoppingCategoriesView,
 ) {
     @GetMapping
@@ -95,6 +98,16 @@ class ShoppingController(
     ): ShoppingItemResponse {
         val list = setShoppingItemCategoryUseCase.setCategory(id, request.categoryId)
         return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id, shoppingCategories)
+    }
+
+    @PutMapping("/order")
+    fun reorder(
+        @RequestBody request: ReorderShoppingItemsRequest,
+    ): List<ShoppingItemResponse> {
+        val list = reorderShoppingItemsUseCase.reorder(request.itemIds)
+        return list.items
+            .ordered(ShoppingSort.MANUAL)
+            .map { ShoppingItemResponse.fromDomain(it, list.id, shoppingCategories) }
     }
 
     @DeleteMapping("/purchased")

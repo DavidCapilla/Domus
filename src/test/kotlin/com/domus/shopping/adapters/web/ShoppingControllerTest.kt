@@ -357,4 +357,44 @@ class ShoppingControllerTest {
             .andExpect(jsonPath("$[0].category.id").value("legacy"))
             .andExpect(jsonPath("$[0].category.name").value("legacy"))
     }
+
+    @Test
+    fun `getItems includes the position`() {
+        repository.save(createShoppingList(items = listOf(createShoppingItem(name = "Milk", position = 3))))
+
+        mockMvc
+            .perform(get("/api/shopping"))
+            .andExpect(jsonPath("$[0].position").value(3))
+    }
+
+    @Test
+    fun `reorders items and returns the manual order`() {
+        val a = createShoppingItem(name = "A")
+        val b = createShoppingItem(name = "B")
+        repository.save(createShoppingList(items = listOf(a, b)))
+
+        mockMvc
+            .perform(
+                put("/api/shopping/order")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"itemIds":["${b.id}","${a.id}"]}"""),
+            ).andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].name").value("B"))
+            .andExpect(jsonPath("$[0].position").value(0))
+            .andExpect(jsonPath("$[1].name").value("A"))
+            .andExpect(jsonPath("$[1].position").value(1))
+    }
+
+    @Test
+    fun `reorder with an unknown id returns 404`() {
+        val a = createShoppingItem(name = "A")
+        repository.save(createShoppingList(items = listOf(a)))
+
+        mockMvc
+            .perform(
+                put("/api/shopping/order")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"itemIds":["00000000-0000-0000-0000-000000000000"]}"""),
+            ).andExpect(status().isNotFound)
+    }
 }

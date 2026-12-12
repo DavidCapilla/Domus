@@ -7,6 +7,7 @@ data class ShoppingItem(
     val name: ShoppingItemName,
     val purchased: Boolean = false,
     val categoryId: String? = null,
+    val position: Int? = null,
 ) {
     companion object {
         val byName: Comparator<ShoppingItem> = compareBy { it.name.value.lowercase() }

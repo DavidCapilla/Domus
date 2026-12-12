@@ -11,7 +11,15 @@ fun createShoppingItem(
     name: String,
     purchased: Boolean = false,
     categoryId: String? = null,
-): ShoppingItem = ShoppingItem(id = id, name = ShoppingItemName.of(name), purchased = purchased, categoryId = categoryId)
+    position: Int? = null,
+): ShoppingItem =
+    ShoppingItem(
+        id = id,
+        name = ShoppingItemName.of(name),
+        purchased = purchased,
+        categoryId = categoryId,
+        position = position,
+    )
 
 fun createShoppingList(
     id: UUID = UUID.randomUUID(),

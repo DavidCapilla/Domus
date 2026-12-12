@@ -180,4 +180,35 @@ class ShoppingListTest {
 
         assertThat(updated.items.single().categoryId).isEqualTo("dairy")
     }
+
+    @Test
+    fun `reorders pending items`() {
+        val a = createShoppingItem(name = "A")
+        val b = createShoppingItem(name = "B")
+        val c = createShoppingItem(name = "C")
+
+        val updated = list.copy(items = listOf(a, b, c)).reorderPending(listOf(c.id, a.id, b.id))
+
+        assertThat(updated.items.map { it.name.value to it.position })
+            .containsExactly("A" to 1, "B" to 2, "C" to 0)
+    }
+
+    @Test
+    fun `reorder ignores purchased and duplicate ids`() {
+        val a = createShoppingItem(name = "A")
+        val b = createShoppingItem(name = "B", purchased = true)
+
+        val updated = list.copy(items = listOf(a, b)).reorderPending(listOf(b.id, a.id, a.id))
+
+        assertThat(updated.items.single { it.id == a.id }.position).isEqualTo(0)
+        assertThat(updated.items.single { it.id == b.id }.position).isNull()
+    }
+
+    @Test
+    fun `reorder with an unknown id fails`() {
+        val a = createShoppingItem(name = "A")
+
+        assertThatThrownBy { list.copy(items = listOf(a)).reorderPending(listOf(UUID.randomUUID())) }
+            .isInstanceOf(ShoppingItemNotFoundException::class.java)
+    }
 }
