@@ -42,6 +42,25 @@
         var sortButton = event.target.closest('[data-sort]');
         if (sortButton) {
             storeSort(sortButton.getAttribute('data-sort'));
+            return;
+        }
+
+        var clearButton = event.target.closest('[data-action="clear-purchased"]');
+        if (clearButton) {
+            domus.confirmAction({
+                title: 'Clear purchased items?',
+                text: 'Remove all purchased items?',
+                icon: 'warning',
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, clear them',
+                onConfirm: function () {
+                    htmx.ajax('DELETE', '/shopping/purchased?sort=' + readSort(), {
+                        target: '#shopping-list',
+                        swap: 'outerHTML'
+                    });
+                }
+            });
         }
     });
 

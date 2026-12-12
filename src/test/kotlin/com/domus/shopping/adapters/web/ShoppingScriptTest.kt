@@ -32,6 +32,15 @@ class ShoppingScriptTest {
         }
     }
 
+    @Test
+    fun `clear purchased confirms and uses the current sort`() {
+        withShopping(initialSort = "recent") { page ->
+            page.getByXPath<HtmlElement>("//*[@data-action='clear-purchased']").first().click<HtmlPage>()
+
+            assertTrue(calls(page).contains("DELETE /shopping/purchased?sort=recent"))
+        }
+    }
+
     private fun calls(page: HtmlPage): List<String> {
         val element = page.getHtmlElementById<HtmlElement>("calls")
         val text = element.textContent.trim()
@@ -55,6 +64,7 @@ class ShoppingScriptTest {
             <div id="shopping-list">
                 <button type="button" data-sort="recent">Recent</button>
                 <button type="button" data-sort="name">A-Z</button>
+                <button type="button" data-action="clear-purchased">Clear purchased</button>
                 <div data-item-id="item-1">
                     <button type="button" data-action="delete-shopping-item"
                             data-item-id="item-1" data-item-name="Milk">Delete</button>
