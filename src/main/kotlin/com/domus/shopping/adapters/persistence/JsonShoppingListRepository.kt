@@ -85,10 +85,16 @@ internal data class ShoppingListDocument(
 internal data class ShoppingItemDocument(
     val id: UUID,
     val name: String,
+    val purchased: Boolean = false,
 ) {
-    fun toDomain(): ShoppingItem = ShoppingItem(id = id, name = ShoppingItemName.of(name))
+    fun toDomain(): ShoppingItem = ShoppingItem(id = id, name = ShoppingItemName.of(name), purchased = purchased)
 
     companion object {
-        fun fromDomain(item: ShoppingItem): ShoppingItemDocument = ShoppingItemDocument(id = item.id, name = item.name.value)
+        fun fromDomain(item: ShoppingItem): ShoppingItemDocument =
+            ShoppingItemDocument(
+                id = item.id,
+                name = item.name.value,
+                purchased = item.purchased,
+            )
     }
 }

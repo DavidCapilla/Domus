@@ -1,6 +1,6 @@
 package com.domus.shopping.application
 
-import com.domus.shopping.adapters.web.FakeShoppingListRepository
+import com.domus.shopping.FakeShoppingListRepository
 import com.domus.shopping.core.ShoppingItemNotFoundException
 import com.domus.shopping.createShoppingItem
 import com.domus.shopping.createShoppingList

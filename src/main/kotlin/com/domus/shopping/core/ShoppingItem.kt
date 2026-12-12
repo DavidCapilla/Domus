@@ -5,6 +5,7 @@ import java.util.UUID
 data class ShoppingItem(
     val id: UUID,
     val name: ShoppingItemName,
+    val purchased: Boolean = false,
 ) {
     companion object {
         val byName: Comparator<ShoppingItem> = compareBy { it.name.value.lowercase() }

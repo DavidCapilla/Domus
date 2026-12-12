@@ -7,14 +7,16 @@ data class ShoppingList(
     val name: ShoppingListName,
     val items: List<ShoppingItem> = emptyList(),
 ) {
-    fun addItem(
-        itemName: ShoppingItemName,
-        itemId: UUID = UUID.randomUUID(),
-    ): ShoppingList {
-        if (items.any { it.name == itemName }) {
-            throw ShoppingItemAlreadyExistsException(itemName.value)
+    fun addItem(itemName: ShoppingItemName): ShoppingList {
+        val existing = items.find { it.name == itemName }
+        if (existing != null) {
+            if (!existing.purchased) {
+                throw ShoppingItemAlreadyExistsException(itemName.value)
+            }
+            val reactivated = existing.copy(purchased = false)
+            return copy(items = items.filterNot { it.id == existing.id } + reactivated)
         }
-        return copy(items = items + ShoppingItem(id = itemId, name = itemName))
+        return copy(items = items + ShoppingItem(id = UUID.randomUUID(), name = itemName))
     }
 
     fun removeItem(itemId: UUID): ShoppingList {
@@ -22,6 +24,34 @@ data class ShoppingList(
             throw ShoppingItemNotFoundException(itemId)
         }
         return copy(items = items.filterNot { it.id == itemId })
+    }
+
+    fun purchase(itemId: UUID): ShoppingList = setPurchased(itemId, purchased = true)
+
+    fun unpurchase(itemId: UUID): ShoppingList = setPurchased(itemId, purchased = false)
+
+    fun clearPurchased(): ShoppingList = copy(items = items.filterNot { it.purchased })
+
+    fun renameItem(
+        itemId: UUID,
+        newName: ShoppingItemName,
+    ): ShoppingList {
+        val item = items.find { it.id == itemId } ?: throw ShoppingItemNotFoundException(itemId)
+        if (item.name == newName) return this
+        if (items.any { it.id != itemId && it.name == newName }) {
+            throw ShoppingItemAlreadyExistsException(newName.value)
+        }
+        return copy(items = items.map { if (it.id == itemId) it.copy(name = newName) else it })
+    }
+
+    private fun setPurchased(
+        itemId: UUID,
+        purchased: Boolean,
+    ): ShoppingList {
+        if (items.none { it.id == itemId }) {
+            throw ShoppingItemNotFoundException(itemId)
+        }
+        return copy(items = items.map { if (it.id == itemId) it.copy(purchased = purchased) else it })
     }
 
     companion object {

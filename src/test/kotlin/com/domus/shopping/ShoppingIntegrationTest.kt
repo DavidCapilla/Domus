@@ -102,4 +102,56 @@ class ShoppingIntegrationTest {
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
     }
+
+    @Test
+    fun `purchases unpurchases and clears items`() {
+        add("Milk")
+        add("Eggs")
+        val milk = items().first { it.name == "Milk" }
+
+        restTemplate.exchange("/api/shopping/{id}/purchase", HttpMethod.POST, null, ShoppingItemResponse::class.java, milk.id)
+        assertThat(items().first { it.id == milk.id }.purchased).isTrue()
+
+        restTemplate.exchange("/api/shopping/{id}/unpurchase", HttpMethod.POST, null, ShoppingItemResponse::class.java, milk.id)
+        assertThat(items().first { it.id == milk.id }.purchased).isFalse()
+
+        restTemplate.exchange("/api/shopping/{id}/purchase", HttpMethod.POST, null, ShoppingItemResponse::class.java, milk.id)
+        val clear = restTemplate.exchange("/api/shopping/purchased", HttpMethod.DELETE, null, String::class.java)
+
+        assertThat(clear.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(items().map { it.name }).containsExactly("Eggs")
+    }
+
+    @Test
+    fun `re-adding a purchased name reactivates it`() {
+        add("Milk")
+        val milk = items().single()
+        restTemplate.exchange("/api/shopping/{id}/purchase", HttpMethod.POST, null, ShoppingItemResponse::class.java, milk.id)
+
+        val response = add("milk")
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.CREATED)
+        val reactivated = items().single()
+        assertThat(reactivated.id).isEqualTo(milk.id)
+        assertThat(reactivated.purchased).isFalse()
+    }
+
+    @Test
+    fun `renames an item through the API`() {
+        add("Milk")
+        val milk = items().single()
+
+        val response =
+            restTemplate.exchange(
+                "/api/shopping/{id}",
+                HttpMethod.PUT,
+                HttpEntity("""{"name":"Oat milk"}""", jsonHeaders()),
+                ShoppingItemResponse::class.java,
+                milk.id,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.name).isEqualTo("Oat milk")
+        assertThat(items().single().name).isEqualTo("Oat milk")
+    }
 }

@@ -1,6 +1,6 @@
 package com.domus.shopping.application
 
-import com.domus.shopping.adapters.web.FakeShoppingListRepository
+import com.domus.shopping.FakeShoppingListRepository
 import com.domus.shopping.core.ShoppingItemAlreadyExistsException
 import com.domus.shopping.createShoppingItem
 import com.domus.shopping.createShoppingList
@@ -44,6 +44,18 @@ class AddShoppingItemUseCaseTest {
         useCase.add("Milk")
 
         assertThatThrownBy { useCase.add("milk") }.isInstanceOf(ShoppingItemAlreadyExistsException::class.java)
+    }
+
+    @Test
+    fun `re-adding a purchased name reactivates it`() {
+        val purchased = createShoppingItem(name = "Milk", purchased = true)
+        repository.save(createShoppingList(items = listOf(purchased)))
+
+        val list = useCase.add("milk")
+
+        val item = list.items.single()
+        assertThat(item.id).isEqualTo(purchased.id)
+        assertThat(item.purchased).isFalse()
     }
 
     @Test

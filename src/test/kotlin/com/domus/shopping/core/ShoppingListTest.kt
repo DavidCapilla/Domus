@@ -52,4 +52,99 @@ class ShoppingListTest {
         assertThatThrownBy { ShoppingListName.of("a".repeat(101)) }.isInstanceOf(IllegalArgumentException::class.java)
         assertThatThrownBy { ShoppingListName.of("A\nB") }.isInstanceOf(IllegalArgumentException::class.java)
     }
+
+    @Test
+    fun `re-adding a purchased name reactivates it`() {
+        val purchased = createShoppingItem(name = "Milk", purchased = true)
+
+        val updated = list.copy(items = listOf(purchased)).addItem(ShoppingItemName.of("milk"))
+
+        val reactivated = updated.items.single()
+        assertThat(reactivated.id).isEqualTo(purchased.id)
+        assertThat(reactivated.purchased).isFalse()
+    }
+
+    @Test
+    fun `reactivating a purchased item moves it to the newest position`() {
+        val milk = createShoppingItem(name = "Milk", purchased = true)
+        val eggs = createShoppingItem(name = "Eggs")
+
+        val updated = list.copy(items = listOf(milk, eggs)).addItem(ShoppingItemName.of("Milk"))
+
+        assertThat(updated.items.map { it.name.value }).containsExactly("Eggs", "Milk")
+    }
+
+    @Test
+    fun `marks an item purchased and back`() {
+        val item = createShoppingItem(name = "Milk")
+        val withItem = list.copy(items = listOf(item))
+
+        val purchased = withItem.purchase(item.id)
+        val pending = purchased.unpurchase(item.id)
+
+        assertThat(purchased.items.single().purchased).isTrue()
+        assertThat(pending.items.single().purchased).isFalse()
+    }
+
+    @Test
+    fun `purchasing a missing item fails`() {
+        assertThatThrownBy { list.purchase(UUID.randomUUID()) }
+            .isInstanceOf(ShoppingItemNotFoundException::class.java)
+    }
+
+    @Test
+    fun `clear purchased keeps pending items`() {
+        val pending = createShoppingItem(name = "Milk")
+        val purchased = createShoppingItem(name = "Eggs", purchased = true)
+
+        val updated = list.copy(items = listOf(pending, purchased)).clearPurchased()
+
+        assertThat(updated.items).containsExactly(pending)
+    }
+
+    @Test
+    fun `renames an item`() {
+        val item = createShoppingItem(name = "Milk")
+
+        val updated = list.copy(items = listOf(item)).renameItem(item.id, ShoppingItemName.of("Oat milk"))
+
+        val updatedItem = updated.items.single()
+        assertThat(updatedItem.name.value).isEqualTo("Oat milk")
+    }
+
+    @Test
+    fun `renaming to the same name keeps the original`() {
+        val item = createShoppingItem(name = "Milk")
+        val withItem = list.copy(items = listOf(item))
+
+        val updated = withItem.renameItem(item.id, ShoppingItemName.of("MILK"))
+
+        assertThat(updated).isSameAs(withItem)
+    }
+
+    @Test
+    fun `renaming to another used name fails`() {
+        val milk = createShoppingItem(name = "Milk")
+        val eggs = createShoppingItem(name = "Eggs")
+        val withItems = list.copy(items = listOf(milk, eggs))
+
+        assertThatThrownBy { withItems.renameItem(eggs.id, ShoppingItemName.of("milk")) }
+            .isInstanceOf(ShoppingItemAlreadyExistsException::class.java)
+    }
+
+    @Test
+    fun `renaming to a purchased item name fails`() {
+        val milk = createShoppingItem(name = "Milk", purchased = true)
+        val eggs = createShoppingItem(name = "Eggs")
+        val withItems = list.copy(items = listOf(milk, eggs))
+
+        assertThatThrownBy { withItems.renameItem(eggs.id, ShoppingItemName.of("Milk")) }
+            .isInstanceOf(ShoppingItemAlreadyExistsException::class.java)
+    }
+
+    @Test
+    fun `renaming a missing item fails`() {
+        assertThatThrownBy { list.renameItem(UUID.randomUUID(), ShoppingItemName.of("Milk")) }
+            .isInstanceOf(ShoppingItemNotFoundException::class.java)
+    }
 }

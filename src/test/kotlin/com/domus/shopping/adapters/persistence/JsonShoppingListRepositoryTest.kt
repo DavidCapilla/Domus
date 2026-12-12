@@ -31,7 +31,7 @@ class JsonShoppingListRepositoryTest {
         val list =
             createShoppingList(
                 name = "Groceries",
-                items = listOf(createShoppingItem(name = "Milk"), createShoppingItem(name = "Eggs")),
+                items = listOf(createShoppingItem(name = "Milk", purchased = true), createShoppingItem(name = "Eggs")),
             )
 
         repository.save(list)
@@ -60,6 +60,22 @@ class JsonShoppingListRepositoryTest {
 
         assertThat(list.name.value).isEqualTo("Shopping")
         assertThat(list.items).isEmpty()
+    }
+
+    @Test
+    fun `reads items without purchased as pending`() {
+        val directory = tempDir.resolve("shopping")
+        Files.createDirectories(directory)
+        val listId = UUID.randomUUID()
+        val itemId = UUID.randomUUID()
+        Files.writeString(
+            directory.resolve("$listId.json"),
+            """{"id":"$listId","name":"Shopping","items":[{"id":"$itemId","name":"Milk"}]}""",
+        )
+
+        val item = repository().findById(listId)!!.items.single()
+
+        assertThat(item.purchased).isFalse()
     }
 
     @Test

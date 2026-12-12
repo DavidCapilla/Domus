@@ -16,8 +16,9 @@ class AddShoppingItemUseCase(
     }
 
     fun add(name: String): ShoppingList {
+        val itemName = ShoppingItemName.of(name)
         val list = currentList.getOrCreate()
-        val updated = list.addItem(ShoppingItemName.of(name))
+        val updated = list.addItem(itemName)
         repository.save(updated)
         val item = updated.items.last()
         log.info(

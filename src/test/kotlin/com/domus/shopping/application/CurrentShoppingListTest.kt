@@ -1,6 +1,6 @@
 package com.domus.shopping.application
 
-import com.domus.shopping.adapters.web.FakeShoppingListRepository
+import com.domus.shopping.FakeShoppingListRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

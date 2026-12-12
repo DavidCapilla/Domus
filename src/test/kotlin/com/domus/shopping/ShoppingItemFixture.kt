@@ -9,7 +9,8 @@ import java.util.UUID
 fun createShoppingItem(
     id: UUID = UUID.randomUUID(),
     name: String,
-): ShoppingItem = ShoppingItem(id = id, name = ShoppingItemName.of(name))
+    purchased: Boolean = false,
+): ShoppingItem = ShoppingItem(id = id, name = ShoppingItemName.of(name), purchased = purchased)
 
 fun createShoppingList(
     id: UUID = UUID.randomUUID(),
