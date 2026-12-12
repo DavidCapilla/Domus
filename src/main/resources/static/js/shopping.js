@@ -1,0 +1,58 @@
+(function () {
+    var SORT_KEY = 'domus.shopping.sort';
+
+    function readSort() {
+        try {
+            return localStorage.getItem(SORT_KEY) || 'recent';
+        } catch (e) {
+            return 'recent';
+        }
+    }
+
+    function storeSort(sort) {
+        try {
+            localStorage.setItem(SORT_KEY, sort);
+        } catch (e) {
+            // ignore storage failures
+        }
+    }
+
+    document.addEventListener('click', function (event) {
+        var deleteButton = event.target.closest('[data-action="delete-shopping-item"]');
+        if (deleteButton) {
+            var id = deleteButton.dataset.itemId;
+            var name = deleteButton.dataset.itemName;
+            domus.confirmAction({
+                title: 'Delete item?',
+                text: 'Delete "' + name + '"?',
+                icon: 'warning',
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it',
+                onConfirm: function () {
+                    htmx.ajax('DELETE', '/shopping/items/' + id + '?sort=' + readSort(), {
+                        target: '#shopping-list',
+                        swap: 'outerHTML'
+                    });
+                }
+            });
+            return;
+        }
+
+        var sortButton = event.target.closest('[data-sort]');
+        if (sortButton) {
+            storeSort(sortButton.getAttribute('data-sort'));
+        }
+    });
+
+    function applyStoredSort() {
+        var sort = readSort();
+        if (sort === 'recent') return;
+        htmx.ajax('GET', '/shopping/items?sort=' + sort, {
+            target: '#shopping-list',
+            swap: 'outerHTML'
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', applyStoredSort);
+})();
