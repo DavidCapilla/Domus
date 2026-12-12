@@ -14,6 +14,7 @@ Durable project documentation. All documents are written in English.
 | [prds/](prds/README.md) | Product requirements |
 | [adrs/](adrs/README.md) | Architecture decisions |
 | [agents/](agents/) | Agent configuration for the engineering skills |
+| [agents/ui.md](agents/ui.md) | UI conventions |
 | [.github/ISSUE_TEMPLATE/](../.github/ISSUE_TEMPLATE/) | Issue forms |
 | [.github/pull_request_template.md](../.github/pull_request_template.md) | Pull request template |
 | [skills/](../skills/README.md) | Portable agent skills |
