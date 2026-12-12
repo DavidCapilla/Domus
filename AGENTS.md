@@ -43,6 +43,31 @@ change with feature code, even when they were written in the same session.
 - Non-trivial logic (a branch, a loop, a parser, money, or security) leaves a
   test. Never trade away validation, error handling, security, or accessibility.
 
+## Design and delivery guidelines
+
+- **Backend first.** Define the domain, the application use cases, and the JSON
+  API before building the UI. The UI calls the same application use cases; it
+  does not drive the backend contract.
+- **Model bounded contexts around aggregates.** Choose aggregate roots by the
+  invariants that must hold in one transaction. Keep child entities inside their
+  root's aggregate, reference other aggregates by id only, and enforce
+  aggregate-wide rules (uniqueness, bulk transitions, ordering) inside the
+  aggregate.
+- **Persist an aggregate as one atomic unit.** When a concept has metadata plus
+  child records, prefer one document per aggregate (for example, one JSON file
+  per list) over flat rows or type-discriminated CSV. Decide the representation
+  during planning and record a hard-to-reverse choice in an ADR.
+- **No magic ids or constants.** Do not hardcode entity ids or
+  environment-specific values. Resolve them through repositories or application
+  services, or generate them; make configurable anything that may vary.
+- **Do not share prematurely.** Two small duplicated helpers are not a shared
+  kernel. Keep infrastructure local to its bounded context until a third use or
+  real churn justifies extraction. Duplication is cheaper than the wrong
+  abstraction; keep any copies equivalent and tested.
+- **Settle design before code.** During grilling and planning, confirm the
+  aggregate boundary, persistence representation, and API shape. Stop and ask
+  when a required input is missing.
+
 ## Workflow
 
 1. Pick an issue; confirm its linked spec or ADR.
@@ -50,6 +75,8 @@ change with feature code, even when they were written in the same session.
    documentation-only pull request. Merge it before starting implementation.
 3. For each implementation issue, branch from an up-to-date `master`, write or
    confirm a failing test (red), then the minimal implementation (green).
+   Implement backend first (domain, then use cases, then the JSON API); build the
+   UI on the same use cases.
 4. Run the checks below.
 5. Commit with the issue prefix and open a pull request that links the issue,
    its spec, and any ADRs.

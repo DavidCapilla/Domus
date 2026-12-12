@@ -28,6 +28,13 @@ When your output names a domain concept (in an issue title, a refactor proposal,
 
 If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for domain modeling).
 
+## Model around aggregates
+
+When shaping a change, choose aggregate roots by the invariants that must hold in
+one transaction, keep child entities inside their root, and reference other
+aggregates by id. See the design and delivery guidelines in
+[AGENTS.md](../../AGENTS.md) and record hard-to-reverse choices in an ADR.
+
 ## Flag ADR conflicts
 
 If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
