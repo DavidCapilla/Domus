@@ -2,11 +2,16 @@ package com.domus.shopping.adapters.web
 
 import com.domus.shopping.adapters.web.dto.ShoppingGroupView
 import com.domus.shopping.adapters.web.dto.ShoppingItemView
+import com.domus.shopping.adapters.web.dto.ShoppingListResponse
 import com.domus.shopping.application.AddShoppingItemUseCase
 import com.domus.shopping.application.ClearPurchasedItemsUseCase
+import com.domus.shopping.application.CreateShoppingListUseCase
 import com.domus.shopping.application.DeleteShoppingItemUseCase
+import com.domus.shopping.application.DeleteShoppingListUseCase
 import com.domus.shopping.application.GetShoppingListUseCase
+import com.domus.shopping.application.ListShoppingListsUseCase
 import com.domus.shopping.application.RenameShoppingItemUseCase
+import com.domus.shopping.application.RenameShoppingListUseCase
 import com.domus.shopping.application.ReorderShoppingItemsUseCase
 import com.domus.shopping.application.SetShoppingItemCategoryUseCase
 import com.domus.shopping.application.SetShoppingItemPurchasedUseCase
@@ -14,6 +19,7 @@ import com.domus.shopping.application.ShoppingSort
 import com.domus.shopping.application.ordered
 import com.domus.shopping.core.ShoppingItemAlreadyExistsException
 import com.domus.shopping.core.ShoppingItemNotFoundException
+import com.domus.shopping.core.ShoppingListAlreadyExistsException
 import com.domus.shopping.core.ShoppingListNotFoundException
 import com.domus.shopping.core.UnknownShoppingCategoryException
 import jakarta.servlet.http.HttpServletResponse
@@ -40,16 +46,66 @@ class ShoppingWebController(
     private val renameShoppingItemUseCase: RenameShoppingItemUseCase,
     private val setShoppingItemCategoryUseCase: SetShoppingItemCategoryUseCase,
     private val reorderShoppingItemsUseCase: ReorderShoppingItemsUseCase,
+    private val createShoppingListUseCase: CreateShoppingListUseCase,
+    private val renameShoppingListUseCase: RenameShoppingListUseCase,
+    private val deleteShoppingListUseCase: DeleteShoppingListUseCase,
+    private val listShoppingListsUseCase: ListShoppingListsUseCase,
     private val shoppingCategories: ShoppingCategoriesView,
 ) {
+    @GetMapping("/shopping")
+    fun index(model: Model): String {
+        model.addAttribute("lists", allLists())
+        return "shopping/index"
+    }
+
     @GetMapping("/shopping/lists/{listId}")
-    fun index(
+    fun page(
         @PathVariable listId: UUID,
         model: Model,
     ): String {
         render(model, listId, ShoppingSort.RECENT)
         return "shopping/page"
     }
+
+    @PostMapping("/shopping/lists")
+    fun createList(
+        @RequestParam(defaultValue = "") name: String,
+    ): ResponseEntity<Void> =
+        try {
+            val list = createShoppingListUseCase.create(name)
+            redirect("/shopping/lists/${list.id}")
+        } catch (_: ShoppingListAlreadyExistsException) {
+            toastResponse("A shopping list with this name already exists")
+        } catch (exception: IllegalArgumentException) {
+            toastResponse(exception.message ?: "Invalid list name")
+        }
+
+    @PutMapping("/shopping/lists/{listId}")
+    fun renameList(
+        @PathVariable listId: UUID,
+        @RequestParam(defaultValue = "") name: String,
+    ): ResponseEntity<Void> =
+        try {
+            renameShoppingListUseCase.rename(listId, name)
+            redirect("/shopping/lists/$listId")
+        } catch (_: ShoppingListAlreadyExistsException) {
+            toastResponse("A shopping list with this name already exists")
+        } catch (_: ShoppingListNotFoundException) {
+            toastResponse("Shopping list not found")
+        } catch (exception: IllegalArgumentException) {
+            toastResponse(exception.message ?: "Invalid list name")
+        }
+
+    @DeleteMapping("/shopping/lists/{listId}")
+    fun deleteList(
+        @PathVariable listId: UUID,
+    ): ResponseEntity<Void> =
+        try {
+            deleteShoppingListUseCase.delete(listId)
+            redirect("/shopping")
+        } catch (_: ShoppingListNotFoundException) {
+            toastResponse("Shopping list not found")
+        }
 
     @GetMapping("/shopping/lists/{listId}/items")
     fun items(
@@ -246,10 +302,19 @@ class ShoppingWebController(
             }
         model.addAttribute("sort", sort)
         model.addAttribute("listId", list.id.toString())
+        model.addAttribute("list", ShoppingListResponse.fromDomain(list))
+        model.addAttribute("lists", allLists())
         model.addAttribute("categories", categories)
         model.addAttribute("pendingGroups", groups(views.filterNot { it.purchased }, sort, categories))
         model.addAttribute("purchasedGroups", groups(views.filter { it.purchased }, sort, categories))
     }
+
+    private fun allLists(): List<ShoppingListResponse> = listShoppingListsUseCase.all().map(ShoppingListResponse::fromDomain)
+
+    private fun redirect(path: String): ResponseEntity<Void> = ResponseEntity.ok().header("HX-Redirect", path).build()
+
+    private fun toastResponse(message: String): ResponseEntity<Void> =
+        ResponseEntity.ok().header("HX-Trigger", """{"showToast":"$message"}""").build()
 
     private fun groups(
         views: List<ShoppingItemView>,

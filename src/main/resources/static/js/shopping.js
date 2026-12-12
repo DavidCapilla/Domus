@@ -17,6 +17,11 @@
         }
     }
 
+    function listId() {
+        var root = document.getElementById('shopping-list');
+        return root ? root.getAttribute('data-list-id') : null;
+    }
+
     function sendOrder(list) {
         var ids = [];
         var rows = list.children;
@@ -24,7 +29,7 @@
             var id = rows[i].getAttribute('data-item-id');
             if (id) ids.push(id);
         }
-        htmx.ajax('PUT', '/shopping/items/order?sort=manual', {
+        htmx.ajax('PUT', '/shopping/lists/' + listId() + '/items/order?sort=manual', {
             values: { order: ids.join(',') },
             target: '#shopping-list',
             swap: 'outerHTML'
@@ -58,7 +63,7 @@
                 cancelButtonColor: '#3085d6',
                 confirmButtonText: 'Yes, delete it',
                 onConfirm: function () {
-                    htmx.ajax('DELETE', '/shopping/items/' + id + '?sort=' + readSort(), {
+                    htmx.ajax('DELETE', '/shopping/lists/' + listId() + '/items/' + id + '?sort=' + readSort(), {
                         target: '#shopping-list',
                         swap: 'outerHTML'
                     });
@@ -77,7 +82,9 @@
                 confirmButtonText: 'Save',
                 onConfirm: function (value) {
                     var url =
-                        '/shopping/items/' +
+                        '/shopping/lists/' +
+                        listId() +
+                        '/items/' +
                         renameId +
                         '?sort=' +
                         encodeURIComponent(readSort()) +
@@ -108,19 +115,71 @@
                 cancelButtonColor: '#3085d6',
                 confirmButtonText: 'Yes, clear them',
                 onConfirm: function () {
-                    htmx.ajax('DELETE', '/shopping/purchased?sort=' + readSort(), {
+                    htmx.ajax('DELETE', '/shopping/lists/' + listId() + '/purchased?sort=' + readSort(), {
                         target: '#shopping-list',
                         swap: 'outerHTML'
                     });
                 }
             });
+            return;
+        }
+
+        var createButton = event.target.closest('[data-action="create-list"]');
+        if (createButton) {
+            domus.promptAction({
+                title: 'New list',
+                inputValue: '',
+                confirmButtonText: 'Create',
+                onConfirm: function (value) {
+                    htmx.ajax('POST', '/shopping/lists', { values: { name: value } });
+                }
+            });
+            return;
+        }
+
+        var renameListButton = event.target.closest('[data-action="rename-list"]');
+        if (renameListButton) {
+            domus.promptAction({
+                title: 'Rename list',
+                inputValue: renameListButton.dataset.listName,
+                confirmButtonText: 'Save',
+                onConfirm: function (value) {
+                    htmx.ajax('PUT', '/shopping/lists/' + listId(), { values: { name: value } });
+                }
+            });
+            return;
+        }
+
+        var deleteListButton = event.target.closest('[data-action="delete-list"]');
+        if (deleteListButton) {
+            var listName = deleteListButton.dataset.listName;
+            domus.confirmAction({
+                title: 'Delete list?',
+                text: 'Delete "' + listName + '" and all its items?',
+                icon: 'warning',
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it',
+                onConfirm: function () {
+                    htmx.ajax('DELETE', '/shopping/lists/' + listId());
+                }
+            });
+        }
+    });
+
+    document.addEventListener('change', function (event) {
+        var selector = event.target.closest('[data-list-selector]');
+        if (selector) {
+            window.location.href = selector.value;
         }
     });
 
     function applyStoredSort() {
+        var root = document.getElementById('shopping-list');
+        if (!root) return;
         var sort = readSort();
         if (sort === 'recent') return;
-        htmx.ajax('GET', '/shopping/items?sort=' + sort, {
+        htmx.ajax('GET', '/shopping/lists/' + listId() + '/items?sort=' + sort, {
             target: '#shopping-list',
             swap: 'outerHTML'
         });

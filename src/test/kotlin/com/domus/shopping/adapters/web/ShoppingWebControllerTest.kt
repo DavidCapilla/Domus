@@ -55,7 +55,7 @@ class ShoppingWebControllerTest {
         mockMvc
             .perform(get("/shopping/lists/{listId}", listId))
             .andExpect(status().isOk)
-            .andExpect(content().string(containsString("Shopping List")))
+            .andExpect(content().string(containsString("Shopping")))
             .andExpect(content().string(containsString("aria-current=\"page\"")))
             .andExpect(content().string(containsString("New shopping item")))
             .andExpect(content().string(containsString("hx-post=")))
@@ -409,5 +409,63 @@ class ShoppingWebControllerTest {
     private fun assertThatStoredItem(name: String) {
         val storedList = repository.findAll().single()
         assertTrue(storedList.items.any { it.name.value == name })
+    }
+
+    @Test
+    fun `renders the list index`() {
+        mockMvc
+            .perform(get("/shopping"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(containsString("Shopping Lists")))
+            .andExpect(content().string(containsString("New list")))
+            .andExpect(content().string(containsString("Shopping")))
+    }
+
+    @Test
+    fun `renders the list page header with selector and actions`() {
+        mockMvc
+            .perform(get("/shopping/lists/{listId}", listId))
+            .andExpect(content().string(containsString("data-list-selector")))
+            .andExpect(content().string(containsString("data-action=\"create-list\"")))
+            .andExpect(content().string(containsString("data-action=\"rename-list\"")))
+            .andExpect(content().string(containsString("data-action=\"delete-list\"")))
+    }
+
+    @Test
+    fun `creates a list and redirects to it`() {
+        mockMvc
+            .perform(post("/shopping/lists").param("name", "Hardware"))
+            .andExpect(status().isOk)
+            .andExpect(header().string("HX-Redirect", containsString("/shopping/lists/")))
+
+        assertEquals(2, repository.findAll().size)
+    }
+
+    @Test
+    fun `duplicate list name shows a toast`() {
+        mockMvc
+            .perform(post("/shopping/lists").param("name", "Shopping"))
+            .andExpect(header().string("HX-Trigger", containsString("already exists")))
+    }
+
+    @Test
+    fun `renames a list and redirects`() {
+        mockMvc
+            .perform(put("/shopping/lists/{listId}", listId).param("name", "Hardware"))
+            .andExpect(status().isOk)
+            .andExpect(header().string("HX-Redirect", containsString("/shopping/lists/$listId")))
+
+        val storedList = repository.findAll().single()
+        assertEquals("Hardware", storedList.name.value)
+    }
+
+    @Test
+    fun `deletes a list and redirects to the index`() {
+        mockMvc
+            .perform(delete("/shopping/lists/{listId}", listId))
+            .andExpect(status().isOk)
+            .andExpect(header().string("HX-Redirect", "/shopping"))
+
+        assertTrue(repository.findAll().isEmpty())
     }
 }

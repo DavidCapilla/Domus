@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<div th:fragment="shopping-item(item, sort, categories)" class="flex flex-wrap items-center gap-2 py-2"
+<div th:fragment="shopping-item(item, sort, categories, listId)" class="flex flex-wrap items-center gap-2 py-2"
      th:attr="data-item-id=${item.id}">
     <span th:if="${!item.purchased and sort.name() == 'MANUAL'}" data-drag-handle
           class="cursor-grab select-none text-gray-400 shrink-0" aria-hidden="true">⠿</span>
     <input th:unless="${item.purchased}" type="checkbox"
-           th:attr="hx-post=@{/shopping/items/{id}/purchase(id=${item.id},sort=${sort.name()})},aria-label=|Mark ${item.name} as bought|"
+           th:attr="hx-post=@{/shopping/lists/{listId}/items/{id}/purchase(listId=${listId},id=${item.id},sort=${sort.name()})},aria-label=|Mark ${item.name} as bought|"
            hx-trigger="change" hx-target="#shopping-list" hx-swap="outerHTML"
            class="w-5 h-5 accent-blue-600 shrink-0"/>
     <input th:if="${item.purchased}" type="checkbox" checked="checked"
-           th:attr="hx-post=@{/shopping/items/{id}/unpurchase(id=${item.id},sort=${sort.name()})},aria-label=|Mark ${item.name} as not bought|"
+           th:attr="hx-post=@{/shopping/lists/{listId}/items/{id}/unpurchase(listId=${listId},id=${item.id},sort=${sort.name()})},aria-label=|Mark ${item.name} as not bought|"
            hx-trigger="change" hx-target="#shopping-list" hx-swap="outerHTML"
            class="w-5 h-5 accent-blue-600 shrink-0"/>
 
@@ -23,7 +23,7 @@
           th:text="|${item.categoryEmoji != null ? item.categoryEmoji + ' ' : ''}${item.categoryLabel}|">category</span>
 
     <select th:unless="${item.purchased}" name="categoryId"
-            th:attr="hx-put=@{/shopping/items/{id}/category(id=${item.id},sort=${sort.name()})},aria-label=|Category for ${item.name}|"
+            th:attr="hx-put=@{/shopping/lists/{listId}/items/{id}/category(listId=${listId},id=${item.id},sort=${sort.name()})},aria-label=|Category for ${item.name}|"
             hx-trigger="change" hx-target="#shopping-list" hx-swap="outerHTML"
             class="p-1 border rounded text-sm">
         <option value="" th:selected="${item.categoryId == null}">No category</option>

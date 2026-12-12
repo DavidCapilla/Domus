@@ -19,7 +19,7 @@ class ShoppingScriptTest {
     @Test
     fun `stored name sort fetches on load`() {
         withShopping(initialSort = "name") { page ->
-            assertTrue(calls(page).contains("GET /shopping/items?sort=name"))
+            assertTrue(calls(page).contains("GET /shopping/lists/list-1/items?sort=name"))
         }
     }
 
@@ -29,7 +29,7 @@ class ShoppingScriptTest {
             page.getByXPath<HtmlElement>("//*[@data-sort='name']").first().click<HtmlPage>()
             page.getByXPath<HtmlElement>("//*[@data-action='delete-shopping-item']").first().click<HtmlPage>()
 
-            assertTrue(calls(page).contains("DELETE /shopping/items/item-1?sort=name"))
+            assertTrue(calls(page).contains("DELETE /shopping/lists/list-1/items/item-1?sort=name"))
         }
     }
 
@@ -38,7 +38,7 @@ class ShoppingScriptTest {
         withShopping(initialSort = "recent") { page ->
             page.getByXPath<HtmlElement>("//*[@data-action='clear-purchased']").first().click<HtmlPage>()
 
-            assertTrue(calls(page).contains("DELETE /shopping/purchased?sort=recent"))
+            assertTrue(calls(page).contains("DELETE /shopping/lists/list-1/purchased?sort=recent"))
         }
     }
 
@@ -47,7 +47,7 @@ class ShoppingScriptTest {
         withShopping(initialSort = "recent") { page ->
             page.getByXPath<HtmlElement>("//*[@data-action='rename-shopping-item']").first().click<HtmlPage>()
 
-            assertTrue(calls(page).contains("PUT /shopping/items/item-1?sort=recent&name=New%20name"))
+            assertTrue(calls(page).contains("PUT /shopping/lists/list-1/items/item-1?sort=recent&name=New%20name"))
         }
     }
 
@@ -63,8 +63,27 @@ class ShoppingScriptTest {
         withManualOrdering { page ->
             page.getHtmlElementById<HtmlElement>("end-drag").click<HtmlPage>()
 
-            assertTrue(calls(page).contains("PUT /shopping/items/order?sort=manual"))
+            assertTrue(calls(page).contains("PUT /shopping/lists/list-1/items/order?sort=manual"))
             assertTrue(text(page, "last-values").contains("\"order\":\"item-2,item-1\""))
+        }
+    }
+
+    @Test
+    fun `create list prompts and posts the name`() {
+        withShopping(initialSort = "recent") { page ->
+            page.getByXPath<HtmlElement>("//*[@data-action='create-list']").first().click<HtmlPage>()
+
+            assertTrue(calls(page).contains("POST /shopping/lists"))
+            assertTrue(text(page, "last-values").contains("\"name\":\"New name\""))
+        }
+    }
+
+    @Test
+    fun `delete list confirms and deletes the current list`() {
+        withShopping(initialSort = "recent") { page ->
+            page.getByXPath<HtmlElement>("//*[@data-action='delete-list']").first().click<HtmlPage>()
+
+            assertTrue(calls(page).contains("DELETE /shopping/lists/list-1"))
         }
     }
 
@@ -89,10 +108,12 @@ class ShoppingScriptTest {
             <!DOCTYPE html>
             <html>
             <body>
-            <div id="shopping-list">
+            <div id="shopping-list" data-list-id="list-1">
                 <button type="button" data-sort="recent">Recent</button>
                 <button type="button" data-sort="name">A-Z</button>
                 <button type="button" data-action="clear-purchased">Clear purchased</button>
+                <button type="button" data-action="create-list">New list</button>
+                <button type="button" data-action="delete-list" data-list-name="Groceries">Delete list</button>
                 <div data-item-id="item-1">
                     <button type="button" data-action="rename-shopping-item"
                             data-item-id="item-1" data-item-name="Milk">Edit</button>
@@ -101,11 +122,14 @@ class ShoppingScriptTest {
                 </div>
             </div>
             <div id="calls"></div>
+            <div id="last-values"></div>
             <script>
             window.htmx = {
-                ajax: function (method, url) {
+                ajax: function (method, url, options) {
                     var calls = document.getElementById('calls');
                     calls.textContent += method + ' ' + url + '\n';
+                    document.getElementById('last-values').textContent =
+                        JSON.stringify((options && options.values) || {});
                 }
             };
             window.domus = {
@@ -130,7 +154,7 @@ class ShoppingScriptTest {
             <!DOCTYPE html>
             <html>
             <body>
-            <div id="shopping-list" data-sort="MANUAL">
+            <div id="shopping-list" data-sort="MANUAL" data-list-id="list-1">
                 <ul id="pending-items" data-pending-list>
                     <li data-item-id="item-1">One</li>
                     <li data-item-id="item-2">Two</li>

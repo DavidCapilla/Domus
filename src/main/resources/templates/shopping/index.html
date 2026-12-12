@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Shopping Lists</title>
+    <th:block th:replace="~{fragments/assets :: assets}"></th:block>
+    <script th:src="@{/js/shopping.js}"></script>
+</head>
+<body class="max-w-xl mx-auto p-4">
+<div th:replace="~{fragments/toast :: toast}"></div>
+<div th:replace="~{fragments/nav :: nav(active='shopping')}"></div>
+
+<div class="flex items-center justify-between mb-4">
+    <h1 class="text-2xl font-bold">Shopping Lists</h1>
+    <button type="button" data-action="create-list"
+            class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">New list</button>
+</div>
+
+<div th:if="${lists.isEmpty()}" class="text-gray-500 italic py-2">No lists yet</div>
+
+<ul th:if="${!lists.isEmpty()}" class="space-y-2">
+    <li th:each="l : ${lists}">
+        <a th:href="@{/shopping/lists/{id}(id=${l.id})}"
+           class="block p-3 border border-gray-200 rounded hover:bg-gray-50" th:text="${l.name}">List</a>
+    </li>
+</ul>
+</body>
+</html>
