@@ -1,10 +1,26 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<div th:fragment="shopping-item(item)" class="flex items-center gap-3 py-2"
+<div th:fragment="shopping-item(item, sort)" class="flex items-center gap-3 py-2"
      th:attr="data-item-id=${item.id}">
-    <span class="flex-1 break-words" th:text="${item.name}">Milk</span>
-    <button type="button" data-action="delete-shopping-item"
+    <input th:unless="${item.purchased}" type="checkbox"
+           th:attr="hx-post=@{/shopping/items/{id}/purchase(id=${item.id},sort=${sort.name()})},aria-label=|Mark ${item.name} as bought|"
+           hx-trigger="change" hx-target="#shopping-list" hx-swap="outerHTML"
+           class="w-5 h-5 accent-blue-600 shrink-0"/>
+    <input th:if="${item.purchased}" type="checkbox" checked="checked"
+           th:attr="hx-post=@{/shopping/items/{id}/unpurchase(id=${item.id},sort=${sort.name()})},aria-label=|Mark ${item.name} as not bought|"
+           hx-trigger="change" hx-target="#shopping-list" hx-swap="outerHTML"
+           class="w-5 h-5 accent-blue-600 shrink-0"/>
+
+    <span class="flex-1 break-words"
+          th:classappend="${item.purchased} ? 'line-through text-gray-500' : ''"
+          th:text="${item.name}">Milk</span>
+
+    <button th:unless="${item.purchased}" type="button" data-action="rename-shopping-item"
+            th:attr="data-item-id=${item.id},data-item-name=${item.name},aria-label=|Rename ${item.name}|"
+            class="px-2 py-1 text-sm text-blue-600 rounded hover:bg-blue-50">Edit</button>
+
+    <button th:unless="${item.purchased}" type="button" data-action="delete-shopping-item"
             th:attr="data-item-id=${item.id},data-item-name=${item.name},aria-label=|Delete ${item.name}|"
             class="px-2 py-1 text-sm text-red-600 rounded hover:bg-red-50">Delete</button>
 </div>

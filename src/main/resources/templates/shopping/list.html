@@ -22,13 +22,28 @@
                 class="px-3 py-1 rounded-full border text-sm">A–Z</button>
     </div>
 
-    <div th:if="${items.isEmpty()}" class="text-gray-500 italic py-2">Nothing to buy</div>
+    <div th:if="${pending.isEmpty()}" class="text-gray-500 italic py-2">Nothing to buy</div>
 
-    <ul th:if="${!items.isEmpty()}" class="divide-y divide-gray-200">
-        <li th:each="item : ${items}">
-            <div th:replace="~{shopping/item :: shopping-item(item=${item})}"></div>
+    <ul th:if="${!pending.isEmpty()}" class="divide-y divide-gray-200">
+        <li th:each="item : ${pending}">
+            <div th:replace="~{shopping/item :: shopping-item(item=${item}, sort=${sort})}"></div>
         </li>
     </ul>
+
+    <section class="mt-8">
+        <div class="flex items-center justify-between mb-2">
+            <h2 class="text-lg font-semibold">Purchased</h2>
+            <button type="button" data-action="clear-purchased"
+                    th:if="${!purchased.isEmpty()}"
+                    class="px-3 py-1 text-sm border border-red-300 text-red-600 rounded hover:bg-red-50">Clear purchased</button>
+        </div>
+        <div th:if="${purchased.isEmpty()}" class="text-gray-500 italic py-2">Nothing purchased yet</div>
+        <ul th:if="${!purchased.isEmpty()}" class="divide-y divide-gray-200">
+            <li th:each="item : ${purchased}">
+                <div th:replace="~{shopping/item :: shopping-item(item=${item}, sort=${sort})}"></div>
+            </li>
+        </ul>
+    </section>
 </div>
 </body>
 </html>

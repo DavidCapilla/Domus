@@ -5,6 +5,8 @@ import com.domus.shopping.createShoppingItem
 import com.domus.shopping.createShoppingList
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -15,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
@@ -66,16 +69,34 @@ class ShoppingWebControllerTest {
     }
 
     @Test
-    fun `lists pending items only`() {
+    fun `separates pending and purchased items`() {
         val milk = createShoppingItem(name = "Milk")
         val eggs = createShoppingItem(name = "Eggs", purchased = true)
         repository.save(createShoppingList(items = listOf(milk, eggs)))
 
+        val content =
+            mockMvc
+                .perform(get("/shopping/items"))
+                .andReturn()
+                .response.contentAsString
+
+        assertTrue(content.contains(">Milk<"))
+        assertTrue(content.contains(">Eggs<"))
+        assertTrue(content.indexOf("Milk") < content.indexOf("Purchased"))
+        assertTrue(content.indexOf("Purchased") < content.indexOf("Eggs"))
+    }
+
+    @Test
+    fun `renders purchase and rename controls for pending items`() {
+        val milk = createShoppingItem(name = "Milk")
+        repository.save(createShoppingList(items = listOf(milk)))
+
         mockMvc
             .perform(get("/shopping/items"))
-            .andExpect(content().string(containsString(">Milk<")))
-            .andExpect(content().string(not(containsString("Eggs"))))
-            .andExpect(content().string(not(containsString("ShoppingItemName"))))
+            .andExpect(content().string(containsString("hx-trigger=\"change\"")))
+            .andExpect(content().string(containsString("/shopping/items/${milk.id}/purchase")))
+            .andExpect(content().string(containsString("data-action=\"rename-shopping-item\"")))
+            .andExpect(content().string(containsString("data-item-id=\"${milk.id}\"")))
     }
 
     @Test
@@ -167,5 +188,100 @@ class ShoppingWebControllerTest {
         mockMvc
             .perform(delete("/shopping/items/{id}", "00000000-0000-0000-0000-000000000000"))
             .andExpect(header().string("HX-Trigger", containsString("not found")))
+    }
+
+    @Test
+    fun `purchases an item`() {
+        val milk = createShoppingItem(name = "Milk")
+        repository.save(createShoppingList(items = listOf(milk)))
+
+        mockMvc
+            .perform(post("/shopping/items/{id}/purchase", milk.id))
+            .andExpect(status().isOk)
+            .andExpect(content().string(containsString("Purchased")))
+
+        val storedList = repository.findAll().single()
+        assertTrue(storedList.items.single().purchased)
+    }
+
+    @Test
+    fun `unpurchases an item`() {
+        val milk = createShoppingItem(name = "Milk", purchased = true)
+        repository.save(createShoppingList(items = listOf(milk)))
+
+        mockMvc
+            .perform(post("/shopping/items/{id}/unpurchase", milk.id))
+            .andExpect(status().isOk)
+
+        val storedList = repository.findAll().single()
+        assertFalse(storedList.items.single().purchased)
+    }
+
+    @Test
+    fun `purchase missing shows a toast`() {
+        mockMvc
+            .perform(post("/shopping/items/{id}/purchase", "00000000-0000-0000-0000-000000000000"))
+            .andExpect(header().string("HX-Trigger", containsString("not found")))
+    }
+
+    @Test
+    fun `clears purchased items and keeps pending`() {
+        val milk = createShoppingItem(name = "Milk")
+        val eggs = createShoppingItem(name = "Eggs", purchased = true)
+        repository.save(createShoppingList(items = listOf(milk, eggs)))
+
+        mockMvc
+            .perform(delete("/shopping/purchased"))
+            .andExpect(status().isOk)
+
+        val storedList = repository.findAll().single()
+        val items = storedList.items
+        assertTrue(items.any { it.name.value == "Milk" })
+        assertFalse(items.any { it.name.value == "Eggs" })
+    }
+
+    @Test
+    fun `renames an item`() {
+        val milk = createShoppingItem(name = "Milk")
+        repository.save(createShoppingList(items = listOf(milk)))
+
+        mockMvc
+            .perform(put("/shopping/items/{id}", milk.id).param("name", "Oat milk"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(containsString(">Oat milk<")))
+
+        val storedList = repository.findAll().single()
+        val renamed = storedList.items.single()
+        assertEquals("Oat milk", renamed.name.value)
+    }
+
+    @Test
+    fun `rename blank shows a toast`() {
+        val milk = createShoppingItem(name = "Milk")
+        repository.save(createShoppingList(items = listOf(milk)))
+
+        mockMvc
+            .perform(put("/shopping/items/{id}", milk.id).param("name", "   "))
+            .andExpect(header().string("HX-Trigger", containsString("Name is required")))
+    }
+
+    @Test
+    fun `rename duplicate shows a toast`() {
+        val milk = createShoppingItem(name = "Milk")
+        val eggs = createShoppingItem(name = "Eggs")
+        repository.save(createShoppingList(items = listOf(milk, eggs)))
+
+        mockMvc
+            .perform(put("/shopping/items/{id}", eggs.id).param("name", "milk"))
+            .andExpect(header().string("HX-Trigger", containsString("already exists")))
+    }
+
+    @Test
+    fun `rename missing shows a toast`() {
+        mockMvc
+            .perform(
+                put("/shopping/items/{id}", "00000000-0000-0000-0000-000000000000")
+                    .param("name", "Milk"),
+            ).andExpect(header().string("HX-Trigger", containsString("not found")))
     }
 }

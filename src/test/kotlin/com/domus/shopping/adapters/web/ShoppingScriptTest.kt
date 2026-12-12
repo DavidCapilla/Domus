@@ -32,6 +32,24 @@ class ShoppingScriptTest {
         }
     }
 
+    @Test
+    fun `clear purchased confirms and uses the current sort`() {
+        withShopping(initialSort = "recent") { page ->
+            page.getByXPath<HtmlElement>("//*[@data-action='clear-purchased']").first().click<HtmlPage>()
+
+            assertTrue(calls(page).contains("DELETE /shopping/purchased?sort=recent"))
+        }
+    }
+
+    @Test
+    fun `rename prompts and calls the endpoint`() {
+        withShopping(initialSort = "recent") { page ->
+            page.getByXPath<HtmlElement>("//*[@data-action='rename-shopping-item']").first().click<HtmlPage>()
+
+            assertTrue(calls(page).contains("PUT /shopping/items/item-1?sort=recent&name=New%20name"))
+        }
+    }
+
     private fun calls(page: HtmlPage): List<String> {
         val element = page.getHtmlElementById<HtmlElement>("calls")
         val text = element.textContent.trim()
@@ -55,7 +73,10 @@ class ShoppingScriptTest {
             <div id="shopping-list">
                 <button type="button" data-sort="recent">Recent</button>
                 <button type="button" data-sort="name">A-Z</button>
+                <button type="button" data-action="clear-purchased">Clear purchased</button>
                 <div data-item-id="item-1">
+                    <button type="button" data-action="rename-shopping-item"
+                            data-item-id="item-1" data-item-name="Milk">Edit</button>
                     <button type="button" data-action="delete-shopping-item"
                             data-item-id="item-1" data-item-name="Milk">Delete</button>
                 </div>
@@ -69,7 +90,8 @@ class ShoppingScriptTest {
                 }
             };
             window.domus = {
-                confirmAction: function (options) { if (options.onConfirm) options.onConfirm(); }
+                confirmAction: function (options) { if (options.onConfirm) options.onConfirm(); },
+                promptAction: function (options) { if (options.onConfirm) options.onConfirm('New name'); }
             };
             localStorage.setItem('domus.shopping.sort', '$initialSort');
             </script>
