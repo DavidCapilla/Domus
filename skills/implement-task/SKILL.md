@@ -83,8 +83,13 @@ when all checks exit 0.
 
 - Make the smallest complete change; skip speculative code.
 - Do not hardcode entity ids; resolve or generate them.
-- Prefer duplication over the wrong abstraction; wait for a third use before
-  extracting shared infrastructure.
+- Evolve state in place; move or re-add only when ordering matters, and keep
+  identity.
+- Merge code that must change together; keep duplicates only when the copies
+  evolve separately.
+- Skip cleanups that add complexity for a theoretical gain.
+- Keep fakes and fixtures in a neutral test package.
+- Delete unused parameters, options, and config.
 - Never trade away validation, error handling, security, or accessibility.
 - No secrets or real personal data; all docs, code, and comments in English.
 - Schema changes follow expand-then-contract.

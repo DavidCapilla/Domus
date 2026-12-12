@@ -60,10 +60,18 @@ change with feature code, even when they were written in the same session.
 - **No magic ids or constants.** Do not hardcode entity ids or
   environment-specific values. Resolve them through repositories or application
   services, or generate them; make configurable anything that may vary.
-- **Do not share prematurely.** Two small duplicated helpers are not a shared
-  kernel. Keep infrastructure local to its bounded context until a third use or
-  real churn justifies extraction. Duplication is cheaper than the wrong
-  abstraction; keep any copies equivalent and tested.
+- **Evolve state in place.** Prefer updating a value over remove-and-re-add.
+  Move or re-add only when ordering is the actual requirement, and keep the
+  item's identity.
+- **Duplicate only when the copies evolve separately.** Keep duplicated code
+  when the copies genuinely change independently; if two pieces must change
+  together, merge them. Keep any copies you do keep equivalent and tested.
+- **Clean up for real duplication or future bugs, not for purity.** Skip a fix
+  when it adds complexity for a theoretical gain, such as avoiding a harmless
+  no-op write.
+- **Keep test doubles neutral.** Put fakes and fixtures in the test root or the
+  layer under test, not inside another layer's package.
+- **Delete unused options.** No speculative parameters, options, or config.
 - **Settle design before code.** During grilling and planning, confirm the
   aggregate boundary, persistence representation, and API shape. Stop and ask
   when a required input is missing.
