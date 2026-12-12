@@ -31,22 +31,6 @@
         });
     }
 
-    function moveItem(row, direction) {
-        if (!row) return;
-        var list = row.closest('[data-pending-list]');
-        if (!list) return;
-        if (direction === 'up') {
-            var previous = row.previousElementSibling;
-            if (!previous) return;
-            list.insertBefore(row, previous);
-        } else {
-            var next = row.nextElementSibling;
-            if (!next) return;
-            list.insertBefore(next, row);
-        }
-        sendOrder(list);
-    }
-
     function initManualOrdering() {
         var root = document.getElementById('shopping-list');
         if (!root || root.getAttribute('data-sort') !== 'MANUAL') return;
@@ -105,13 +89,6 @@
                     });
                 }
             });
-            return;
-        }
-
-        var moveUp = event.target.closest('[data-action="move-shopping-item-up"]');
-        var moveDown = event.target.closest('[data-action="move-shopping-item-down"]');
-        if (moveUp || moveDown) {
-            moveItem(event.target.closest('li'), moveUp ? 'up' : 'down');
             return;
         }
 

@@ -427,8 +427,7 @@ class ShoppingWebControllerTest {
             .andExpect(content().string(containsString("data-sort=\"MANUAL\"")))
             .andExpect(content().string(containsString("data-pending-list")))
             .andExpect(content().string(containsString("data-drag-handle")))
-            .andExpect(content().string(containsString("move-shopping-item-up")))
-            .andExpect(content().string(containsString("move-shopping-item-down")))
+            .andExpect(content().string(not(containsString("move-shopping-item"))))
 
         mockMvc
             .perform(get("/shopping/items"))

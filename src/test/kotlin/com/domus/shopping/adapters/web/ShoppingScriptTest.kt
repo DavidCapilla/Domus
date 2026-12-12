@@ -59,11 +59,9 @@ class ShoppingScriptTest {
     }
 
     @Test
-    fun `moving an item down sends the new order`() {
+    fun `ending a drag sends the current order`() {
         withManualOrdering { page ->
-            val buttons =
-                page.getByXPath<HtmlElement>("//li[@data-item-id='item-1']//*[@data-action='move-shopping-item-down']")
-            buttons.first().click<HtmlPage>()
+            page.getHtmlElementById<HtmlElement>("end-drag").click<HtmlPage>()
 
             assertTrue(calls(page).contains("PUT /shopping/items/order?sort=manual"))
             assertTrue(text(page, "last-values").contains("\"order\":\"item-2,item-1\""))
@@ -134,16 +132,11 @@ class ShoppingScriptTest {
             <body>
             <div id="shopping-list" data-sort="MANUAL">
                 <ul id="pending-items" data-pending-list>
-                    <li data-item-id="item-1">
-                        <button type="button" data-action="move-shopping-item-up" data-item-id="item-1">Up</button>
-                        <button type="button" data-action="move-shopping-item-down" data-item-id="item-1">Down</button>
-                    </li>
-                    <li data-item-id="item-2">
-                        <button type="button" data-action="move-shopping-item-up" data-item-id="item-2">Up</button>
-                        <button type="button" data-action="move-shopping-item-down" data-item-id="item-2">Down</button>
-                    </li>
+                    <li data-item-id="item-1">One</li>
+                    <li data-item-id="item-2">Two</li>
                 </ul>
             </div>
+            <button type="button" id="end-drag">end</button>
             <div id="calls"></div>
             <div id="last-values"></div>
             <div id="sortable-created"></div>
@@ -162,8 +155,16 @@ class ShoppingScriptTest {
             };
             window.Sortable = {
                 get: function () { return null; },
-                create: function (element) { document.getElementById('sortable-created').textContent = element.id; }
+                create: function (element, options) {
+                    document.getElementById('sortable-created').textContent = element.id;
+                    window.sortableOptions = options;
+                }
             };
+            document.getElementById('end-drag').addEventListener('click', function () {
+                var list = document.getElementById('pending-items');
+                list.insertBefore(list.children[1], list.children[0]);
+                if (window.sortableOptions && window.sortableOptions.onEnd) window.sortableOptions.onEnd();
+            });
             </script>
             <script>
             $script

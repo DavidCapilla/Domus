@@ -34,15 +34,6 @@
                 th:text="${item.categoryLabel}" selected="selected"></option>
     </select>
 
-    <span th:if="${!item.purchased and sort.name() == 'MANUAL'}" class="flex flex-col shrink-0">
-        <button type="button" data-action="move-shopping-item-up"
-                th:attr="data-item-id=${item.id},aria-label=|Move ${item.name} up|"
-                class="px-1 leading-none text-gray-500 hover:text-gray-800">&#9650;</button>
-        <button type="button" data-action="move-shopping-item-down"
-                th:attr="data-item-id=${item.id},aria-label=|Move ${item.name} down|"
-                class="px-1 leading-none text-gray-500 hover:text-gray-800">&#9660;</button>
-    </span>
-
     <button th:unless="${item.purchased}" type="button" data-action="rename-shopping-item"
             th:attr="data-item-id=${item.id},data-item-name=${item.name},aria-label=|Rename ${item.name}|"
             class="px-2 py-1 text-sm text-blue-600 rounded hover:bg-blue-50">Edit</button>
