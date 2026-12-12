@@ -1,7 +1,9 @@
 package com.domus.shopping.application
 
+import com.domus.shopping.FakeShoppingCategories
 import com.domus.shopping.FakeShoppingListRepository
 import com.domus.shopping.core.ShoppingItemAlreadyExistsException
+import com.domus.shopping.core.UnknownShoppingCategoryException
 import com.domus.shopping.createShoppingItem
 import com.domus.shopping.createShoppingList
 import org.assertj.core.api.Assertions.assertThat
@@ -11,7 +13,7 @@ import org.junit.jupiter.api.Test
 
 class AddShoppingItemUseCaseTest {
     private val repository = FakeShoppingListRepository()
-    private val useCase = AddShoppingItemUseCase(repository, CurrentShoppingList(repository))
+    private val useCase = AddShoppingItemUseCase(repository, CurrentShoppingList(repository), FakeShoppingCategories)
 
     @BeforeEach
     fun setUp() {
@@ -66,5 +68,18 @@ class AddShoppingItemUseCaseTest {
     @Test
     fun `rejects a line break in the name`() {
         assertThatThrownBy { useCase.add("Milk\nEggs") }.isInstanceOf(IllegalArgumentException::class.java)
+    }
+
+    @Test
+    fun `adds an item with a known category`() {
+        val list = useCase.add("Milk", FakeShoppingCategories.dairy.id)
+
+        assertThat(list.items.single().categoryId).isEqualTo("dairy")
+    }
+
+    @Test
+    fun `rejects an unknown category`() {
+        assertThatThrownBy { useCase.add("Milk", "nope") }
+            .isInstanceOf(UnknownShoppingCategoryException::class.java)
     }
 }

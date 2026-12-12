@@ -42,15 +42,30 @@ class ShoppingWebIntegrationTest {
 
     @Test
     fun `purchases unpurchases renames and clears through the web endpoints`() {
-        mockMvc.perform(post("/shopping/items").param("name", "Milk")).andExpect(status().isOk)
+        mockMvc
+            .perform(
+                post("/shopping/items")
+                    .param("name", "Milk")
+                    .param("categoryId", "dairy"),
+            ).andExpect(status().isOk)
 
         val storedList = repository.findAll().single()
         val item = storedList.items.single()
+        assertThat(item.categoryId).isEqualTo("dairy")
 
         mockMvc
             .perform(put("/shopping/items/{id}", item.id).param("name", "Oat milk"))
             .andExpect(status().isOk)
             .andExpect(content().string(containsString(">Oat milk<")))
+
+        mockMvc
+            .perform(
+                put("/shopping/items/{id}/category", item.id)
+                    .param("categoryId", "produce"),
+            ).andExpect(status().isOk)
+        val categorizedList = repository.findAll().single()
+        val categorizedItem = categorizedList.items.single()
+        assertThat(categorizedItem.categoryId).isEqualTo("produce")
 
         mockMvc.perform(post("/shopping/items/{id}/purchase", item.id)).andExpect(status().isOk)
         val purchasedList = repository.findAll().single()
@@ -62,6 +77,7 @@ class ShoppingWebIntegrationTest {
             .andExpect(status().isOk)
             .andExpect(content().string(containsString("Purchased")))
             .andExpect(content().string(containsString("Oat milk")))
+            .andExpect(content().string(containsString("Produce")))
 
         mockMvc.perform(post("/shopping/items/{id}/unpurchase", item.id)).andExpect(status().isOk)
         val unpurchasedList = repository.findAll().single()

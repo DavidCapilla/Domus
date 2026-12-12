@@ -3,15 +3,20 @@
 <body>
 <div id="shopping-list" th:fragment="shopping-list">
     <form th:attr="hx-post=@{/shopping/items}" hx-target="#shopping-list" hx-swap="outerHTML"
-          class="flex gap-2 mb-4">
+          class="flex flex-wrap gap-2 mb-4">
         <input type="hidden" name="sort" th:value="${sort.name()}"/>
         <input type="text" name="name" placeholder="Add an item" required
                aria-label="New shopping item"
-               class="flex-1 p-2 border rounded"/>
+               class="flex-1 min-w-[8rem] p-2 border rounded"/>
+        <select name="categoryId" aria-label="Category for the new item" class="p-2 border rounded text-sm">
+            <option value="">No category</option>
+            <option th:each="c : ${categories}" th:value="${c.id}"
+                    th:text="|${c.emoji != null ? c.emoji + ' ' : ''}${c.displayName}|"></option>
+        </select>
         <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Add</button>
     </form>
 
-    <div role="group" aria-label="Sort items" class="flex gap-2 mb-4">
+    <div role="group" aria-label="Sort items" class="flex flex-wrap gap-2 mb-4">
         <button type="button" data-sort="recent"
                 th:attr="hx-get=@{/shopping/items?sort=recent}" hx-target="#shopping-list" hx-swap="outerHTML"
                 th:classappend="${sort.name() == 'RECENT'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
@@ -20,29 +25,41 @@
                 th:attr="hx-get=@{/shopping/items?sort=name}" hx-target="#shopping-list" hx-swap="outerHTML"
                 th:classappend="${sort.name() == 'NAME'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
                 class="px-3 py-1 rounded-full border text-sm">A–Z</button>
+        <button type="button" data-sort="category"
+                th:attr="hx-get=@{/shopping/items?sort=category}" hx-target="#shopping-list" hx-swap="outerHTML"
+                th:classappend="${sort.name() == 'CATEGORY'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
+                class="px-3 py-1 rounded-full border text-sm">Category</button>
     </div>
 
-    <div th:if="${pending.isEmpty()}" class="text-gray-500 italic py-2">Nothing to buy</div>
+    <div th:if="${#lists.isEmpty(pendingGroups)}" class="text-gray-500 italic py-2">Nothing to buy</div>
 
-    <ul th:if="${!pending.isEmpty()}" class="divide-y divide-gray-200">
-        <li th:each="item : ${pending}">
-            <div th:replace="~{shopping/item :: shopping-item(item=${item}, sort=${sort})}"></div>
-        </li>
-    </ul>
+    <th:block th:each="group : ${pendingGroups}">
+        <h3 th:if="${group.label != null}" class="text-sm font-semibold text-gray-600 mt-4 mb-1"
+            th:text="|${group.emoji != null ? group.emoji + ' ' : ''}${group.label}|"></h3>
+        <ul class="divide-y divide-gray-200">
+            <li th:each="item : ${group.items}">
+                <div th:replace="~{shopping/item :: shopping-item(item=${item}, sort=${sort}, categories=${categories})}"></div>
+            </li>
+        </ul>
+    </th:block>
 
     <section class="mt-8">
         <div class="flex items-center justify-between mb-2">
             <h2 class="text-lg font-semibold">Purchased</h2>
             <button type="button" data-action="clear-purchased"
-                    th:if="${!purchased.isEmpty()}"
+                    th:if="${!#lists.isEmpty(purchasedGroups)}"
                     class="px-3 py-1 text-sm border border-red-300 text-red-600 rounded hover:bg-red-50">Clear purchased</button>
         </div>
-        <div th:if="${purchased.isEmpty()}" class="text-gray-500 italic py-2">Nothing purchased yet</div>
-        <ul th:if="${!purchased.isEmpty()}" class="divide-y divide-gray-200">
-            <li th:each="item : ${purchased}">
-                <div th:replace="~{shopping/item :: shopping-item(item=${item}, sort=${sort})}"></div>
-            </li>
-        </ul>
+        <div th:if="${#lists.isEmpty(purchasedGroups)}" class="text-gray-500 italic py-2">Nothing purchased yet</div>
+        <th:block th:each="group : ${purchasedGroups}">
+            <h3 th:if="${group.label != null}" class="text-sm font-semibold text-gray-600 mt-4 mb-1"
+                th:text="|${group.emoji != null ? group.emoji + ' ' : ''}${group.label}|"></h3>
+            <ul class="divide-y divide-gray-200">
+                <li th:each="item : ${group.items}">
+                    <div th:replace="~{shopping/item :: shopping-item(item=${item}, sort=${sort}, categories=${categories})}"></div>
+                </li>
+            </ul>
+        </th:block>
     </section>
 </div>
 </body>

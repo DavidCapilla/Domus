@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<div th:fragment="shopping-item(item, sort)" class="flex items-center gap-3 py-2"
+<div th:fragment="shopping-item(item, sort, categories)" class="flex flex-wrap items-center gap-2 py-2"
      th:attr="data-item-id=${item.id}">
     <input th:unless="${item.purchased}" type="checkbox"
            th:attr="hx-post=@{/shopping/items/{id}/purchase(id=${item.id},sort=${sort.name()})},aria-label=|Mark ${item.name} as bought|"
@@ -15,6 +15,22 @@
     <span class="flex-1 break-words"
           th:classappend="${item.purchased} ? 'line-through text-gray-500' : ''"
           th:text="${item.name}">Milk</span>
+
+    <span th:if="${item.purchased and item.categoryId != null and sort.name() != 'CATEGORY'}"
+          class="text-xs text-gray-500"
+          th:text="|${item.categoryEmoji != null ? item.categoryEmoji + ' ' : ''}${item.categoryLabel}|">category</span>
+
+    <select th:unless="${item.purchased}" name="categoryId"
+            th:attr="hx-put=@{/shopping/items/{id}/category(id=${item.id},sort=${sort.name()})},aria-label=|Category for ${item.name}|"
+            hx-trigger="change" hx-target="#shopping-list" hx-swap="outerHTML"
+            class="p-1 border rounded text-sm">
+        <option value="" th:selected="${item.categoryId == null}">No category</option>
+        <option th:each="c : ${categories}" th:value="${c.id}"
+                th:text="|${c.emoji != null ? c.emoji + ' ' : ''}${c.displayName}|"
+                th:selected="${item.categoryId == c.id}"></option>
+        <option th:if="${!item.categoryKnown}" th:value="${item.categoryId}"
+                th:text="${item.categoryLabel}" selected="selected"></option>
+    </select>
 
     <button th:unless="${item.purchased}" type="button" data-action="rename-shopping-item"
             th:attr="data-item-id=${item.id},data-item-name=${item.name},aria-label=|Rename ${item.name}|"

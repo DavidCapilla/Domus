@@ -1,5 +1,6 @@
 package com.domus.shopping.adapters.web
 
+import com.domus.shopping.adapters.web.dto.ShoppingCategoryRequest
 import com.domus.shopping.adapters.web.dto.ShoppingItemRequest
 import com.domus.shopping.adapters.web.dto.ShoppingItemResponse
 import com.domus.shopping.application.AddShoppingItemUseCase
@@ -7,11 +8,13 @@ import com.domus.shopping.application.ClearPurchasedItemsUseCase
 import com.domus.shopping.application.DeleteShoppingItemUseCase
 import com.domus.shopping.application.GetShoppingListUseCase
 import com.domus.shopping.application.RenameShoppingItemUseCase
+import com.domus.shopping.application.SetShoppingItemCategoryUseCase
 import com.domus.shopping.application.SetShoppingItemPurchasedUseCase
 import com.domus.shopping.application.ShoppingSort
 import com.domus.shopping.application.ordered
 import com.domus.shopping.core.ShoppingItemAlreadyExistsException
 import com.domus.shopping.core.ShoppingItemNotFoundException
+import com.domus.shopping.core.UnknownShoppingCategoryException
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -37,6 +40,8 @@ class ShoppingController(
     private val setShoppingItemPurchasedUseCase: SetShoppingItemPurchasedUseCase,
     private val clearPurchasedItemsUseCase: ClearPurchasedItemsUseCase,
     private val renameShoppingItemUseCase: RenameShoppingItemUseCase,
+    private val setShoppingItemCategoryUseCase: SetShoppingItemCategoryUseCase,
+    private val shoppingCategories: ShoppingCategoriesView,
 ) {
     @GetMapping
     fun getItems(
@@ -46,7 +51,7 @@ class ShoppingController(
         val list = getShoppingListUseCase.get() ?: return emptyList()
         return list.items
             .ordered(ordering)
-            .map { ShoppingItemResponse.fromDomain(it, list.id) }
+            .map { ShoppingItemResponse.fromDomain(it, list.id, shoppingCategories) }
     }
 
     @PostMapping
@@ -54,8 +59,8 @@ class ShoppingController(
     fun addItem(
         @Valid @RequestBody request: ShoppingItemRequest,
     ): ShoppingItemResponse {
-        val list = addShoppingItemUseCase.add(request.name)
-        return ShoppingItemResponse.fromDomain(list.items.last(), list.id)
+        val list = addShoppingItemUseCase.add(request.name, request.categoryId)
+        return ShoppingItemResponse.fromDomain(list.items.last(), list.id, shoppingCategories)
     }
 
     @PostMapping("/{id}/purchase")
@@ -63,7 +68,7 @@ class ShoppingController(
         @PathVariable id: UUID,
     ): ShoppingItemResponse {
         val list = setShoppingItemPurchasedUseCase.setPurchased(id, purchased = true)
-        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id)
+        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id, shoppingCategories)
     }
 
     @PostMapping("/{id}/unpurchase")
@@ -71,7 +76,7 @@ class ShoppingController(
         @PathVariable id: UUID,
     ): ShoppingItemResponse {
         val list = setShoppingItemPurchasedUseCase.setPurchased(id, purchased = false)
-        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id)
+        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id, shoppingCategories)
     }
 
     @PutMapping("/{id}")
@@ -80,7 +85,16 @@ class ShoppingController(
         @Valid @RequestBody request: ShoppingItemRequest,
     ): ShoppingItemResponse {
         val list = renameShoppingItemUseCase.rename(id, request.name)
-        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id)
+        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id, shoppingCategories)
+    }
+
+    @PutMapping("/{id}/category")
+    fun setCategory(
+        @PathVariable id: UUID,
+        @RequestBody request: ShoppingCategoryRequest,
+    ): ShoppingItemResponse {
+        val list = setShoppingItemCategoryUseCase.setCategory(id, request.categoryId)
+        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id, shoppingCategories)
     }
 
     @DeleteMapping("/purchased")
@@ -100,6 +114,10 @@ class ShoppingController(
 
     @ExceptionHandler(ShoppingItemNotFoundException::class)
     fun handleNotFound(): ResponseEntity<String> = ResponseEntity("Shopping item not found", HttpStatus.NOT_FOUND)
+
+    @ExceptionHandler(UnknownShoppingCategoryException::class)
+    fun handleUnknownCategory(exception: UnknownShoppingCategoryException): ResponseEntity<String> =
+        ResponseEntity("Unknown category: ${exception.categoryId}", HttpStatus.BAD_REQUEST)
 
     @ExceptionHandler(IllegalArgumentException::class)
     fun handleInvalidArgument(exception: IllegalArgumentException): ResponseEntity<String> =

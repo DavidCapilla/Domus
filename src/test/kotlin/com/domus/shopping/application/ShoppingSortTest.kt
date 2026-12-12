@@ -10,6 +10,7 @@ class ShoppingSortTest {
     fun `from maps query values`() {
         assertThat(ShoppingSort.from(null)).isEqualTo(ShoppingSort.RECENT)
         assertThat(ShoppingSort.from("name")).isEqualTo(ShoppingSort.NAME)
+        assertThat(ShoppingSort.from("category")).isEqualTo(ShoppingSort.CATEGORY)
         assertThatThrownBy { ShoppingSort.from("bogus") }.isInstanceOf(IllegalArgumentException::class.java)
     }
 
@@ -25,5 +26,19 @@ class ShoppingSortTest {
         val items = listOf(createShoppingItem(name = "banana"), createShoppingItem(name = "Apple"))
 
         assertThat(items.ordered(ShoppingSort.NAME).map { it.name.value }).containsExactly("Apple", "banana")
+    }
+
+    @Test
+    fun `category orders by category then name with ungrouped last`() {
+        val items =
+            listOf(
+                createShoppingItem(name = "Bread"),
+                createShoppingItem(name = "Avocado", categoryId = "produce"),
+                createShoppingItem(name = "Milk", categoryId = "dairy"),
+                createShoppingItem(name = "Apple", categoryId = "produce"),
+            )
+
+        assertThat(items.ordered(ShoppingSort.CATEGORY).map { it.name.value })
+            .containsExactly("Milk", "Apple", "Avocado", "Bread")
     }
 }

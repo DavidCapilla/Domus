@@ -147,4 +147,37 @@ class ShoppingListTest {
         assertThatThrownBy { list.renameItem(UUID.randomUUID(), ShoppingItemName.of("Milk")) }
             .isInstanceOf(ShoppingItemNotFoundException::class.java)
     }
+
+    @Test
+    fun `adds an item with a category`() {
+        val updated = list.addItem(ShoppingItemName.of("Milk"), categoryId = "dairy")
+
+        assertThat(updated.items.single().categoryId).isEqualTo("dairy")
+    }
+
+    @Test
+    fun `sets and clears a category`() {
+        val item = createShoppingItem(name = "Milk")
+        val categorized = list.copy(items = listOf(item)).setCategory(item.id, "dairy")
+
+        assertThat(categorized.items.single().categoryId).isEqualTo("dairy")
+
+        val cleared = categorized.setCategory(item.id, null)
+        assertThat(cleared.items.single().categoryId).isNull()
+    }
+
+    @Test
+    fun `setting a category on a missing item fails`() {
+        assertThatThrownBy { list.setCategory(UUID.randomUUID(), "dairy") }
+            .isInstanceOf(ShoppingItemNotFoundException::class.java)
+    }
+
+    @Test
+    fun `reactivating a purchased item keeps its category`() {
+        val purchased = createShoppingItem(name = "Milk", purchased = true, categoryId = "dairy")
+
+        val updated = list.copy(items = listOf(purchased)).addItem(ShoppingItemName.of("milk"))
+
+        assertThat(updated.items.single().categoryId).isEqualTo("dairy")
+    }
 }

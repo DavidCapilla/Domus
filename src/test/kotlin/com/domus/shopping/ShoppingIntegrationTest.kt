@@ -154,4 +154,41 @@ class ShoppingIntegrationTest {
         assertThat(response.body!!.name).isEqualTo("Oat milk")
         assertThat(items().single().name).isEqualTo("Oat milk")
     }
+
+    @Test
+    fun `sets a category and returns it resolved`() {
+        add("Milk")
+        val milk = items().single()
+
+        val response =
+            restTemplate.exchange(
+                "/api/shopping/{id}/category",
+                HttpMethod.PUT,
+                HttpEntity("""{"categoryId":"dairy"}""", jsonHeaders()),
+                ShoppingItemResponse::class.java,
+                milk.id,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.category!!.id).isEqualTo("dairy")
+        assertThat(response.body!!.category!!.name).isEqualTo("Dairy")
+        assertThat(items().single().category!!.id).isEqualTo("dairy")
+    }
+
+    @Test
+    fun `rejects an unknown category`() {
+        add("Milk")
+        val milk = items().single()
+
+        val response =
+            restTemplate.exchange(
+                "/api/shopping/{id}/category",
+                HttpMethod.PUT,
+                HttpEntity("""{"categoryId":"nope"}""", jsonHeaders()),
+                String::class.java,
+                milk.id,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+    }
 }

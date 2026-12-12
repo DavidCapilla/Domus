@@ -1,5 +1,6 @@
 package com.domus.shopping.adapters.web
 
+import com.domus.shopping.FakeShoppingCategories
 import com.domus.shopping.FakeShoppingListRepository
 import com.domus.shopping.application.AddShoppingItemUseCase
 import com.domus.shopping.application.ClearPurchasedItemsUseCase
@@ -7,7 +8,9 @@ import com.domus.shopping.application.CurrentShoppingList
 import com.domus.shopping.application.DeleteShoppingItemUseCase
 import com.domus.shopping.application.GetShoppingListUseCase
 import com.domus.shopping.application.RenameShoppingItemUseCase
+import com.domus.shopping.application.SetShoppingItemCategoryUseCase
 import com.domus.shopping.application.SetShoppingItemPurchasedUseCase
+import com.domus.shopping.core.ShoppingCategories
 import com.domus.shopping.core.ShoppingListRepository
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
@@ -16,6 +19,12 @@ import org.springframework.context.annotation.Bean
 class ShoppingControllerTestConfig {
     @Bean
     fun shoppingListRepository(): ShoppingListRepository = FakeShoppingListRepository()
+
+    @Bean
+    fun shoppingCategories(): ShoppingCategories = FakeShoppingCategories
+
+    @Bean
+    fun shoppingCategoriesView(): ShoppingCategoriesView = FakeShoppingCategoriesView()
 
     @Bean
     fun currentShoppingList(repository: ShoppingListRepository): CurrentShoppingList = CurrentShoppingList(repository)
@@ -27,7 +36,8 @@ class ShoppingControllerTestConfig {
     fun addShoppingItemUseCase(
         repository: ShoppingListRepository,
         currentList: CurrentShoppingList,
-    ): AddShoppingItemUseCase = AddShoppingItemUseCase(repository, currentList)
+        shoppingCategories: ShoppingCategories,
+    ): AddShoppingItemUseCase = AddShoppingItemUseCase(repository, currentList, shoppingCategories)
 
     @Bean
     fun deleteShoppingItemUseCase(
@@ -40,6 +50,13 @@ class ShoppingControllerTestConfig {
         repository: ShoppingListRepository,
         currentList: CurrentShoppingList,
     ): SetShoppingItemPurchasedUseCase = SetShoppingItemPurchasedUseCase(repository, currentList)
+
+    @Bean
+    fun setShoppingItemCategoryUseCase(
+        repository: ShoppingListRepository,
+        currentList: CurrentShoppingList,
+        shoppingCategories: ShoppingCategories,
+    ): SetShoppingItemCategoryUseCase = SetShoppingItemCategoryUseCase(repository, currentList, shoppingCategories)
 
     @Bean
     fun clearPurchasedItemsUseCase(
