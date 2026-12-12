@@ -63,8 +63,10 @@ Ad-hoc notes and memory do not survive between people or devices.
 - **FR-2 List.** List items with their state. Pending items and purchased items
   are shown in separate sections; pending items come first.
 - **FR-3 Sorting.** Pending items sort by **Recent** (newest-added first,
-  default) or by **Name** (A–Z, case-insensitive). The chosen sort is a
-  presentation preference kept in the browser, not persisted server-side.
+  default), **Name** (A–Z, case-insensitive), **Category** (configuration order,
+  A–Z inside a group), or **Manual** (the saved position, unpositioned items
+  last). The chosen sort is a presentation preference kept in the browser, not
+  persisted server-side.
 - **FR-4 Mark purchased.** Mark a pending item as purchased; it moves to the
   purchased section. Un-purchase it to move it back to pending, undoing a
   mistap.
@@ -82,8 +84,11 @@ Ad-hoc notes and memory do not survive between people or devices.
   ungrouped. Items can be shown grouped by category and sorted by category, in
   configuration order. A stored id that is no longer configured keeps working and
   is shown with the id as its fallback label.
-- **FR-9 Manual order.** Members can reorder pending items by hand; the order is
-  persisted and used when sorting by manual order.
+- **FR-9 Manual order.** Members can reorder pending items by hand. Each item
+  carries an optional `position`; a **Manual** sort orders pending items by
+  position with unpositioned items last, then by name. The order persists across
+  restarts and is renumbered on each reorder. Purchased items keep their position
+  but are not dragged.
 - **FR-10 One default list in v1.** A **Shopping list** is an aggregate that owns
   its items. The application resolves the current list and, if none exists,
   creates one with a generated id and the default name `Shopping`. There is no
@@ -165,7 +170,8 @@ the JSON document and read with defaults, so existing documents stay valid.
 - [ ] An item can be renamed under the same name rules.
 - [ ] An item can carry one configured category, or none; items group and sort by
       category, and an unconfigured stored id falls back to its raw label.
-- [ ] Pending items can be manually reordered and the order persists.
+- [ ] Pending items can be reordered by drag or move buttons, and the Manual sort
+      reflects the saved order across restarts.
 - [ ] `/shopping` is a mobile-first page reachable from a shared top navigation;
       the chores dashboard remains at `/`.
 - [ ] Each list persists as one JSON document and survives a restart.
@@ -179,9 +185,6 @@ the JSON document and read with defaults, so existing documents stay valid.
   migration because list identity is already stored.
 - Category ids are stable configuration keys. Removing an id leaves existing
   items pointing at it; they are shown with the raw id as a fallback label.
-- Whether manual ordering needs an explicit `position` field or can reuse item
-  order is decided in the manual-order slice; either way it follows
-  expand-then-contract.
 - Multi-device synchronization later needs a version and merge strategy on the
   aggregate; it is out of scope here.
 
