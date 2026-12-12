@@ -8,6 +8,7 @@ import com.domus.shopping.application.CurrentShoppingList
 import com.domus.shopping.application.DeleteShoppingItemUseCase
 import com.domus.shopping.application.GetShoppingListUseCase
 import com.domus.shopping.application.RenameShoppingItemUseCase
+import com.domus.shopping.application.ReorderShoppingItemsUseCase
 import com.domus.shopping.application.SetShoppingItemCategoryUseCase
 import com.domus.shopping.application.SetShoppingItemPurchasedUseCase
 import com.domus.shopping.core.ShoppingCategories
@@ -69,4 +70,10 @@ class ShoppingControllerTestConfig {
         repository: ShoppingListRepository,
         currentList: CurrentShoppingList,
     ): RenameShoppingItemUseCase = RenameShoppingItemUseCase(repository, currentList)
+
+    @Bean
+    fun reorderShoppingItemsUseCase(
+        repository: ShoppingListRepository,
+        currentList: CurrentShoppingList,
+    ): ReorderShoppingItemsUseCase = ReorderShoppingItemsUseCase(repository, currentList)
 }

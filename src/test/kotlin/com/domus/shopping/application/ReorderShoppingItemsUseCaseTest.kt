@@ -1,0 +1,53 @@
+package com.domus.shopping.application
+
+import com.domus.shopping.FakeShoppingListRepository
+import com.domus.shopping.core.ShoppingItemNotFoundException
+import com.domus.shopping.createShoppingItem
+import com.domus.shopping.createShoppingList
+import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import java.util.UUID
+
+class ReorderShoppingItemsUseCaseTest {
+    private val repository = FakeShoppingListRepository()
+    private val useCase = ReorderShoppingItemsUseCase(repository, CurrentShoppingList(repository))
+
+    @BeforeEach
+    fun setUp() {
+        repository.clear()
+    }
+
+    @Test
+    fun `reorders and persists positions`() {
+        val a = createShoppingItem(name = "A")
+        val b = createShoppingItem(name = "B")
+        repository.save(createShoppingList(items = listOf(a, b)))
+
+        val list = useCase.reorder(listOf(b.id, a.id))
+
+        val byName = list.items.associateBy { it.name.value }
+        assertThat(byName["A"]!!.position).isEqualTo(1)
+        assertThat(byName["B"]!!.position).isEqualTo(0)
+
+        val storedList = repository.findAll().single()
+        val stored = storedList.items.associateBy { it.name.value }
+        assertThat(stored["B"]!!.position).isEqualTo(0)
+    }
+
+    @Test
+    fun `fails when the list does not exist`() {
+        assertThatThrownBy { useCase.reorder(listOf(UUID.randomUUID())) }
+            .isInstanceOf(ShoppingItemNotFoundException::class.java)
+    }
+
+    @Test
+    fun `fails for an unknown item`() {
+        val a = createShoppingItem(name = "A")
+        repository.save(createShoppingList(items = listOf(a)))
+
+        assertThatThrownBy { useCase.reorder(listOf(a.id, UUID.randomUUID())) }
+            .isInstanceOf(ShoppingItemNotFoundException::class.java)
+    }
+}

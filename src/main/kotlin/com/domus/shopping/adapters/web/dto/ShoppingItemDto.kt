@@ -15,6 +15,10 @@ data class ShoppingCategoryRequest(
     val categoryId: String? = null,
 )
 
+data class ReorderShoppingItemsRequest(
+    val itemIds: List<UUID> = emptyList(),
+)
+
 data class ShoppingCategoryResponse(
     val id: String,
     val name: String,
@@ -27,6 +31,7 @@ data class ShoppingItemResponse(
     val listId: String,
     val purchased: Boolean,
     val category: ShoppingCategoryResponse?,
+    val position: Int?,
 ) {
     companion object {
         fun fromDomain(
@@ -41,6 +46,7 @@ data class ShoppingItemResponse(
                 listId = listId.toString(),
                 purchased = item.purchased,
                 category = category,
+                position = item.position,
             )
         }
 

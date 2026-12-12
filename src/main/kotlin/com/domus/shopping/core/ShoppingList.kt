@@ -32,6 +32,24 @@ data class ShoppingList(
         return copy(items = items.map { if (it.id == itemId) it.copy(categoryId = categoryId) else it })
     }
 
+    fun reorderPending(itemIds: List<UUID>): ShoppingList {
+        val knownIds = items.map { it.id }.toSet()
+        val unknown = itemIds.firstOrNull { it !in knownIds }
+        if (unknown != null) {
+            throw ShoppingItemNotFoundException(unknown)
+        }
+        val pendingIds = items.filterNot { it.purchased }.map { it.id }.toSet()
+        val ordered = itemIds.filter { it in pendingIds }.distinct()
+        val positions = ordered.withIndex().associate { (index, id) -> id to index }
+        return copy(
+            items =
+                items.map { item ->
+                    val position = positions[item.id]
+                    if (position == null) item else item.copy(position = position)
+                },
+        )
+    }
+
     fun removeItem(itemId: UUID): ShoppingList {
         if (items.none { it.id == itemId }) {
             throw ShoppingItemNotFoundException(itemId)

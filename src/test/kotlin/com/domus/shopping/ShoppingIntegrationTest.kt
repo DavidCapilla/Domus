@@ -191,4 +191,24 @@ class ShoppingIntegrationTest {
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
     }
+
+    @Test
+    fun `reorders items and exposes the manual order`() {
+        add("Milk")
+        add("Eggs")
+        val milk = items().first { it.name == "Milk" }
+        val eggs = items().first { it.name == "Eggs" }
+
+        val response =
+            restTemplate.exchange(
+                "/api/shopping/order",
+                HttpMethod.PUT,
+                HttpEntity("""{"itemIds":["${eggs.id}","${milk.id}"]}""", jsonHeaders()),
+                Array<ShoppingItemResponse>::class.java,
+            )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response.body!!.map { it.name }).containsExactly("Eggs", "Milk")
+        assertThat(items("manual").map { it.name }).containsExactly("Eggs", "Milk")
+    }
 }
