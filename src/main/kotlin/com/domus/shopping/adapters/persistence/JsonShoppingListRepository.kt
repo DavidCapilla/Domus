@@ -44,6 +44,9 @@ class JsonShoppingListRepository(
         writeAtomically(fileFor(list.id), json)
     }
 
+    @Synchronized
+    override fun delete(id: UUID): Boolean = Files.deleteIfExists(fileFor(id))
+
     private fun fileFor(id: UUID): Path = directory.resolve("$id$JSON_SUFFIX")
 
     private fun read(file: Path): ShoppingList {
