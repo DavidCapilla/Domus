@@ -54,6 +54,30 @@ class ChoreWebControllerTest {
         }
 
         @Test
+        fun `renders the shared navigation`() {
+            mockMvc
+                .perform(get("/"))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("aria-label=\"Primary\"")))
+                .andExpect(content().string(containsString("aria-current=\"page\"")))
+                .andExpect(content().string(containsString("href=\"/shopping\"")))
+        }
+
+        @Test
+        fun `serves local assets only`() {
+            mockMvc
+                .perform(get("/"))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("/css/app.css")))
+                .andExpect(content().string(containsString("/vendor/htmx.min.js")))
+                .andExpect(content().string(containsString("/vendor/sweetalert2.all.min.js")))
+                .andExpect(content().string(containsString("/js/app.js")))
+                .andExpect(content().string(not(containsString("cdn."))))
+                .andExpect(content().string(not(containsString("unpkg.com"))))
+                .andExpect(content().string(not(containsString("jsdelivr"))))
+        }
+
+        @Test
         fun `renders modal with form fields`() {
             mockMvc
                 .perform(get("/"))

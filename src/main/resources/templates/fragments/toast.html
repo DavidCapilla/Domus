@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="toast" id="toast"
+     class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-red-600 text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 text-sm max-w-md w-full opacity-0">
+    <span id="toast-message" class="flex-1"></span>
+    <button type="button" data-action="dismiss-toast"
+            class="text-white/80 hover:text-white text-lg leading-none shrink-0">&times;</button>
+</div>
+</body>
+</html>

@@ -1,16 +1,14 @@
 function confirmDelete(btn) {
     var choreId = btn.dataset.choreId;
     var choreName = btn.dataset.choreName;
-    Swal.fire({
+    domus.confirmAction({
         title: 'Delete chore?',
         text: 'Delete "' + choreName + '"?',
         icon: 'warning',
-        showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it'
-    }).then(function (result) {
-        if (result.isConfirmed) {
+        confirmButtonText: 'Yes, delete it',
+        onConfirm: function () {
             htmx.ajax('DELETE', '/chores/' + choreId, {
                 target: '#chore-list',
                 swap: 'outerHTML'
@@ -22,16 +20,14 @@ function confirmDelete(btn) {
 function confirmComplete(btn) {
     var choreId = btn.dataset.choreId;
     var choreName = btn.dataset.choreName;
-    Swal.fire({
+    domus.confirmAction({
         title: 'Complete chore?',
         text: 'Mark "' + choreName + '" as done?',
         icon: 'question',
-        showCancelButton: true,
         confirmButtonColor: '#16a34a',
         cancelButtonColor: '#6b7280',
-        confirmButtonText: 'Yes, complete it'
-    }).then(function (result) {
-        if (result.isConfirmed) {
+        confirmButtonText: 'Yes, complete it',
+        onConfirm: function () {
             htmx.ajax('POST', '/chores/' + choreId + '/complete', {
                 target: '#chore-list',
                 swap: 'outerHTML'
@@ -90,34 +86,9 @@ function closeDetailModal() {
     document.getElementById('detail-chore-modal').classList.add('hidden');
 }
 
-var toastTimer = null;
-
-function showToast(message) {
-    var toast = document.getElementById('toast');
-    var msg = document.getElementById('toast-message');
-    if (!toast || !msg) return;
-    msg.textContent = message;
-    toast.classList.remove('hidden');
-    setTimeout(function () { toast.classList.add('opacity-100'); }, 10);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(dismissToast, 5000);
-}
-
-function dismissToast() {
-    var toast = document.getElementById('toast');
-    if (!toast) return;
-    toast.classList.remove('opacity-100');
-    setTimeout(function () { toast.classList.add('hidden'); }, 300);
-    clearTimeout(toastTimer);
-}
-
 document.addEventListener('click', function (e) {
     var addModal = document.getElementById('add-chore-modal');
     if (e.target === addModal) closeModal();
-});
-
-document.addEventListener('showToast', function (e) {
-    showToast(e.detail.value);
 });
 
 function setupSwipeReveal() {
