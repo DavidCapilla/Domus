@@ -17,6 +17,34 @@
         }
     }
 
+    function sendOrder(list) {
+        var ids = [];
+        var rows = list.children;
+        for (var i = 0; i < rows.length; i++) {
+            var id = rows[i].getAttribute('data-item-id');
+            if (id) ids.push(id);
+        }
+        htmx.ajax('PUT', '/shopping/items/order?sort=manual', {
+            values: { order: ids.join(',') },
+            target: '#shopping-list',
+            swap: 'outerHTML'
+        });
+    }
+
+    function initManualOrdering() {
+        var root = document.getElementById('shopping-list');
+        if (!root || root.getAttribute('data-sort') !== 'MANUAL') return;
+        var list = root.querySelector('[data-pending-list]');
+        if (!list || typeof Sortable === 'undefined' || Sortable.get(list)) return;
+        Sortable.create(list, {
+            handle: '[data-drag-handle]',
+            animation: 150,
+            delay: 150,
+            delayOnTouchOnly: true,
+            onEnd: function () { sendOrder(list); }
+        });
+    }
+
     document.addEventListener('click', function (event) {
         var deleteButton = event.target.closest('[data-action="delete-shopping-item"]');
         if (deleteButton) {
@@ -98,5 +126,9 @@
         });
     }
 
-    document.addEventListener('DOMContentLoaded', applyStoredSort);
+    document.addEventListener('DOMContentLoaded', function () {
+        applyStoredSort();
+        initManualOrdering();
+    });
+    document.addEventListener('htmx:afterSwap', initManualOrdering);
 })();

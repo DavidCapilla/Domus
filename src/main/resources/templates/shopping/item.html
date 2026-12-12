@@ -3,6 +3,8 @@
 <body>
 <div th:fragment="shopping-item(item, sort, categories)" class="flex flex-wrap items-center gap-2 py-2"
      th:attr="data-item-id=${item.id}">
+    <span th:if="${!item.purchased and sort.name() == 'MANUAL'}" data-drag-handle
+          class="cursor-grab select-none text-gray-400 shrink-0" aria-hidden="true">⠿</span>
     <input th:unless="${item.purchased}" type="checkbox"
            th:attr="hx-post=@{/shopping/items/{id}/purchase(id=${item.id},sort=${sort.name()})},aria-label=|Mark ${item.name} as bought|"
            hx-trigger="change" hx-target="#shopping-list" hx-swap="outerHTML"

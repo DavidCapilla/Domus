@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<div id="shopping-list" th:fragment="shopping-list">
+<div id="shopping-list" th:fragment="shopping-list" th:attr="data-sort=${sort.name()}">
     <form th:attr="hx-post=@{/shopping/items}" hx-target="#shopping-list" hx-swap="outerHTML"
           class="flex flex-wrap gap-2 mb-4">
         <input type="hidden" name="sort" th:value="${sort.name()}"/>
@@ -29,6 +29,10 @@
                 th:attr="hx-get=@{/shopping/items?sort=category}" hx-target="#shopping-list" hx-swap="outerHTML"
                 th:classappend="${sort.name() == 'CATEGORY'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
                 class="px-3 py-1 rounded-full border text-sm">Category</button>
+        <button type="button" data-sort="manual"
+                th:attr="hx-get=@{/shopping/items?sort=manual}" hx-target="#shopping-list" hx-swap="outerHTML"
+                th:classappend="${sort.name() == 'MANUAL'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
+                class="px-3 py-1 rounded-full border text-sm">Manual</button>
     </div>
 
     <div th:if="${#lists.isEmpty(pendingGroups)}" class="text-gray-500 italic py-2">Nothing to buy</div>
@@ -36,8 +40,8 @@
     <th:block th:each="group : ${pendingGroups}">
         <h3 th:if="${group.label != null}" class="text-sm font-semibold text-gray-600 mt-4 mb-1"
             th:text="|${group.emoji != null ? group.emoji + ' ' : ''}${group.label}|"></h3>
-        <ul class="divide-y divide-gray-200">
-            <li th:each="item : ${group.items}">
+        <ul data-pending-list class="divide-y divide-gray-200">
+            <li th:each="item : ${group.items}" th:attr="data-item-id=${item.id}">
                 <div th:replace="~{shopping/item :: shopping-item(item=${item}, sort=${sort}, categories=${categories})}"></div>
             </li>
         </ul>
