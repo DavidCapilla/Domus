@@ -16,17 +16,9 @@
           th:classappend="${item.purchased} ? 'line-through text-gray-500' : ''"
           th:text="${item.name}">Milk</span>
 
-    <details th:unless="${item.purchased}" class="shrink-0">
-        <summary class="cursor-pointer text-sm text-blue-600">Rename</summary>
-        <form th:attr="hx-put=@{/shopping/items/{id}(id=${item.id})}" hx-target="#shopping-list" hx-swap="outerHTML"
-              class="flex gap-2 mt-2">
-            <input type="hidden" name="sort" th:value="${sort.name()}"/>
-            <input type="text" name="name" th:value="${item.name}" required
-                   th:attr="aria-label=|New name for ${item.name}|"
-                   class="flex-1 p-1 border rounded text-sm"/>
-            <button type="submit" class="px-2 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">Save</button>
-        </form>
-    </details>
+    <button th:unless="${item.purchased}" type="button" data-action="rename-shopping-item"
+            th:attr="data-item-id=${item.id},data-item-name=${item.name},aria-label=|Rename ${item.name}|"
+            class="px-2 py-1 text-sm text-blue-600 rounded hover:bg-blue-50">Edit</button>
 
     <button th:unless="${item.purchased}" type="button" data-action="delete-shopping-item"
             th:attr="data-item-id=${item.id},data-item-name=${item.name},aria-label=|Delete ${item.name}|"

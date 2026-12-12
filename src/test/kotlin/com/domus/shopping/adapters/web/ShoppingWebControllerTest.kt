@@ -95,7 +95,8 @@ class ShoppingWebControllerTest {
             .perform(get("/shopping/items"))
             .andExpect(content().string(containsString("hx-trigger=\"change\"")))
             .andExpect(content().string(containsString("/shopping/items/${milk.id}/purchase")))
-            .andExpect(content().string(containsString("hx-put=\"/shopping/items/${milk.id}\"")))
+            .andExpect(content().string(containsString("data-action=\"rename-shopping-item\"")))
+            .andExpect(content().string(containsString("data-item-id=\"${milk.id}\"")))
     }
 
     @Test

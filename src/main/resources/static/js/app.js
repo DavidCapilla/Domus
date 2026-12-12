@@ -35,10 +35,29 @@
         });
     }
 
+    function promptAction(options) {
+        return Swal.fire({
+            title: options.title,
+            input: 'text',
+            inputValue: options.inputValue || '',
+            inputValidator: function (value) {
+                return value && value.trim() ? null : 'Name is required';
+            },
+            showCancelButton: true,
+            confirmButtonColor: options.confirmButtonColor || '#2563eb',
+            cancelButtonColor: options.cancelButtonColor || '#6b7280',
+            confirmButtonText: options.confirmButtonText || 'Save'
+        }).then(function (result) {
+            if (result.isConfirmed && options.onConfirm) options.onConfirm(result.value.trim());
+            return result.isConfirmed;
+        });
+    }
+
     window.domus = {
         showToast: showToast,
         dismissToast: dismissToast,
-        confirmAction: confirmAction
+        confirmAction: confirmAction,
+        promptAction: promptAction
     };
 
     document.addEventListener('showToast', function (event) {
