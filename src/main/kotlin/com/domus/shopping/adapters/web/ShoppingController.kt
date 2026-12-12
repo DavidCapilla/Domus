@@ -3,8 +3,11 @@ package com.domus.shopping.adapters.web
 import com.domus.shopping.adapters.web.dto.ShoppingItemRequest
 import com.domus.shopping.adapters.web.dto.ShoppingItemResponse
 import com.domus.shopping.application.AddShoppingItemUseCase
+import com.domus.shopping.application.ClearPurchasedItemsUseCase
 import com.domus.shopping.application.DeleteShoppingItemUseCase
 import com.domus.shopping.application.GetShoppingListUseCase
+import com.domus.shopping.application.RenameShoppingItemUseCase
+import com.domus.shopping.application.SetShoppingItemPurchasedUseCase
 import com.domus.shopping.application.ShoppingSort
 import com.domus.shopping.application.ordered
 import com.domus.shopping.core.ShoppingItemAlreadyExistsException
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -30,6 +34,9 @@ class ShoppingController(
     private val getShoppingListUseCase: GetShoppingListUseCase,
     private val addShoppingItemUseCase: AddShoppingItemUseCase,
     private val deleteShoppingItemUseCase: DeleteShoppingItemUseCase,
+    private val setShoppingItemPurchasedUseCase: SetShoppingItemPurchasedUseCase,
+    private val clearPurchasedItemsUseCase: ClearPurchasedItemsUseCase,
+    private val renameShoppingItemUseCase: RenameShoppingItemUseCase,
 ) {
     @GetMapping
     fun getItems(
@@ -49,6 +56,36 @@ class ShoppingController(
     ): ShoppingItemResponse {
         val list = addShoppingItemUseCase.add(request.name)
         return ShoppingItemResponse.fromDomain(list.items.last(), list.id)
+    }
+
+    @PostMapping("/{id}/purchase")
+    fun purchaseItem(
+        @PathVariable id: UUID,
+    ): ShoppingItemResponse {
+        val list = setShoppingItemPurchasedUseCase.setPurchased(id, purchased = true)
+        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id)
+    }
+
+    @PostMapping("/{id}/unpurchase")
+    fun unpurchaseItem(
+        @PathVariable id: UUID,
+    ): ShoppingItemResponse {
+        val list = setShoppingItemPurchasedUseCase.setPurchased(id, purchased = false)
+        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id)
+    }
+
+    @PutMapping("/{id}")
+    fun renameItem(
+        @PathVariable id: UUID,
+        @Valid @RequestBody request: ShoppingItemRequest,
+    ): ShoppingItemResponse {
+        val list = renameShoppingItemUseCase.rename(id, request.name)
+        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id)
+    }
+
+    @DeleteMapping("/purchased")
+    fun clearPurchased() {
+        clearPurchasedItemsUseCase.clear()
     }
 
     @DeleteMapping("/{id}")

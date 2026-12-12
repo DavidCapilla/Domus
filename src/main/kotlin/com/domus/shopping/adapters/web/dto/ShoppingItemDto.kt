@@ -13,6 +13,7 @@ data class ShoppingItemResponse(
     val id: String,
     val name: String,
     val listId: String,
+    val purchased: Boolean,
 ) {
     companion object {
         fun fromDomain(
@@ -22,6 +23,7 @@ data class ShoppingItemResponse(
             id = item.id.toString(),
             name = item.name.value,
             listId = listId.toString(),
+            purchased = item.purchased,
         )
     }
 }

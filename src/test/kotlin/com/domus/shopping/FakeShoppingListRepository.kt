@@ -1,4 +1,4 @@
-package com.domus.shopping.adapters.web
+package com.domus.shopping
 
 import com.domus.shopping.core.ShoppingList
 import com.domus.shopping.core.ShoppingListRepository
