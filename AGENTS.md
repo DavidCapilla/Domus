@@ -34,6 +34,9 @@ change with feature code, even when they were written in the same session.
 
 - Delivery goes through pull requests with review; no direct pushes to `master`.
 - The backlog and tasks live in GitHub Issues.
+- Small follow-ups reuse an existing issue — the epic or the issue that
+  introduced the area — instead of opening a new one. Do not file an issue per
+  trivial documentation tweak.
 - Schema and persistence changes follow **expand-then-contract**: add the new
   form first, migrate, then remove the old form.
 - Never commit secrets or real personal data.

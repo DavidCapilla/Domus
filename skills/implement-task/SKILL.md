@@ -82,6 +82,8 @@ when all checks exit 0.
 ## Guardrails
 
 - Make the smallest complete change; skip speculative code.
+- For a small follow-up, reuse the issue that introduced the area instead of
+  opening a new one.
 - Do not hardcode entity ids; resolve or generate them.
 - Evolve state in place; move or re-add only when ordering matters, and keep
   identity.
