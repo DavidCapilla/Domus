@@ -48,8 +48,6 @@ Ad-hoc notes and memory do not survive between people or devices.
 - Cross-household or multi-tenant lists.
 - Multiple named lists in the first version. Several named lists for the same
   household are a future extension ([#165](https://github.com/DavidCapilla/Domus/issues/165)).
-- Config-driven categories in the first version; the category set starts as a
-  fixed enum and may become configurable later.
 
 ## Users
 
@@ -78,8 +76,12 @@ Ad-hoc notes and memory do not survive between people or devices.
 - **FR-7 Rename.** Rename an item, applying the same name rules as FR-1.
   Re-adding a name that belongs to a purchased item reactivates that item instead
   of creating a duplicate.
-- **FR-8 Category.** An item may carry one **Shopping category** from a fixed
-  set, or none. Items can be shown grouped by category and sorted by category.
+- **FR-8 Category.** An item may carry one **Shopping category**, or none.
+  Categories are configuration reference data (`domus.shopping.categories`, each
+  with an id, display name, and emoji); items store the category id. Unset means
+  ungrouped. Items can be shown grouped by category and sorted by category, in
+  configuration order. A stored id that is no longer configured keeps working and
+  is shown with the id as its fallback label.
 - **FR-9 Manual order.** Members can reorder pending items by hand; the order is
   persisted and used when sorting by manual order.
 - **FR-10 One default list in v1.** A **Shopping list** is an aggregate that owns
@@ -137,7 +139,8 @@ A **Shopping item** is an entity inside the list and records:
 - `name`: the item's name, following FR-1.
 - `purchased`: whether it has been bought. Added in the purchased-lifecycle
   slice via expand-then-contract.
-- `category`: an optional **Shopping category**. Added in the category slice.
+- `categoryId`: the id of an optional **Shopping category**. Added in the
+  category slice.
 - `position`: optional manual order. Added in the manual-order slice.
 
 In v1 the application resolves a single default list. List selection is an
@@ -160,8 +163,8 @@ the JSON document and read with defaults, so existing documents stay valid.
       visible until cleared.
 - [ ] All purchased items can be cleared at once behind a confirmation.
 - [ ] An item can be renamed under the same name rules.
-- [ ] An optional fixed-set category can be set; items can be grouped and sorted
-      by category.
+- [ ] An item can carry one configured category, or none; items group and sort by
+      category, and an unconfigured stored id falls back to its raw label.
 - [ ] Pending items can be manually reordered and the order persists.
 - [ ] `/shopping` is a mobile-first page reachable from a shared top navigation;
       the chores dashboard remains at `/`.
@@ -174,8 +177,8 @@ the JSON document and read with defaults, so existing documents stay valid.
 - Multiple named lists and their selection are tracked in
   [#165](https://github.com/DavidCapilla/Domus/issues/165). Item data needs no
   migration because list identity is already stored.
-- The delivered form of the **Shopping category** set (exact labels, emoji, and
-  whether it becomes config-driven) is decided in the category slice.
+- Category ids are stable configuration keys. Removing an id leaves existing
+  items pointing at it; they are shown with the raw id as a fallback label.
 - Whether manual ordering needs an explicit `position` field or can reuse item
   order is decided in the manual-order slice; either way it follows
   expand-then-contract.
