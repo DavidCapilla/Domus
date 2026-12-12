@@ -15,7 +15,7 @@ class ShoppingListManagementUseCasesTest {
     private val rename = RenameShoppingListUseCase(repository)
     private val delete = DeleteShoppingListUseCase(repository)
     private val list = ListShoppingListsUseCase(repository)
-    private val get = GetShoppingListUseCase(CurrentShoppingList(repository), repository)
+    private val get = GetShoppingListUseCase(repository)
 
     @BeforeEach
     fun setUp() {

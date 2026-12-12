@@ -16,6 +16,7 @@ import com.domus.shopping.application.ShoppingSort
 import com.domus.shopping.application.ordered
 import com.domus.shopping.core.ShoppingItemAlreadyExistsException
 import com.domus.shopping.core.ShoppingItemNotFoundException
+import com.domus.shopping.core.ShoppingListNotFoundException
 import com.domus.shopping.core.UnknownShoppingCategoryException
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -34,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
 @RestController
-@RequestMapping("/api/shopping")
+@RequestMapping("/api/shopping/lists/{listId}")
 class ShoppingController(
     private val getShoppingListUseCase: GetShoppingListUseCase,
     private val addShoppingItemUseCase: AddShoppingItemUseCase,
@@ -46,81 +47,96 @@ class ShoppingController(
     private val reorderShoppingItemsUseCase: ReorderShoppingItemsUseCase,
     private val shoppingCategories: ShoppingCategoriesView,
 ) {
-    @GetMapping
+    @GetMapping("/items")
     fun getItems(
+        @PathVariable listId: UUID,
         @RequestParam(required = false) sort: String?,
     ): List<ShoppingItemResponse> {
         val ordering = ShoppingSort.from(sort)
-        val list = getShoppingListUseCase.get() ?: return emptyList()
+        val list = requireList(listId)
         return list.items
             .ordered(ordering)
             .map { ShoppingItemResponse.fromDomain(it, list.id, shoppingCategories) }
     }
 
-    @PostMapping
+    @PostMapping("/items")
     @ResponseStatus(HttpStatus.CREATED)
     fun addItem(
+        @PathVariable listId: UUID,
         @Valid @RequestBody request: ShoppingItemRequest,
     ): ShoppingItemResponse {
-        val list = addShoppingItemUseCase.add(request.name, request.categoryId)
+        val list = addShoppingItemUseCase.add(listId, request.name, request.categoryId)
         return ShoppingItemResponse.fromDomain(list.items.last(), list.id, shoppingCategories)
     }
 
-    @PostMapping("/{id}/purchase")
+    @PostMapping("/items/{itemId}/purchase")
     fun purchaseItem(
-        @PathVariable id: UUID,
+        @PathVariable listId: UUID,
+        @PathVariable itemId: UUID,
     ): ShoppingItemResponse {
-        val list = setShoppingItemPurchasedUseCase.setPurchased(id, purchased = true)
-        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id, shoppingCategories)
+        val list = setShoppingItemPurchasedUseCase.setPurchased(listId, itemId, purchased = true)
+        return ShoppingItemResponse.fromDomain(list.items.first { it.id == itemId }, list.id, shoppingCategories)
     }
 
-    @PostMapping("/{id}/unpurchase")
+    @PostMapping("/items/{itemId}/unpurchase")
     fun unpurchaseItem(
-        @PathVariable id: UUID,
+        @PathVariable listId: UUID,
+        @PathVariable itemId: UUID,
     ): ShoppingItemResponse {
-        val list = setShoppingItemPurchasedUseCase.setPurchased(id, purchased = false)
-        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id, shoppingCategories)
+        val list = setShoppingItemPurchasedUseCase.setPurchased(listId, itemId, purchased = false)
+        return ShoppingItemResponse.fromDomain(list.items.first { it.id == itemId }, list.id, shoppingCategories)
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/items/{itemId}")
     fun renameItem(
-        @PathVariable id: UUID,
+        @PathVariable listId: UUID,
+        @PathVariable itemId: UUID,
         @Valid @RequestBody request: ShoppingItemRequest,
     ): ShoppingItemResponse {
-        val list = renameShoppingItemUseCase.rename(id, request.name)
-        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id, shoppingCategories)
+        val list = renameShoppingItemUseCase.rename(listId, itemId, request.name)
+        return ShoppingItemResponse.fromDomain(list.items.first { it.id == itemId }, list.id, shoppingCategories)
     }
 
-    @PutMapping("/{id}/category")
+    @PutMapping("/items/{itemId}/category")
     fun setCategory(
-        @PathVariable id: UUID,
+        @PathVariable listId: UUID,
+        @PathVariable itemId: UUID,
         @RequestBody request: ShoppingCategoryRequest,
     ): ShoppingItemResponse {
-        val list = setShoppingItemCategoryUseCase.setCategory(id, request.categoryId)
-        return ShoppingItemResponse.fromDomain(list.items.first { it.id == id }, list.id, shoppingCategories)
+        val list = setShoppingItemCategoryUseCase.setCategory(listId, itemId, request.categoryId)
+        return ShoppingItemResponse.fromDomain(list.items.first { it.id == itemId }, list.id, shoppingCategories)
     }
 
-    @PutMapping("/order")
+    @PutMapping("/items/order")
     fun reorder(
+        @PathVariable listId: UUID,
         @RequestBody request: ReorderShoppingItemsRequest,
     ): List<ShoppingItemResponse> {
-        val list = reorderShoppingItemsUseCase.reorder(request.itemIds)
+        val list = reorderShoppingItemsUseCase.reorder(listId, request.itemIds)
         return list.items
             .ordered(ShoppingSort.MANUAL)
             .map { ShoppingItemResponse.fromDomain(it, list.id, shoppingCategories) }
     }
 
     @DeleteMapping("/purchased")
-    fun clearPurchased() {
-        clearPurchasedItemsUseCase.clear()
+    fun clearPurchased(
+        @PathVariable listId: UUID,
+    ) {
+        clearPurchasedItemsUseCase.clear(listId)
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/items/{itemId}")
     fun deleteItem(
-        @PathVariable id: UUID,
+        @PathVariable listId: UUID,
+        @PathVariable itemId: UUID,
     ) {
-        deleteShoppingItemUseCase.delete(id)
+        deleteShoppingItemUseCase.delete(listId, itemId)
     }
+
+    private fun requireList(listId: UUID) = getShoppingListUseCase.get(listId) ?: throw ShoppingListNotFoundException(listId)
+
+    @ExceptionHandler(ShoppingListNotFoundException::class)
+    fun handleListNotFound(): ResponseEntity<String> = ResponseEntity("Shopping list not found", HttpStatus.NOT_FOUND)
 
     @ExceptionHandler(ShoppingItemAlreadyExistsException::class)
     fun handleAlreadyExists(): ResponseEntity<String> = ResponseEntity("Shopping item already exists", HttpStatus.CONFLICT)

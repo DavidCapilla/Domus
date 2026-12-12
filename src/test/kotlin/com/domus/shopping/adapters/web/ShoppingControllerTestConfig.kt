@@ -5,7 +5,6 @@ import com.domus.shopping.FakeShoppingListRepository
 import com.domus.shopping.application.AddShoppingItemUseCase
 import com.domus.shopping.application.ClearPurchasedItemsUseCase
 import com.domus.shopping.application.CreateShoppingListUseCase
-import com.domus.shopping.application.CurrentShoppingList
 import com.domus.shopping.application.DeleteShoppingItemUseCase
 import com.domus.shopping.application.DeleteShoppingListUseCase
 import com.domus.shopping.application.GetShoppingListUseCase
@@ -32,13 +31,7 @@ class ShoppingControllerTestConfig {
     fun shoppingCategoriesView(): ShoppingCategoriesView = FakeShoppingCategoriesView()
 
     @Bean
-    fun currentShoppingList(repository: ShoppingListRepository): CurrentShoppingList = CurrentShoppingList(repository)
-
-    @Bean
-    fun getShoppingListUseCase(
-        currentList: CurrentShoppingList,
-        repository: ShoppingListRepository,
-    ): GetShoppingListUseCase = GetShoppingListUseCase(currentList, repository)
+    fun getShoppingListUseCase(repository: ShoppingListRepository): GetShoppingListUseCase = GetShoppingListUseCase(repository)
 
     @Bean
     fun createShoppingListUseCase(repository: ShoppingListRepository): CreateShoppingListUseCase = CreateShoppingListUseCase(repository)
@@ -55,44 +48,29 @@ class ShoppingControllerTestConfig {
     @Bean
     fun addShoppingItemUseCase(
         repository: ShoppingListRepository,
-        currentList: CurrentShoppingList,
         shoppingCategories: ShoppingCategories,
-    ): AddShoppingItemUseCase = AddShoppingItemUseCase(repository, currentList, shoppingCategories)
+    ): AddShoppingItemUseCase = AddShoppingItemUseCase(repository, shoppingCategories)
 
     @Bean
-    fun deleteShoppingItemUseCase(
-        repository: ShoppingListRepository,
-        currentList: CurrentShoppingList,
-    ): DeleteShoppingItemUseCase = DeleteShoppingItemUseCase(repository, currentList)
+    fun deleteShoppingItemUseCase(repository: ShoppingListRepository): DeleteShoppingItemUseCase = DeleteShoppingItemUseCase(repository)
 
     @Bean
-    fun setShoppingItemPurchasedUseCase(
-        repository: ShoppingListRepository,
-        currentList: CurrentShoppingList,
-    ): SetShoppingItemPurchasedUseCase = SetShoppingItemPurchasedUseCase(repository, currentList)
+    fun setShoppingItemPurchasedUseCase(repository: ShoppingListRepository): SetShoppingItemPurchasedUseCase =
+        SetShoppingItemPurchasedUseCase(repository)
 
     @Bean
     fun setShoppingItemCategoryUseCase(
         repository: ShoppingListRepository,
-        currentList: CurrentShoppingList,
         shoppingCategories: ShoppingCategories,
-    ): SetShoppingItemCategoryUseCase = SetShoppingItemCategoryUseCase(repository, currentList, shoppingCategories)
+    ): SetShoppingItemCategoryUseCase = SetShoppingItemCategoryUseCase(repository, shoppingCategories)
 
     @Bean
-    fun clearPurchasedItemsUseCase(
-        repository: ShoppingListRepository,
-        currentList: CurrentShoppingList,
-    ): ClearPurchasedItemsUseCase = ClearPurchasedItemsUseCase(repository, currentList)
+    fun clearPurchasedItemsUseCase(repository: ShoppingListRepository): ClearPurchasedItemsUseCase = ClearPurchasedItemsUseCase(repository)
 
     @Bean
-    fun renameShoppingItemUseCase(
-        repository: ShoppingListRepository,
-        currentList: CurrentShoppingList,
-    ): RenameShoppingItemUseCase = RenameShoppingItemUseCase(repository, currentList)
+    fun renameShoppingItemUseCase(repository: ShoppingListRepository): RenameShoppingItemUseCase = RenameShoppingItemUseCase(repository)
 
     @Bean
-    fun reorderShoppingItemsUseCase(
-        repository: ShoppingListRepository,
-        currentList: CurrentShoppingList,
-    ): ReorderShoppingItemsUseCase = ReorderShoppingItemsUseCase(repository, currentList)
+    fun reorderShoppingItemsUseCase(repository: ShoppingListRepository): ReorderShoppingItemsUseCase =
+        ReorderShoppingItemsUseCase(repository)
 }

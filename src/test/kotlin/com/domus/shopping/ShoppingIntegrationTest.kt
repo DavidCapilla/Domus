@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.UUID
 
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 class ShoppingIntegrationTest {
@@ -29,6 +30,8 @@ class ShoppingIntegrationTest {
     @Value("\${domus.persistence.shopping.dir}")
     private lateinit var shoppingDir: String
 
+    private lateinit var listId: UUID
+
     @BeforeEach
     fun setUp() {
         val dir = Path.of(shoppingDir)
@@ -36,6 +39,9 @@ class ShoppingIntegrationTest {
             val files = Files.list(dir).use { it.toList() }
             files.forEach { Files.deleteIfExists(it) }
         }
+        val list = createShoppingList(name = "Groceries")
+        repository.save(list)
+        listId = list.id
     }
 
     private fun jsonHeaders() =
@@ -45,44 +51,54 @@ class ShoppingIntegrationTest {
 
     private fun add(name: String) =
         restTemplate.postForEntity(
-            "/api/shopping",
+            "/api/shopping/lists/{listId}/items",
             HttpEntity("""{"name":"$name"}""", jsonHeaders()),
             String::class.java,
+            listId,
         )
 
     private fun items(sort: String? = null): List<ShoppingItemResponse> {
-        val path = sort?.let { "/api/shopping?sort=$it" } ?: "/api/shopping"
-        return restTemplate.getForEntity(path, Array<ShoppingItemResponse>::class.java).body!!.toList()
+        val path = sort?.let { "/api/shopping/lists/{listId}/items?sort=$it" } ?: "/api/shopping/lists/{listId}/items"
+        return restTemplate.getForEntity(path, Array<ShoppingItemResponse>::class.java, listId).body!!.toList()
     }
 
     @Test
     fun `adds lists and deletes an item through the API`() {
         val createResponse =
             restTemplate.postForEntity(
-                "/api/shopping",
+                "/api/shopping/lists/{listId}/items",
                 HttpEntity("""{"name":"Milk"}""", jsonHeaders()),
                 ShoppingItemResponse::class.java,
+                listId,
             )
         assertThat(createResponse.statusCode).isEqualTo(HttpStatus.CREATED)
         val item = createResponse.body!!
-        assertThat(item.listId).isNotBlank()
+        assertThat(item.listId).isEqualTo(listId.toString())
 
         val listed = items()
         assertThat(listed.map { it.name }).containsExactly("Milk")
         assertThat(listed.map { it.listId }).containsOnly(item.listId)
 
-        val deleteResponse = restTemplate.exchange("/api/shopping/{id}", HttpMethod.DELETE, null, String::class.java, item.id)
+        val deleteResponse =
+            restTemplate.exchange(
+                "/api/shopping/lists/{listId}/items/{itemId}",
+                HttpMethod.DELETE,
+                null,
+                String::class.java,
+                listId,
+                item.id,
+            )
         assertThat(deleteResponse.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(repository.findAll().single().items).isEmpty()
     }
 
     @Test
-    fun `reuses one default list across adds`() {
+    fun `reuses the list across adds`() {
         listOf("banana", "Apple", "cherry").forEach { add(it) }
 
         val lists = repository.findAll()
         assertThat(lists).hasSize(1)
-        assertThat(lists.single().name.value).isEqualTo("Shopping")
+        assertThat(lists.single().name.value).isEqualTo("Groceries")
         assertThat(lists.single().items).hasSize(3)
     }
 
@@ -104,19 +120,48 @@ class ShoppingIntegrationTest {
     }
 
     @Test
+    fun `unknown list returns 404`() {
+        val response =
+            restTemplate.getForEntity("/api/shopping/lists/{listId}/items", String::class.java, UUID.randomUUID())
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
+    }
+
+    @Test
     fun `purchases unpurchases and clears items`() {
         add("Milk")
         add("Eggs")
         val milk = items().first { it.name == "Milk" }
 
-        restTemplate.exchange("/api/shopping/{id}/purchase", HttpMethod.POST, null, ShoppingItemResponse::class.java, milk.id)
+        restTemplate.exchange(
+            "/api/shopping/lists/{listId}/items/{itemId}/purchase",
+            HttpMethod.POST,
+            null,
+            ShoppingItemResponse::class.java,
+            listId,
+            milk.id,
+        )
         assertThat(items().first { it.id == milk.id }.purchased).isTrue()
 
-        restTemplate.exchange("/api/shopping/{id}/unpurchase", HttpMethod.POST, null, ShoppingItemResponse::class.java, milk.id)
+        restTemplate.exchange(
+            "/api/shopping/lists/{listId}/items/{itemId}/unpurchase",
+            HttpMethod.POST,
+            null,
+            ShoppingItemResponse::class.java,
+            listId,
+            milk.id,
+        )
         assertThat(items().first { it.id == milk.id }.purchased).isFalse()
 
-        restTemplate.exchange("/api/shopping/{id}/purchase", HttpMethod.POST, null, ShoppingItemResponse::class.java, milk.id)
-        val clear = restTemplate.exchange("/api/shopping/purchased", HttpMethod.DELETE, null, String::class.java)
+        restTemplate.exchange(
+            "/api/shopping/lists/{listId}/items/{itemId}/purchase",
+            HttpMethod.POST,
+            null,
+            ShoppingItemResponse::class.java,
+            listId,
+            milk.id,
+        )
+        val clear = restTemplate.exchange("/api/shopping/lists/{listId}/purchased", HttpMethod.DELETE, null, String::class.java, listId)
 
         assertThat(clear.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(items().map { it.name }).containsExactly("Eggs")
@@ -126,7 +171,14 @@ class ShoppingIntegrationTest {
     fun `re-adding a purchased name reactivates it`() {
         add("Milk")
         val milk = items().single()
-        restTemplate.exchange("/api/shopping/{id}/purchase", HttpMethod.POST, null, ShoppingItemResponse::class.java, milk.id)
+        restTemplate.exchange(
+            "/api/shopping/lists/{listId}/items/{itemId}/purchase",
+            HttpMethod.POST,
+            null,
+            ShoppingItemResponse::class.java,
+            listId,
+            milk.id,
+        )
 
         val response = add("milk")
 
@@ -143,10 +195,11 @@ class ShoppingIntegrationTest {
 
         val response =
             restTemplate.exchange(
-                "/api/shopping/{id}",
+                "/api/shopping/lists/{listId}/items/{itemId}",
                 HttpMethod.PUT,
                 HttpEntity("""{"name":"Oat milk"}""", jsonHeaders()),
                 ShoppingItemResponse::class.java,
+                listId,
                 milk.id,
             )
 
@@ -162,10 +215,11 @@ class ShoppingIntegrationTest {
 
         val response =
             restTemplate.exchange(
-                "/api/shopping/{id}/category",
+                "/api/shopping/lists/{listId}/items/{itemId}/category",
                 HttpMethod.PUT,
                 HttpEntity("""{"categoryId":"dairy"}""", jsonHeaders()),
                 ShoppingItemResponse::class.java,
+                listId,
                 milk.id,
             )
 
@@ -182,10 +236,11 @@ class ShoppingIntegrationTest {
 
         val response =
             restTemplate.exchange(
-                "/api/shopping/{id}/category",
+                "/api/shopping/lists/{listId}/items/{itemId}/category",
                 HttpMethod.PUT,
                 HttpEntity("""{"categoryId":"nope"}""", jsonHeaders()),
                 String::class.java,
+                listId,
                 milk.id,
             )
 
@@ -201,10 +256,11 @@ class ShoppingIntegrationTest {
 
         val response =
             restTemplate.exchange(
-                "/api/shopping/order",
+                "/api/shopping/lists/{listId}/items/order",
                 HttpMethod.PUT,
                 HttpEntity("""{"itemIds":["${eggs.id}","${milk.id}"]}""", jsonHeaders()),
                 Array<ShoppingItemResponse>::class.java,
+                listId,
             )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)

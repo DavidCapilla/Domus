@@ -2,6 +2,7 @@ package com.domus.shopping.application
 
 import com.domus.shopping.FakeShoppingListRepository
 import com.domus.shopping.core.ShoppingItemNotFoundException
+import com.domus.shopping.core.ShoppingListNotFoundException
 import com.domus.shopping.createShoppingItem
 import com.domus.shopping.createShoppingList
 import org.assertj.core.api.Assertions.assertThat
@@ -12,7 +13,7 @@ import java.util.UUID
 
 class SetShoppingItemPurchasedUseCaseTest {
     private val repository = FakeShoppingListRepository()
-    private val useCase = SetShoppingItemPurchasedUseCase(repository, CurrentShoppingList(repository))
+    private val useCase = SetShoppingItemPurchasedUseCase(repository)
 
     @BeforeEach
     fun setUp() {
@@ -22,11 +23,12 @@ class SetShoppingItemPurchasedUseCaseTest {
     @Test
     fun `marks the item purchased and persists it`() {
         val item = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(item)))
+        val list = createShoppingList(items = listOf(item))
+        repository.save(list)
 
-        val list = useCase.setPurchased(item.id, purchased = true)
+        val updated = useCase.setPurchased(list.id, item.id, purchased = true)
 
-        assertThat(list.items.single().purchased).isTrue()
+        assertThat(updated.items.single().purchased).isTrue()
         val storedList = repository.findAll().single()
         val stored = storedList.items.single()
         assertThat(stored.purchased).isTrue()
@@ -35,11 +37,12 @@ class SetShoppingItemPurchasedUseCaseTest {
     @Test
     fun `marks the item pending and persists it`() {
         val item = createShoppingItem(name = "Milk", purchased = true)
-        repository.save(createShoppingList(items = listOf(item)))
+        val list = createShoppingList(items = listOf(item))
+        repository.save(list)
 
-        val list = useCase.setPurchased(item.id, purchased = false)
+        val updated = useCase.setPurchased(list.id, item.id, purchased = false)
 
-        assertThat(list.items.single().purchased).isFalse()
+        assertThat(updated.items.single().purchased).isFalse()
         val storedList = repository.findAll().single()
         val stored = storedList.items.single()
         assertThat(stored.purchased).isFalse()
@@ -47,15 +50,16 @@ class SetShoppingItemPurchasedUseCaseTest {
 
     @Test
     fun `fails when the item is missing`() {
-        repository.save(createShoppingList())
+        val list = createShoppingList()
+        repository.save(list)
 
-        assertThatThrownBy { useCase.setPurchased(UUID.randomUUID(), purchased = true) }
+        assertThatThrownBy { useCase.setPurchased(list.id, UUID.randomUUID(), purchased = true) }
             .isInstanceOf(ShoppingItemNotFoundException::class.java)
     }
 
     @Test
-    fun `fails when there is no list`() {
-        assertThatThrownBy { useCase.setPurchased(UUID.randomUUID(), purchased = true) }
-            .isInstanceOf(ShoppingItemNotFoundException::class.java)
+    fun `fails when the list is missing`() {
+        assertThatThrownBy { useCase.setPurchased(UUID.randomUUID(), UUID.randomUUID(), purchased = true) }
+            .isInstanceOf(ShoppingListNotFoundException::class.java)
     }
 }
