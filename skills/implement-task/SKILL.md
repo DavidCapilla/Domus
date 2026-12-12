@@ -30,6 +30,8 @@ Follow this order. Stop and ask when a required input is missing.
 
 - Read the touched layers: `core` (domain), `application` (use cases), and
   `adapters` (web and persistence).
+- Identify the aggregate boundaries and the invariants they own, and confirm the
+  persistence representation and API shape.
 - Read the existing tests and fixtures and follow their patterns.
 - Identify the public seams to test: use case, controller, repository contract,
   or integration. Confirm the seams with the human when the interface is
@@ -40,6 +42,10 @@ Follow this order. Stop and ask when a required input is missing.
 
 - Write a failing test at a confirmed seam and watch it fail.
 - Implement the minimal change that passes it.
+- Implement backend first: domain, then use cases, then the JSON API. Build the
+  UI on the same use cases; it does not drive the backend contract.
+- Keep infrastructure local to its context; do not extract a shared helper for
+  two call sites.
 - Test behavior through public interfaces; avoid implementation-coupled and
   tautological tests.
 - Leave a test for non-trivial logic: a branch, a loop, a parser, money, or
@@ -76,6 +82,9 @@ when all checks exit 0.
 ## Guardrails
 
 - Make the smallest complete change; skip speculative code.
+- Do not hardcode entity ids; resolve or generate them.
+- Prefer duplication over the wrong abstraction; wait for a third use before
+  extracting shared infrastructure.
 - Never trade away validation, error handling, security, or accessibility.
 - No secrets or real personal data; all docs, code, and comments in English.
 - Schema changes follow expand-then-contract.

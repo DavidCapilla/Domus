@@ -141,3 +141,19 @@ satisfy.
 A schema or persistence change pattern: add the new form first, migrate and read
 both forms, then remove the old form. See
 [ADR-0002](docs/adrs/0002-csv-persistence-and-expand-then-contract.md).
+
+### Bounded context
+
+A part of the system with its own domain model and language. Domus keeps separate
+contexts such as chores and shopping.
+
+### Aggregate
+
+A cluster of domain objects treated as one consistency boundary, accessed through
+a single root. A change inside an aggregate is saved atomically; other aggregates
+are referenced by id.
+
+### Backend-first
+
+The delivery order that builds the domain, application use cases, and JSON API
+before the UI, which reuses the same use cases.
