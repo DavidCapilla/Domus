@@ -1,11 +1,11 @@
 package com.domus.shopping.adapters.web
 
+import com.domus.shopping.adapters.web.dto.ShoppingItemView
 import com.domus.shopping.application.AddShoppingItemUseCase
 import com.domus.shopping.application.DeleteShoppingItemUseCase
 import com.domus.shopping.application.GetShoppingListUseCase
 import com.domus.shopping.application.ShoppingSort
 import com.domus.shopping.application.ordered
-import com.domus.shopping.core.ShoppingItem
 import com.domus.shopping.core.ShoppingItemAlreadyExistsException
 import com.domus.shopping.core.ShoppingItemNotFoundException
 import jakarta.servlet.http.HttpServletResponse
@@ -85,9 +85,12 @@ class ShoppingWebController(
         model.addAttribute("items", pendingItems(sort))
     }
 
-    private fun pendingItems(sort: ShoppingSort): List<ShoppingItem> {
+    private fun pendingItems(sort: ShoppingSort): List<ShoppingItemView> {
         val items = getShoppingListUseCase.get()?.items ?: return emptyList()
-        return items.filterNot { it.purchased }.ordered(sort)
+        return items
+            .filterNot { it.purchased }
+            .ordered(sort)
+            .map { ShoppingItemView.fromDomain(it) }
     }
 
     private fun toast(

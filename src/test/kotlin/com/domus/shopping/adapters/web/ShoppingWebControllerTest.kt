@@ -73,8 +73,20 @@ class ShoppingWebControllerTest {
 
         mockMvc
             .perform(get("/shopping/items"))
-            .andExpect(content().string(containsString("Milk")))
+            .andExpect(content().string(containsString(">Milk<")))
             .andExpect(content().string(not(containsString("Eggs"))))
+            .andExpect(content().string(not(containsString("ShoppingItemName"))))
+    }
+
+    @Test
+    fun `renders item names as plain text`() {
+        repository.save(createShoppingList(items = listOf(createShoppingItem(name = "Merluza"))))
+
+        mockMvc
+            .perform(get("/shopping/items"))
+            .andExpect(content().string(containsString(">Merluza<")))
+            .andExpect(content().string(containsString("data-item-name=\"Merluza\"")))
+            .andExpect(content().string(not(containsString("ShoppingItemName("))))
     }
 
     @Test
@@ -119,7 +131,8 @@ class ShoppingWebControllerTest {
         mockMvc
             .perform(post("/shopping/items").param("name", " Milk "))
             .andExpect(status().isOk)
-            .andExpect(content().string(containsString("Milk")))
+            .andExpect(content().string(containsString(">Milk<")))
+            .andExpect(content().string(not(containsString("ShoppingItemName"))))
     }
 
     @Test
