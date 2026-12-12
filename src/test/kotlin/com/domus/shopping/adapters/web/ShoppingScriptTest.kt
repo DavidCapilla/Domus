@@ -4,6 +4,7 @@ import org.htmlunit.MockWebConnection
 import org.htmlunit.WebClient
 import org.htmlunit.html.HtmlElement
 import org.htmlunit.html.HtmlPage
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -50,21 +51,41 @@ class ShoppingScriptTest {
         }
     }
 
+    @Test
+    fun `manual mode initialises sortable on the pending list`() {
+        withManualOrdering { page ->
+            assertEquals("pending-items", text(page, "sortable-created"))
+        }
+    }
+
+    @Test
+    fun `moving an item down sends the new order`() {
+        withManualOrdering { page ->
+            val buttons =
+                page.getByXPath<HtmlElement>("//li[@data-item-id='item-1']//*[@data-action='move-shopping-item-down']")
+            buttons.first().click<HtmlPage>()
+
+            assertTrue(calls(page).contains("PUT /shopping/items/order?sort=manual"))
+            assertTrue(text(page, "last-values").contains("\"order\":\"item-2,item-1\""))
+        }
+    }
+
     private fun calls(page: HtmlPage): List<String> {
         val element = page.getHtmlElementById<HtmlElement>("calls")
-        val text = element.textContent.trim()
-        return text.lines().filter { it.isNotBlank() }
+        val value = element.textContent.trim()
+        return value.lines().filter { it.isNotBlank() }
     }
+
+    private fun text(
+        page: HtmlPage,
+        id: String,
+    ): String = page.getHtmlElementById<HtmlElement>(id).textContent.trim()
 
     private fun withShopping(
         initialSort: String,
         block: (HtmlPage) -> Unit,
     ) {
-        val script =
-            checkNotNull(javaClass.getResource("/static/js/shopping.js")) {
-                "shopping.js not found on classpath"
-            }.readText()
-
+        val script = shoppingScript()
         val html =
             """
             <!DOCTYPE html>
@@ -101,7 +122,67 @@ class ShoppingScriptTest {
             </body>
             </html>
             """.trimIndent()
+        load(html, block)
+    }
 
+    private fun withManualOrdering(block: (HtmlPage) -> Unit) {
+        val script = shoppingScript()
+        val html =
+            """
+            <!DOCTYPE html>
+            <html>
+            <body>
+            <div id="shopping-list" data-sort="MANUAL">
+                <ul id="pending-items" data-pending-list>
+                    <li data-item-id="item-1">
+                        <button type="button" data-action="move-shopping-item-up" data-item-id="item-1">Up</button>
+                        <button type="button" data-action="move-shopping-item-down" data-item-id="item-1">Down</button>
+                    </li>
+                    <li data-item-id="item-2">
+                        <button type="button" data-action="move-shopping-item-up" data-item-id="item-2">Up</button>
+                        <button type="button" data-action="move-shopping-item-down" data-item-id="item-2">Down</button>
+                    </li>
+                </ul>
+            </div>
+            <div id="calls"></div>
+            <div id="last-values"></div>
+            <div id="sortable-created"></div>
+            <script>
+            window.htmx = {
+                ajax: function (method, url, options) {
+                    var calls = document.getElementById('calls');
+                    calls.textContent += method + ' ' + url + '\n';
+                    document.getElementById('last-values').textContent =
+                        JSON.stringify((options && options.values) || {});
+                }
+            };
+            window.domus = {
+                confirmAction: function (options) { if (options.onConfirm) options.onConfirm(); },
+                promptAction: function (options) { if (options.onConfirm) options.onConfirm('New name'); }
+            };
+            window.Sortable = {
+                get: function () { return null; },
+                create: function (element) { document.getElementById('sortable-created').textContent = element.id; }
+            };
+            </script>
+            <script>
+            $script
+            </script>
+            </body>
+            </html>
+            """.trimIndent()
+        load(html, block)
+    }
+
+    private fun shoppingScript(): String =
+        checkNotNull(javaClass.getResource("/static/js/shopping.js")) {
+            "shopping.js not found on classpath"
+        }.readText()
+
+    private fun load(
+        html: String,
+        block: (HtmlPage) -> Unit,
+    ) {
         WebClient().use { client ->
             client.options.isJavaScriptEnabled = true
             client.options.isCssEnabled = false

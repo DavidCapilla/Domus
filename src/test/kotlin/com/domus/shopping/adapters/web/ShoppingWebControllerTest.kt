@@ -408,4 +408,80 @@ class ShoppingWebControllerTest {
             .perform(get("/shopping/items"))
             .andExpect(content().string(containsString("value=\"legacy\"")))
     }
+
+    @Test
+    fun `renders the manual sort option`() {
+        mockMvc
+            .perform(get("/shopping"))
+            .andExpect(content().string(containsString("data-sort=\"manual\"")))
+            .andExpect(content().string(containsString("Manual</button>")))
+    }
+
+    @Test
+    fun `renders manual controls only in manual mode`() {
+        val milk = createShoppingItem(name = "Milk")
+        repository.save(createShoppingList(items = listOf(milk)))
+
+        mockMvc
+            .perform(get("/shopping/items").param("sort", "manual"))
+            .andExpect(content().string(containsString("data-sort=\"MANUAL\"")))
+            .andExpect(content().string(containsString("data-pending-list")))
+            .andExpect(content().string(containsString("data-drag-handle")))
+            .andExpect(content().string(containsString("move-shopping-item-up")))
+            .andExpect(content().string(containsString("move-shopping-item-down")))
+
+        mockMvc
+            .perform(get("/shopping/items"))
+            .andExpect(content().string(not(containsString("data-drag-handle"))))
+    }
+
+    @Test
+    fun `reorders items through the web endpoint`() {
+        val a = createShoppingItem(name = "A")
+        val b = createShoppingItem(name = "B")
+        repository.save(createShoppingList(items = listOf(a, b)))
+
+        val content =
+            mockMvc
+                .perform(
+                    put("/shopping/items/order")
+                        .param("order", "${b.id},${a.id}")
+                        .param("sort", "manual"),
+                ).andExpect(status().isOk)
+                .andReturn()
+                .response.contentAsString
+
+        assertTrue(content.indexOf(">B<") < content.indexOf(">A<"))
+
+        val storedList = repository.findAll().single()
+        val stored = storedList.items.associateBy { it.name.value }
+        assertEquals(0, stored["B"]!!.position!!)
+        assertEquals(1, stored["A"]!!.position!!)
+    }
+
+    @Test
+    fun `invalid order shows a toast`() {
+        val a = createShoppingItem(name = "A")
+        repository.save(createShoppingList(items = listOf(a)))
+
+        mockMvc
+            .perform(
+                put("/shopping/items/order")
+                    .param("order", "not-a-uuid")
+                    .param("sort", "manual"),
+            ).andExpect(header().string("HX-Trigger", containsString("Invalid order")))
+    }
+
+    @Test
+    fun `reorder with an unknown item shows a toast`() {
+        val a = createShoppingItem(name = "A")
+        repository.save(createShoppingList(items = listOf(a)))
+
+        mockMvc
+            .perform(
+                put("/shopping/items/order")
+                    .param("order", "00000000-0000-0000-0000-000000000000")
+                    .param("sort", "manual"),
+            ).andExpect(header().string("HX-Trigger", containsString("not found")))
+    }
 }

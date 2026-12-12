@@ -3,6 +3,8 @@
 <body>
 <div th:fragment="shopping-item(item, sort, categories)" class="flex flex-wrap items-center gap-2 py-2"
      th:attr="data-item-id=${item.id}">
+    <span th:if="${!item.purchased and sort.name() == 'MANUAL'}" data-drag-handle
+          class="cursor-grab select-none text-gray-400 shrink-0" aria-hidden="true">⠿</span>
     <input th:unless="${item.purchased}" type="checkbox"
            th:attr="hx-post=@{/shopping/items/{id}/purchase(id=${item.id},sort=${sort.name()})},aria-label=|Mark ${item.name} as bought|"
            hx-trigger="change" hx-target="#shopping-list" hx-swap="outerHTML"
@@ -31,6 +33,15 @@
         <option th:if="${!item.categoryKnown}" th:value="${item.categoryId}"
                 th:text="${item.categoryLabel}" selected="selected"></option>
     </select>
+
+    <span th:if="${!item.purchased and sort.name() == 'MANUAL'}" class="flex flex-col shrink-0">
+        <button type="button" data-action="move-shopping-item-up"
+                th:attr="data-item-id=${item.id},aria-label=|Move ${item.name} up|"
+                class="px-1 leading-none text-gray-500 hover:text-gray-800">&#9650;</button>
+        <button type="button" data-action="move-shopping-item-down"
+                th:attr="data-item-id=${item.id},aria-label=|Move ${item.name} down|"
+                class="px-1 leading-none text-gray-500 hover:text-gray-800">&#9660;</button>
+    </span>
 
     <button th:unless="${item.purchased}" type="button" data-action="rename-shopping-item"
             th:attr="data-item-id=${item.id},data-item-name=${item.name},aria-label=|Rename ${item.name}|"

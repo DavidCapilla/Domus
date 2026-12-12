@@ -90,4 +90,26 @@ class ShoppingWebIntegrationTest {
         val clearedList = repository.findAll().single()
         assertThat(clearedList.items).isEmpty()
     }
+
+    @Test
+    fun `reorders items through the web endpoint`() {
+        mockMvc.perform(post("/shopping/items").param("name", "Milk")).andExpect(status().isOk)
+        mockMvc.perform(post("/shopping/items").param("name", "Eggs")).andExpect(status().isOk)
+
+        val storedList = repository.findAll().single()
+        val milk = storedList.items.first { it.name.value == "Milk" }
+        val eggs = storedList.items.first { it.name.value == "Eggs" }
+
+        mockMvc
+            .perform(
+                put("/shopping/items/order")
+                    .param("order", "${eggs.id},${milk.id}")
+                    .param("sort", "manual"),
+            ).andExpect(status().isOk)
+
+        val reorderedList = repository.findAll().single()
+        val positions = reorderedList.items.associate { it.name.value to it.position }
+        assertThat(positions["Eggs"]).isEqualTo(0)
+        assertThat(positions["Milk"]).isEqualTo(1)
+    }
 }

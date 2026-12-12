@@ -7,6 +7,7 @@ import com.domus.shopping.application.ClearPurchasedItemsUseCase
 import com.domus.shopping.application.DeleteShoppingItemUseCase
 import com.domus.shopping.application.GetShoppingListUseCase
 import com.domus.shopping.application.RenameShoppingItemUseCase
+import com.domus.shopping.application.ReorderShoppingItemsUseCase
 import com.domus.shopping.application.SetShoppingItemCategoryUseCase
 import com.domus.shopping.application.SetShoppingItemPurchasedUseCase
 import com.domus.shopping.application.ShoppingSort
@@ -35,6 +36,7 @@ class ShoppingWebController(
     private val clearPurchasedItemsUseCase: ClearPurchasedItemsUseCase,
     private val renameShoppingItemUseCase: RenameShoppingItemUseCase,
     private val setShoppingItemCategoryUseCase: SetShoppingItemCategoryUseCase,
+    private val reorderShoppingItemsUseCase: ReorderShoppingItemsUseCase,
     private val shoppingCategories: ShoppingCategoriesView,
 ) {
     @GetMapping("/shopping")
@@ -153,6 +155,26 @@ class ShoppingWebController(
         return renderFragment(model, sort)
     }
 
+    @PutMapping("/shopping/items/order")
+    fun reorder(
+        @RequestParam(defaultValue = "") order: String,
+        @RequestParam(required = false) sort: String?,
+        model: Model,
+        response: HttpServletResponse,
+    ): String {
+        val ordering = ShoppingSort.from(sort)
+        val itemIds = parseOrder(order, response)
+        if (itemIds != null && itemIds.isNotEmpty()) {
+            try {
+                reorderShoppingItemsUseCase.reorder(itemIds)
+            } catch (_: ShoppingItemNotFoundException) {
+                toast(response, "Shopping item not found")
+            }
+        }
+        render(model, ordering)
+        return "shopping/list :: shopping-list"
+    }
+
     @DeleteMapping("/shopping/items/{id}")
     fun delete(
         @PathVariable id: UUID,
@@ -240,6 +262,20 @@ class ShoppingWebController(
     }
 
     private fun items(): List<ShoppingItem> = getShoppingListUseCase.get()?.items ?: emptyList()
+
+    private fun parseOrder(
+        order: String,
+        response: HttpServletResponse,
+    ): List<UUID>? {
+        val parts = order.split(",").map { it.trim() }
+        val nonEmpty = parts.filter { it.isNotEmpty() }
+        return try {
+            nonEmpty.map(UUID::fromString)
+        } catch (_: IllegalArgumentException) {
+            toast(response, "Invalid order")
+            null
+        }
+    }
 
     private fun toast(
         response: HttpServletResponse,
