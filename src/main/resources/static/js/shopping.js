@@ -131,7 +131,7 @@
                 inputValue: '',
                 confirmButtonText: 'Create',
                 onConfirm: function (value) {
-                    htmx.ajax('POST', '/shopping/lists', { values: { name: value } });
+                    htmx.ajax('POST', '/shopping/lists', { values: { name: value }, swap: 'none' });
                 }
             });
             return;
@@ -144,7 +144,7 @@
                 inputValue: renameListButton.dataset.listName,
                 confirmButtonText: 'Save',
                 onConfirm: function (value) {
-                    htmx.ajax('PUT', '/shopping/lists/' + listId(), { values: { name: value } });
+                    htmx.ajax('PUT', '/shopping/lists/' + listId(), { values: { name: value }, swap: 'none' });
                 }
             });
             return;
@@ -161,7 +161,7 @@
                 cancelButtonColor: '#3085d6',
                 confirmButtonText: 'Yes, delete it',
                 onConfirm: function () {
-                    htmx.ajax('DELETE', '/shopping/lists/' + listId());
+                    htmx.ajax('DELETE', '/shopping/lists/' + listId(), { swap: 'none' });
                 }
             });
         }

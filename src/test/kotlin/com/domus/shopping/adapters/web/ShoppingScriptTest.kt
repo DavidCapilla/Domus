@@ -75,15 +75,28 @@ class ShoppingScriptTest {
 
             assertTrue(calls(page).contains("POST /shopping/lists"))
             assertTrue(text(page, "last-values").contains("\"name\":\"New name\""))
+            assertEquals("none", text(page, "last-swap"))
         }
     }
 
     @Test
-    fun `delete list confirms and deletes the current list`() {
+    fun `rename list prompts and updates the list without swapping`() {
+        withShopping(initialSort = "recent") { page ->
+            page.getByXPath<HtmlElement>("//*[@data-action='rename-list']").first().click<HtmlPage>()
+
+            assertTrue(calls(page).contains("PUT /shopping/lists/list-1"))
+            assertTrue(text(page, "last-values").contains("\"name\":\"New name\""))
+            assertEquals("none", text(page, "last-swap"))
+        }
+    }
+
+    @Test
+    fun `delete list confirms and deletes the current list without swapping`() {
         withShopping(initialSort = "recent") { page ->
             page.getByXPath<HtmlElement>("//*[@data-action='delete-list']").first().click<HtmlPage>()
 
             assertTrue(calls(page).contains("DELETE /shopping/lists/list-1"))
+            assertEquals("none", text(page, "last-swap"))
         }
     }
 
@@ -113,6 +126,7 @@ class ShoppingScriptTest {
                 <button type="button" data-sort="name">A-Z</button>
                 <button type="button" data-action="clear-purchased">Clear purchased</button>
                 <button type="button" data-action="create-list">New list</button>
+                <button type="button" data-action="rename-list" data-list-name="Groceries">Rename list</button>
                 <button type="button" data-action="delete-list" data-list-name="Groceries">Delete list</button>
                 <div data-item-id="item-1">
                     <button type="button" data-action="rename-shopping-item"
@@ -123,6 +137,7 @@ class ShoppingScriptTest {
             </div>
             <div id="calls"></div>
             <div id="last-values"></div>
+            <div id="last-swap"></div>
             <script>
             window.htmx = {
                 ajax: function (method, url, options) {
@@ -130,6 +145,7 @@ class ShoppingScriptTest {
                     calls.textContent += method + ' ' + url + '\n';
                     document.getElementById('last-values').textContent =
                         JSON.stringify((options && options.values) || {});
+                    document.getElementById('last-swap').textContent = (options && options.swap) || '';
                 }
             };
             window.domus = {
@@ -163,6 +179,7 @@ class ShoppingScriptTest {
             <button type="button" id="end-drag">end</button>
             <div id="calls"></div>
             <div id="last-values"></div>
+            <div id="last-swap"></div>
             <div id="sortable-created"></div>
             <script>
             window.htmx = {
@@ -171,6 +188,7 @@ class ShoppingScriptTest {
                     calls.textContent += method + ' ' + url + '\n';
                     document.getElementById('last-values').textContent =
                         JSON.stringify((options && options.values) || {});
+                    document.getElementById('last-swap').textContent = (options && options.swap) || '';
                 }
             };
             window.domus = {
