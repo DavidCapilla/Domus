@@ -7,10 +7,7 @@ import java.util.UUID
 
 @Service
 class GetShoppingListUseCase(
-    private val currentList: CurrentShoppingList,
     private val repository: ShoppingListRepository,
 ) {
-    fun get(): ShoppingList? = currentList.find()
-
     fun get(listId: UUID): ShoppingList? = repository.findById(listId)
 }

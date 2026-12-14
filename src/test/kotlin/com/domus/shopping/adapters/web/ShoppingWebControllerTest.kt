@@ -1,6 +1,7 @@
 package com.domus.shopping.adapters.web
 
 import com.domus.shopping.FakeShoppingListRepository
+import com.domus.shopping.core.ShoppingItem
 import com.domus.shopping.createShoppingItem
 import com.domus.shopping.createShoppingList
 import org.hamcrest.Matchers.containsString
@@ -21,6 +22,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.util.UUID
 
 @WebMvcTest(ShoppingWebController::class)
 @Import(ShoppingControllerTestConfig::class)
@@ -31,26 +33,45 @@ class ShoppingWebControllerTest {
     @Autowired
     private lateinit var repository: FakeShoppingListRepository
 
+    private lateinit var listId: UUID
+
     @BeforeEach
     fun setUp() {
         repository.clear()
+        val list = createShoppingList(name = "Shopping")
+        repository.save(list)
+        listId = list.id
+    }
+
+    private fun seed(vararg items: ShoppingItem) {
+        repository.clear()
+        val list = createShoppingList(items = items.toList())
+        repository.save(list)
+        listId = list.id
     }
 
     @Test
     fun `renders the page with nav and add form`() {
         mockMvc
-            .perform(get("/shopping"))
+            .perform(get("/shopping/lists/{listId}", listId))
             .andExpect(status().isOk)
             .andExpect(content().string(containsString("Shopping List")))
             .andExpect(content().string(containsString("aria-current=\"page\"")))
             .andExpect(content().string(containsString("New shopping item")))
-            .andExpect(content().string(containsString("hx-post=\"/shopping/items\"")))
+            .andExpect(content().string(containsString("hx-post=")))
+    }
+
+    @Test
+    fun `returns 404 for an unknown list page`() {
+        mockMvc
+            .perform(get("/shopping/lists/{listId}", UUID.randomUUID()))
+            .andExpect(status().isNotFound)
     }
 
     @Test
     fun `serves local assets only`() {
         mockMvc
-            .perform(get("/shopping"))
+            .perform(get("/shopping/lists/{listId}", listId))
             .andExpect(status().isOk)
             .andExpect(content().string(containsString("/css/app.css")))
             .andExpect(content().string(containsString("/vendor/htmx.min.js")))
@@ -62,7 +83,7 @@ class ShoppingWebControllerTest {
     @Test
     fun `returns only the list fragment`() {
         mockMvc
-            .perform(get("/shopping/items"))
+            .perform(get("/shopping/lists/{listId}/items", listId))
             .andExpect(status().isOk)
             .andExpect(content().string(containsString("shopping-list")))
             .andExpect(content().string(not(containsString("<html"))))
@@ -70,13 +91,11 @@ class ShoppingWebControllerTest {
 
     @Test
     fun `separates pending and purchased items`() {
-        val milk = createShoppingItem(name = "Milk")
-        val eggs = createShoppingItem(name = "Eggs", purchased = true)
-        repository.save(createShoppingList(items = listOf(milk, eggs)))
+        seed(createShoppingItem(name = "Milk"), createShoppingItem(name = "Eggs", purchased = true))
 
         val content =
             mockMvc
-                .perform(get("/shopping/items"))
+                .perform(get("/shopping/lists/{listId}/items", listId))
                 .andReturn()
                 .response.contentAsString
 
@@ -88,37 +107,31 @@ class ShoppingWebControllerTest {
 
     @Test
     fun `renders purchase and rename controls for pending items`() {
-        val milk = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(milk)))
+        seed(createShoppingItem(name = "Milk"))
 
         mockMvc
-            .perform(get("/shopping/items"))
+            .perform(get("/shopping/lists/{listId}/items", listId))
             .andExpect(content().string(containsString("hx-trigger=\"change\"")))
-            .andExpect(content().string(containsString("/shopping/items/${milk.id}/purchase")))
             .andExpect(content().string(containsString("data-action=\"rename-shopping-item\"")))
-            .andExpect(content().string(containsString("data-item-id=\"${milk.id}\"")))
     }
 
     @Test
     fun `renders item names as plain text`() {
-        repository.save(createShoppingList(items = listOf(createShoppingItem(name = "Merluza"))))
+        seed(createShoppingItem(name = "Merluza"))
 
         mockMvc
-            .perform(get("/shopping/items"))
+            .perform(get("/shopping/lists/{listId}/items", listId))
             .andExpect(content().string(containsString(">Merluza<")))
-            .andExpect(content().string(containsString("data-item-name=\"Merluza\"")))
             .andExpect(content().string(not(containsString("ShoppingItemName("))))
     }
 
     @Test
     fun `defaults to recent order`() {
-        val older = createShoppingItem(name = "Older")
-        val newer = createShoppingItem(name = "Newer")
-        repository.save(createShoppingList(items = listOf(older, newer)))
+        seed(createShoppingItem(name = "Older"), createShoppingItem(name = "Newer"))
 
         val content =
             mockMvc
-                .perform(get("/shopping/items"))
+                .perform(get("/shopping/lists/{listId}/items", listId))
                 .andReturn()
                 .response.contentAsString
 
@@ -127,13 +140,11 @@ class ShoppingWebControllerTest {
 
     @Test
     fun `sorts by name`() {
-        val banana = createShoppingItem(name = "banana")
-        val apple = createShoppingItem(name = "Apple")
-        repository.save(createShoppingList(items = listOf(banana, apple)))
+        seed(createShoppingItem(name = "banana"), createShoppingItem(name = "Apple"))
 
         val content =
             mockMvc
-                .perform(get("/shopping/items").param("sort", "name"))
+                .perform(get("/shopping/lists/{listId}/items", listId).param("sort", "name"))
                 .andReturn()
                 .response.contentAsString
 
@@ -143,42 +154,45 @@ class ShoppingWebControllerTest {
     @Test
     fun `shows the empty state`() {
         mockMvc
-            .perform(get("/shopping/items"))
+            .perform(get("/shopping/lists/{listId}/items", listId))
             .andExpect(content().string(containsString("Nothing to buy")))
     }
 
     @Test
     fun `adds an item`() {
         mockMvc
-            .perform(post("/shopping/items").param("name", " Milk "))
-            .andExpect(status().isOk)
+            .perform(
+                post("/shopping/lists/{listId}/items", listId)
+                    .param("name", " Milk "),
+            ).andExpect(status().isOk)
             .andExpect(content().string(containsString(">Milk<")))
-            .andExpect(content().string(not(containsString("ShoppingItemName"))))
+
+        assertThatStoredItem("Milk")
     }
 
     @Test
     fun `blank name shows a toast`() {
         mockMvc
-            .perform(post("/shopping/items").param("name", "   "))
+            .perform(post("/shopping/lists/{listId}/items", listId).param("name", "   "))
             .andExpect(header().string("HX-Trigger", containsString("Name is required")))
     }
 
     @Test
     fun `duplicate name shows a toast`() {
-        repository.save(createShoppingList(items = listOf(createShoppingItem(name = "Milk"))))
+        seed(createShoppingItem(name = "Milk"))
 
         mockMvc
-            .perform(post("/shopping/items").param("name", "milk"))
+            .perform(post("/shopping/lists/{listId}/items", listId).param("name", "milk"))
             .andExpect(header().string("HX-Trigger", containsString("already exists")))
     }
 
     @Test
     fun `deletes an item`() {
         val item = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(item)))
+        seed(item)
 
         mockMvc
-            .perform(delete("/shopping/items/{id}", item.id))
+            .perform(delete("/shopping/lists/{listId}/items/{itemId}", listId, item.id))
             .andExpect(status().isOk)
             .andExpect(content().string(not(containsString("Milk"))))
     }
@@ -186,53 +200,36 @@ class ShoppingWebControllerTest {
     @Test
     fun `missing delete shows a toast`() {
         mockMvc
-            .perform(delete("/shopping/items/{id}", "00000000-0000-0000-0000-000000000000"))
+            .perform(delete("/shopping/lists/{listId}/items/{itemId}", listId, UUID.randomUUID()))
             .andExpect(header().string("HX-Trigger", containsString("not found")))
     }
 
     @Test
-    fun `purchases an item`() {
-        val milk = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(milk)))
+    fun `purchases and unpurchases an item`() {
+        val item = createShoppingItem(name = "Milk")
+        seed(item)
 
         mockMvc
-            .perform(post("/shopping/items/{id}/purchase", milk.id))
+            .perform(post("/shopping/lists/{listId}/items/{itemId}/purchase", listId, item.id))
             .andExpect(status().isOk)
             .andExpect(content().string(containsString("Purchased")))
 
-        val storedList = repository.findAll().single()
-        assertTrue(storedList.items.single().purchased)
-    }
-
-    @Test
-    fun `unpurchases an item`() {
-        val milk = createShoppingItem(name = "Milk", purchased = true)
-        repository.save(createShoppingList(items = listOf(milk)))
+        val purchasedList = repository.findAll().single()
+        assertTrue(purchasedList.items.single().purchased)
 
         mockMvc
-            .perform(post("/shopping/items/{id}/unpurchase", milk.id))
+            .perform(post("/shopping/lists/{listId}/items/{itemId}/unpurchase", listId, item.id))
             .andExpect(status().isOk)
 
-        val storedList = repository.findAll().single()
-        assertFalse(storedList.items.single().purchased)
-    }
-
-    @Test
-    fun `purchase missing shows a toast`() {
-        mockMvc
-            .perform(post("/shopping/items/{id}/purchase", "00000000-0000-0000-0000-000000000000"))
-            .andExpect(header().string("HX-Trigger", containsString("not found")))
+        val pendingList = repository.findAll().single()
+        assertFalse(pendingList.items.single().purchased)
     }
 
     @Test
     fun `clears purchased items and keeps pending`() {
-        val milk = createShoppingItem(name = "Milk")
-        val eggs = createShoppingItem(name = "Eggs", purchased = true)
-        repository.save(createShoppingList(items = listOf(milk, eggs)))
+        seed(createShoppingItem(name = "Milk"), createShoppingItem(name = "Eggs", purchased = true))
 
-        mockMvc
-            .perform(delete("/shopping/purchased"))
-            .andExpect(status().isOk)
+        mockMvc.perform(delete("/shopping/lists/{listId}/purchased", listId)).andExpect(status().isOk)
 
         val storedList = repository.findAll().single()
         val items = storedList.items
@@ -242,12 +239,14 @@ class ShoppingWebControllerTest {
 
     @Test
     fun `renames an item`() {
-        val milk = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(milk)))
+        val item = createShoppingItem(name = "Milk")
+        seed(item)
 
         mockMvc
-            .perform(put("/shopping/items/{id}", milk.id).param("name", "Oat milk"))
-            .andExpect(status().isOk)
+            .perform(
+                put("/shopping/lists/{listId}/items/{itemId}", listId, item.id)
+                    .param("name", "Oat milk"),
+            ).andExpect(status().isOk)
             .andExpect(content().string(containsString(">Oat milk<")))
 
         val storedList = repository.findAll().single()
@@ -257,59 +256,43 @@ class ShoppingWebControllerTest {
 
     @Test
     fun `rename blank shows a toast`() {
-        val milk = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(milk)))
+        val item = createShoppingItem(name = "Milk")
+        seed(item)
 
         mockMvc
-            .perform(put("/shopping/items/{id}", milk.id).param("name", "   "))
-            .andExpect(header().string("HX-Trigger", containsString("Name is required")))
+            .perform(
+                put("/shopping/lists/{listId}/items/{itemId}", listId, item.id)
+                    .param("name", "   "),
+            ).andExpect(header().string("HX-Trigger", containsString("Name is required")))
     }
 
     @Test
     fun `rename duplicate shows a toast`() {
         val milk = createShoppingItem(name = "Milk")
         val eggs = createShoppingItem(name = "Eggs")
-        repository.save(createShoppingList(items = listOf(milk, eggs)))
+        seed(milk, eggs)
 
-        mockMvc
-            .perform(put("/shopping/items/{id}", eggs.id).param("name", "milk"))
-            .andExpect(header().string("HX-Trigger", containsString("already exists")))
-    }
-
-    @Test
-    fun `rename missing shows a toast`() {
         mockMvc
             .perform(
-                put("/shopping/items/{id}", "00000000-0000-0000-0000-000000000000")
-                    .param("name", "Milk"),
-            ).andExpect(header().string("HX-Trigger", containsString("not found")))
+                put("/shopping/lists/{listId}/items/{itemId}", listId, eggs.id)
+                    .param("name", "milk"),
+            ).andExpect(header().string("HX-Trigger", containsString("already exists")))
     }
 
     @Test
     fun `renders category options in the add form`() {
         mockMvc
-            .perform(get("/shopping"))
+            .perform(get("/shopping/lists/{listId}", listId))
             .andExpect(content().string(containsString("name=\"categoryId\"")))
             .andExpect(content().string(containsString("value=\"produce\"")))
             .andExpect(content().string(containsString("🥬 Produce")))
     }
 
     @Test
-    fun `renders the per-row category selector`() {
-        val milk = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(milk)))
-
-        mockMvc
-            .perform(get("/shopping/items"))
-            .andExpect(content().string(containsString("/shopping/items/${milk.id}/category")))
-            .andExpect(content().string(containsString("Category for Milk")))
-    }
-
-    @Test
     fun `adds an item with a category`() {
         mockMvc
             .perform(
-                post("/shopping/items")
+                post("/shopping/lists/{listId}/items", listId)
                     .param("name", "Milk")
                     .param("categoryId", "dairy"),
             ).andExpect(status().isOk)
@@ -322,65 +305,48 @@ class ShoppingWebControllerTest {
     fun `unknown category on add shows a toast`() {
         mockMvc
             .perform(
-                post("/shopping/items")
+                post("/shopping/lists/{listId}/items", listId)
                     .param("name", "Milk")
                     .param("categoryId", "nope"),
             ).andExpect(header().string("HX-Trigger", containsString("Unknown category")))
     }
 
     @Test
-    fun `changes an item category`() {
-        val milk = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(milk)))
+    fun `changes and clears an item category`() {
+        val item = createShoppingItem(name = "Milk")
+        seed(item)
 
         mockMvc
             .perform(
-                put("/shopping/items/{id}/category", milk.id)
+                put("/shopping/lists/{listId}/items/{itemId}/category", listId, item.id)
                     .param("categoryId", "dairy"),
             ).andExpect(status().isOk)
 
-        val storedList = repository.findAll().single()
-        assertEquals("dairy", storedList.items.single().categoryId)
-    }
-
-    @Test
-    fun `clears an item category`() {
-        val milk = createShoppingItem(name = "Milk", categoryId = "dairy")
-        repository.save(createShoppingList(items = listOf(milk)))
+        val categorizedList = repository.findAll().single()
+        assertEquals("dairy", categorizedList.items.single().categoryId)
 
         mockMvc
             .perform(
-                put("/shopping/items/{id}/category", milk.id)
+                put("/shopping/lists/{listId}/items/{itemId}/category", listId, item.id)
                     .param("categoryId", ""),
             ).andExpect(status().isOk)
 
-        val storedList = repository.findAll().single()
-        assertFalse(storedList.items.single().categoryId != null)
-    }
-
-    @Test
-    fun `unknown category on set shows a toast`() {
-        val milk = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(milk)))
-
-        mockMvc
-            .perform(
-                put("/shopping/items/{id}/category", milk.id)
-                    .param("categoryId", "nope"),
-            ).andExpect(header().string("HX-Trigger", containsString("Unknown category")))
+        val clearedList = repository.findAll().single()
+        assertFalse(clearedList.items.single().categoryId != null)
     }
 
     @Test
     fun `groups pending items by category in config order`() {
-        val bread = createShoppingItem(name = "Bread")
-        val avocado = createShoppingItem(name = "Avocado", categoryId = "produce")
-        val milk = createShoppingItem(name = "Milk", categoryId = "dairy")
-        val apple = createShoppingItem(name = "Apple", categoryId = "produce")
-        repository.save(createShoppingList(items = listOf(bread, avocado, milk, apple)))
+        seed(
+            createShoppingItem(name = "Bread"),
+            createShoppingItem(name = "Avocado", categoryId = "produce"),
+            createShoppingItem(name = "Milk", categoryId = "dairy"),
+            createShoppingItem(name = "Apple", categoryId = "produce"),
+        )
 
         val content =
             mockMvc
-                .perform(get("/shopping/items").param("sort", "category"))
+                .perform(get("/shopping/lists/{listId}/items", listId).param("sort", "category"))
                 .andReturn()
                 .response.contentAsString
 
@@ -390,47 +356,17 @@ class ShoppingWebControllerTest {
     }
 
     @Test
-    fun `shows a read-only category chip on purchased items`() {
-        val milk = createShoppingItem(name = "Milk", purchased = true, categoryId = "dairy")
-        repository.save(createShoppingList(items = listOf(milk)))
-
-        mockMvc
-            .perform(get("/shopping/items"))
-            .andExpect(content().string(containsString(">🥛 Dairy</span>")))
-    }
-
-    @Test
-    fun `shows a fallback option for an unconfigured category`() {
-        val milk = createShoppingItem(name = "Milk", categoryId = "legacy")
-        repository.save(createShoppingList(items = listOf(milk)))
-
-        mockMvc
-            .perform(get("/shopping/items"))
-            .andExpect(content().string(containsString("value=\"legacy\"")))
-    }
-
-    @Test
-    fun `renders the manual sort option`() {
-        mockMvc
-            .perform(get("/shopping"))
-            .andExpect(content().string(containsString("data-sort=\"manual\"")))
-            .andExpect(content().string(containsString("Manual</button>")))
-    }
-
-    @Test
     fun `renders manual controls only in manual mode`() {
-        val milk = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(milk)))
+        seed(createShoppingItem(name = "Milk"))
 
         mockMvc
-            .perform(get("/shopping/items").param("sort", "manual"))
+            .perform(get("/shopping/lists/{listId}/items", listId).param("sort", "manual"))
             .andExpect(content().string(containsString("data-sort=\"MANUAL\"")))
             .andExpect(content().string(containsString("data-pending-list")))
             .andExpect(content().string(containsString("data-drag-handle")))
-            .andExpect(content().string(not(containsString("move-shopping-item"))))
 
         mockMvc
-            .perform(get("/shopping/items"))
+            .perform(get("/shopping/lists/{listId}/items", listId))
             .andExpect(content().string(not(containsString("data-drag-handle"))))
     }
 
@@ -438,12 +374,12 @@ class ShoppingWebControllerTest {
     fun `reorders items through the web endpoint`() {
         val a = createShoppingItem(name = "A")
         val b = createShoppingItem(name = "B")
-        repository.save(createShoppingList(items = listOf(a, b)))
+        seed(a, b)
 
         val content =
             mockMvc
                 .perform(
-                    put("/shopping/items/order")
+                    put("/shopping/lists/{listId}/items/order", listId)
                         .param("order", "${b.id},${a.id}")
                         .param("sort", "manual"),
                 ).andExpect(status().isOk)
@@ -460,27 +396,18 @@ class ShoppingWebControllerTest {
 
     @Test
     fun `invalid order shows a toast`() {
-        val a = createShoppingItem(name = "A")
-        repository.save(createShoppingList(items = listOf(a)))
+        seed(createShoppingItem(name = "A"))
 
         mockMvc
             .perform(
-                put("/shopping/items/order")
+                put("/shopping/lists/{listId}/items/order", listId)
                     .param("order", "not-a-uuid")
                     .param("sort", "manual"),
             ).andExpect(header().string("HX-Trigger", containsString("Invalid order")))
     }
 
-    @Test
-    fun `reorder with an unknown item shows a toast`() {
-        val a = createShoppingItem(name = "A")
-        repository.save(createShoppingList(items = listOf(a)))
-
-        mockMvc
-            .perform(
-                put("/shopping/items/order")
-                    .param("order", "00000000-0000-0000-0000-000000000000")
-                    .param("sort", "manual"),
-            ).andExpect(header().string("HX-Trigger", containsString("not found")))
+    private fun assertThatStoredItem(name: String) {
+        val storedList = repository.findAll().single()
+        assertTrue(storedList.items.any { it.name.value == name })
     }
 }

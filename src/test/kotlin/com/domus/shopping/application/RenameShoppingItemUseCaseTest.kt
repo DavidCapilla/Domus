@@ -3,6 +3,7 @@ package com.domus.shopping.application
 import com.domus.shopping.FakeShoppingListRepository
 import com.domus.shopping.core.ShoppingItemAlreadyExistsException
 import com.domus.shopping.core.ShoppingItemNotFoundException
+import com.domus.shopping.core.ShoppingListNotFoundException
 import com.domus.shopping.createShoppingItem
 import com.domus.shopping.createShoppingList
 import org.assertj.core.api.Assertions.assertThat
@@ -13,7 +14,7 @@ import java.util.UUID
 
 class RenameShoppingItemUseCaseTest {
     private val repository = FakeShoppingListRepository()
-    private val useCase = RenameShoppingItemUseCase(repository, CurrentShoppingList(repository))
+    private val useCase = RenameShoppingItemUseCase(repository)
 
     @BeforeEach
     fun setUp() {
@@ -23,11 +24,12 @@ class RenameShoppingItemUseCaseTest {
     @Test
     fun `renames the item and persists it`() {
         val item = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(item)))
+        val list = createShoppingList(items = listOf(item))
+        repository.save(list)
 
-        val list = useCase.rename(item.id, "Oat milk")
+        val updated = useCase.rename(list.id, item.id, "Oat milk")
 
-        val renamed = list.items.single()
+        val renamed = updated.items.single()
         assertThat(renamed.name.value).isEqualTo("Oat milk")
         val storedList = repository.findAll().single()
         val stored = storedList.items.single()
@@ -38,17 +40,25 @@ class RenameShoppingItemUseCaseTest {
     fun `rejects a duplicate name`() {
         val milk = createShoppingItem(name = "Milk")
         val eggs = createShoppingItem(name = "Eggs")
-        repository.save(createShoppingList(items = listOf(milk, eggs)))
+        val list = createShoppingList(items = listOf(milk, eggs))
+        repository.save(list)
 
-        assertThatThrownBy { useCase.rename(eggs.id, "milk") }
+        assertThatThrownBy { useCase.rename(list.id, eggs.id, "milk") }
             .isInstanceOf(ShoppingItemAlreadyExistsException::class.java)
     }
 
     @Test
     fun `fails when the item is missing`() {
-        repository.save(createShoppingList())
+        val list = createShoppingList()
+        repository.save(list)
 
-        assertThatThrownBy { useCase.rename(UUID.randomUUID(), "Milk") }
+        assertThatThrownBy { useCase.rename(list.id, UUID.randomUUID(), "Milk") }
             .isInstanceOf(ShoppingItemNotFoundException::class.java)
+    }
+
+    @Test
+    fun `fails when the list is missing`() {
+        assertThatThrownBy { useCase.rename(UUID.randomUUID(), UUID.randomUUID(), "Milk") }
+            .isInstanceOf(ShoppingListNotFoundException::class.java)
     }
 }

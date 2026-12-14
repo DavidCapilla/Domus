@@ -2,6 +2,7 @@ package com.domus.shopping.application
 
 import com.domus.shopping.FakeShoppingListRepository
 import com.domus.shopping.core.ShoppingItemNotFoundException
+import com.domus.shopping.core.ShoppingListNotFoundException
 import com.domus.shopping.createShoppingItem
 import com.domus.shopping.createShoppingList
 import org.assertj.core.api.Assertions.assertThat
@@ -12,7 +13,7 @@ import java.util.UUID
 
 class ReorderShoppingItemsUseCaseTest {
     private val repository = FakeShoppingListRepository()
-    private val useCase = ReorderShoppingItemsUseCase(repository, CurrentShoppingList(repository))
+    private val useCase = ReorderShoppingItemsUseCase(repository)
 
     @BeforeEach
     fun setUp() {
@@ -23,11 +24,12 @@ class ReorderShoppingItemsUseCaseTest {
     fun `reorders and persists positions`() {
         val a = createShoppingItem(name = "A")
         val b = createShoppingItem(name = "B")
-        repository.save(createShoppingList(items = listOf(a, b)))
+        val list = createShoppingList(items = listOf(a, b))
+        repository.save(list)
 
-        val list = useCase.reorder(listOf(b.id, a.id))
+        val updated = useCase.reorder(list.id, listOf(b.id, a.id))
 
-        val byName = list.items.associateBy { it.name.value }
+        val byName = updated.items.associateBy { it.name.value }
         assertThat(byName["A"]!!.position).isEqualTo(1)
         assertThat(byName["B"]!!.position).isEqualTo(0)
 
@@ -37,17 +39,18 @@ class ReorderShoppingItemsUseCaseTest {
     }
 
     @Test
-    fun `fails when the list does not exist`() {
-        assertThatThrownBy { useCase.reorder(listOf(UUID.randomUUID())) }
-            .isInstanceOf(ShoppingItemNotFoundException::class.java)
+    fun `fails when the list is missing`() {
+        assertThatThrownBy { useCase.reorder(UUID.randomUUID(), listOf(UUID.randomUUID())) }
+            .isInstanceOf(ShoppingListNotFoundException::class.java)
     }
 
     @Test
     fun `fails for an unknown item`() {
         val a = createShoppingItem(name = "A")
-        repository.save(createShoppingList(items = listOf(a)))
+        val list = createShoppingList(items = listOf(a))
+        repository.save(list)
 
-        assertThatThrownBy { useCase.reorder(listOf(a.id, UUID.randomUUID())) }
+        assertThatThrownBy { useCase.reorder(list.id, listOf(a.id, UUID.randomUUID())) }
             .isInstanceOf(ShoppingItemNotFoundException::class.java)
     }
 }

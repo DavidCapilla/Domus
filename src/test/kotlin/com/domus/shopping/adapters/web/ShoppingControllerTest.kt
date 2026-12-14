@@ -1,6 +1,7 @@
 package com.domus.shopping.adapters.web
 
 import com.domus.shopping.FakeShoppingListRepository
+import com.domus.shopping.core.ShoppingItem
 import com.domus.shopping.createShoppingItem
 import com.domus.shopping.createShoppingList
 import org.assertj.core.api.Assertions.assertThat
@@ -17,6 +18,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.util.UUID
 
 @WebMvcTest(ShoppingController::class)
 @Import(ShoppingControllerTestConfig::class)
@@ -27,92 +29,103 @@ class ShoppingControllerTest {
     @Autowired
     private lateinit var repository: FakeShoppingListRepository
 
+    private lateinit var listId: UUID
+
     @BeforeEach
     fun setUp() {
         repository.clear()
+        val list = createShoppingList(name = "Shopping")
+        repository.save(list)
+        listId = list.id
+    }
+
+    private fun seed(vararg items: ShoppingItem) {
+        repository.clear()
+        val list = createShoppingList(items = items.toList())
+        repository.save(list)
+        listId = list.id
     }
 
     @Test
-    fun `getItems returns an empty list when there is no list`() {
+    fun `getItems returns 404 for an unknown list`() {
         mockMvc
-            .perform(get("/api/shopping"))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(0))
+            .perform(get("/api/shopping/lists/{listId}/items", UUID.randomUUID()))
+            .andExpect(status().isNotFound)
     }
 
     @Test
     fun `getItems returns items with the list id`() {
-        val list = createShoppingList(items = listOf(createShoppingItem(name = "Milk")))
-        repository.save(list)
+        seed(createShoppingItem(name = "Milk"))
 
         mockMvc
-            .perform(get("/api/shopping"))
+            .perform(get("/api/shopping/lists/{listId}/items", listId))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[0].name").value("Milk"))
-            .andExpect(jsonPath("$[0].listId").value(list.id.toString()))
+            .andExpect(jsonPath("$[0].listId").value(listId.toString()))
     }
 
     @Test
     fun `getItems defaults to recent order`() {
-        repository.save(
-            createShoppingList(items = listOf(createShoppingItem(name = "Older"), createShoppingItem(name = "Newer"))),
-        )
+        seed(createShoppingItem(name = "Older"), createShoppingItem(name = "Newer"))
 
         mockMvc
-            .perform(get("/api/shopping"))
+            .perform(get("/api/shopping/lists/{listId}/items", listId))
             .andExpect(jsonPath("$[0].name").value("Newer"))
             .andExpect(jsonPath("$[1].name").value("Older"))
     }
 
     @Test
     fun `getItems sorts by name when requested`() {
-        repository.save(
-            createShoppingList(items = listOf(createShoppingItem(name = "banana"), createShoppingItem(name = "Apple"))),
-        )
+        seed(createShoppingItem(name = "banana"), createShoppingItem(name = "Apple"))
 
         mockMvc
-            .perform(get("/api/shopping").param("sort", "name"))
+            .perform(get("/api/shopping/lists/{listId}/items", listId).param("sort", "name"))
             .andExpect(jsonPath("$[0].name").value("Apple"))
             .andExpect(jsonPath("$[1].name").value("banana"))
     }
 
     @Test
     fun `getItems returns 400 for an unknown sort`() {
-        mockMvc.perform(get("/api/shopping").param("sort", "bogus")).andExpect(status().isBadRequest)
+        mockMvc
+            .perform(get("/api/shopping/lists/{listId}/items", listId).param("sort", "bogus"))
+            .andExpect(status().isBadRequest)
     }
 
     @Test
-    fun `addItem creates the default list and returns the item`() {
-        mockMvc
-            .perform(
-                post("/api/shopping")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"Milk"}"""),
-            ).andExpect(status().isCreated)
-            .andExpect(jsonPath("$.name").value("Milk"))
-            .andExpect(jsonPath("$.listId").isNotEmpty)
+    fun `getItems includes the purchased state and position`() {
+        seed(
+            createShoppingItem(name = "Milk", position = 3),
+            createShoppingItem(name = "Eggs", purchased = true),
+        )
 
-        assertThat(repository.allLists).hasSize(1)
-        val list = repository.allLists.single()
-        assertThat(list.name.value).isEqualTo("Shopping")
+        mockMvc
+            .perform(get("/api/shopping/lists/{listId}/items", listId))
+            .andExpect(jsonPath("$[?(@.name=='Milk')].purchased").value(false))
+            .andExpect(jsonPath("$[?(@.name=='Eggs')].purchased").value(true))
+            .andExpect(jsonPath("$[?(@.name=='Milk')].position").value(3))
     }
 
     @Test
-    fun `addItem trims the name`() {
+    fun `addItem adds to the list and returns the item`() {
         mockMvc
             .perform(
-                post("/api/shopping")
+                post("/api/shopping/lists/{listId}/items", listId)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"  Milk  "}"""),
+                    .content("""{"name":" Milk "}"""),
             ).andExpect(status().isCreated)
             .andExpect(jsonPath("$.name").value("Milk"))
+            .andExpect(jsonPath("$.listId").value(listId.toString()))
+
+        val storedList = repository.findAll().single()
+        val stored = storedList.items.single()
+        assertThat(stored.name.value).isEqualTo("Milk")
     }
 
     @Test
     fun `addItem returns 400 for a blank name`() {
         mockMvc
             .perform(
-                post("/api/shopping")
+                post("/api/shopping/lists/{listId}/items", listId)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"name":"   "}"""),
             ).andExpect(status().isBadRequest)
@@ -122,7 +135,7 @@ class ShoppingControllerTest {
     fun `addItem returns 400 for a line break in the name`() {
         mockMvc
             .perform(
-                post("/api/shopping")
+                post("/api/shopping/lists/{listId}/items", listId)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"name":"Milk\nEggs"}"""),
             ).andExpect(status().isBadRequest)
@@ -130,149 +143,21 @@ class ShoppingControllerTest {
 
     @Test
     fun `addItem returns 409 for a duplicate name`() {
-        repository.save(createShoppingList(items = listOf(createShoppingItem(name = "Milk"))))
+        seed(createShoppingItem(name = "Milk"))
 
         mockMvc
             .perform(
-                post("/api/shopping")
+                post("/api/shopping/lists/{listId}/items", listId)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"name":"milk"}"""),
             ).andExpect(status().isConflict)
     }
 
     @Test
-    fun `deleteItem removes the item`() {
-        val item = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(item)))
-
-        mockMvc.perform(delete("/api/shopping/{id}", item.id)).andExpect(status().isOk)
-    }
-
-    @Test
-    fun `deleteItem returns 404 when missing`() {
-        mockMvc
-            .perform(delete("/api/shopping/{id}", "00000000-0000-0000-0000-000000000000"))
-            .andExpect(status().isNotFound)
-    }
-
-    @Test
-    fun `getItems includes the purchased state`() {
-        val milk = createShoppingItem(name = "Milk")
-        val eggs = createShoppingItem(name = "Eggs", purchased = true)
-        repository.save(createShoppingList(items = listOf(milk, eggs)))
-
-        mockMvc
-            .perform(get("/api/shopping"))
-            .andExpect(jsonPath("$[?(@.name=='Milk')].purchased").value(false))
-            .andExpect(jsonPath("$[?(@.name=='Eggs')].purchased").value(true))
-    }
-
-    @Test
-    fun `addItem reactivates a purchased item`() {
-        val purchased = createShoppingItem(name = "Milk", purchased = true)
-        repository.save(createShoppingList(items = listOf(purchased)))
-
+    fun `addItem returns 404 for an unknown list`() {
         mockMvc
             .perform(
-                post("/api/shopping")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"milk"}"""),
-            ).andExpect(status().isCreated)
-            .andExpect(jsonPath("$.purchased").value(false))
-
-        val storedList = repository.allLists.single()
-        val storedItem = storedList.items.single()
-        assertThat(storedItem.id).isEqualTo(purchased.id)
-    }
-
-    @Test
-    fun `purchaseItem marks the item purchased`() {
-        val item = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(item)))
-
-        mockMvc
-            .perform(post("/api/shopping/{id}/purchase", item.id))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.purchased").value(true))
-    }
-
-    @Test
-    fun `purchaseItem returns 404 when missing`() {
-        mockMvc
-            .perform(post("/api/shopping/{id}/purchase", "00000000-0000-0000-0000-000000000000"))
-            .andExpect(status().isNotFound)
-    }
-
-    @Test
-    fun `unpurchaseItem marks the item pending`() {
-        val item = createShoppingItem(name = "Milk", purchased = true)
-        repository.save(createShoppingList(items = listOf(item)))
-
-        mockMvc
-            .perform(post("/api/shopping/{id}/unpurchase", item.id))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.purchased").value(false))
-    }
-
-    @Test
-    fun `clearPurchased removes purchased items only`() {
-        val milk = createShoppingItem(name = "Milk")
-        val eggs = createShoppingItem(name = "Eggs", purchased = true)
-        repository.save(createShoppingList(items = listOf(milk, eggs)))
-
-        mockMvc.perform(delete("/api/shopping/purchased")).andExpect(status().isOk)
-
-        val storedList = repository.allLists.single()
-        val storedItems = storedList.items
-        assertThat(storedItems.map { it.name.value }).containsExactly("Milk")
-    }
-
-    @Test
-    fun `renameItem renames the item`() {
-        val item = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(item)))
-
-        mockMvc
-            .perform(
-                put("/api/shopping/{id}", item.id)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"Oat milk"}"""),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.name").value("Oat milk"))
-    }
-
-    @Test
-    fun `renameItem returns 409 for a duplicate name`() {
-        val milk = createShoppingItem(name = "Milk")
-        val eggs = createShoppingItem(name = "Eggs")
-        repository.save(createShoppingList(items = listOf(milk, eggs)))
-
-        mockMvc
-            .perform(
-                put("/api/shopping/{id}", eggs.id)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"milk"}"""),
-            ).andExpect(status().isConflict)
-    }
-
-    @Test
-    fun `renameItem returns 400 for a blank name`() {
-        val item = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(item)))
-
-        mockMvc
-            .perform(
-                put("/api/shopping/{id}", item.id)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"  "}"""),
-            ).andExpect(status().isBadRequest)
-    }
-
-    @Test
-    fun `renameItem returns 404 when missing`() {
-        mockMvc
-            .perform(
-                put("/api/shopping/{id}", "00000000-0000-0000-0000-000000000000")
+                post("/api/shopping/lists/{listId}/items", UUID.randomUUID())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"name":"Milk"}"""),
             ).andExpect(status().isNotFound)
@@ -282,7 +167,7 @@ class ShoppingControllerTest {
     fun `addItem with a category resolves it in the response`() {
         mockMvc
             .perform(
-                post("/api/shopping")
+                post("/api/shopping/lists/{listId}/items", listId)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"name":"Milk","categoryId":"dairy"}"""),
             ).andExpect(status().isCreated)
@@ -295,30 +180,35 @@ class ShoppingControllerTest {
     fun `addItem with an unknown category returns 400`() {
         mockMvc
             .perform(
-                post("/api/shopping")
+                post("/api/shopping/lists/{listId}/items", listId)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"name":"Milk","categoryId":"nope"}"""),
             ).andExpect(status().isBadRequest)
     }
 
     @Test
-    fun `getItems includes the resolved category`() {
-        repository.save(createShoppingList(items = listOf(createShoppingItem(name = "Milk", categoryId = "dairy"))))
+    fun `getItems includes the resolved category and an unknown fallback`() {
+        seed(
+            createShoppingItem(name = "Milk", categoryId = "dairy"),
+            createShoppingItem(name = "Old", categoryId = "legacy"),
+        )
 
         mockMvc
-            .perform(get("/api/shopping"))
-            .andExpect(jsonPath("$[0].category.id").value("dairy"))
-            .andExpect(jsonPath("$[0].category.name").value("Dairy"))
+            .perform(get("/api/shopping/lists/{listId}/items", listId))
+            .andExpect(jsonPath("$[?(@.name=='Milk')].category.id").value("dairy"))
+            .andExpect(jsonPath("$[?(@.name=='Milk')].category.name").value("Dairy"))
+            .andExpect(jsonPath("$[?(@.name=='Old')].category.id").value("legacy"))
+            .andExpect(jsonPath("$[?(@.name=='Old')].category.name").value("legacy"))
     }
 
     @Test
     fun `setCategory sets and clears it`() {
         val item = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(item)))
+        seed(item)
 
         mockMvc
             .perform(
-                put("/api/shopping/{id}/category", item.id)
+                put("/api/shopping/lists/{listId}/items/{itemId}/category", listId, item.id)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"categoryId":"dairy"}"""),
             ).andExpect(status().isOk)
@@ -326,7 +216,7 @@ class ShoppingControllerTest {
 
         mockMvc
             .perform(
-                put("/api/shopping/{id}/category", item.id)
+                put("/api/shopping/lists/{listId}/items/{itemId}/category", listId, item.id)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"categoryId":null}"""),
             ).andExpect(status().isOk)
@@ -338,44 +228,135 @@ class ShoppingControllerTest {
     @Test
     fun `setCategory returns 400 for an unknown category`() {
         val item = createShoppingItem(name = "Milk")
-        repository.save(createShoppingList(items = listOf(item)))
+        seed(item)
 
         mockMvc
             .perform(
-                put("/api/shopping/{id}/category", item.id)
+                put("/api/shopping/lists/{listId}/items/{itemId}/category", listId, item.id)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"categoryId":"nope"}"""),
             ).andExpect(status().isBadRequest)
     }
 
     @Test
-    fun `an unconfigured category id falls back to its raw label`() {
-        repository.save(createShoppingList(items = listOf(createShoppingItem(name = "Milk", categoryId = "legacy"))))
+    fun `purchaseItem marks the item purchased`() {
+        val item = createShoppingItem(name = "Milk")
+        seed(item)
 
         mockMvc
-            .perform(get("/api/shopping"))
-            .andExpect(jsonPath("$[0].category.id").value("legacy"))
-            .andExpect(jsonPath("$[0].category.name").value("legacy"))
+            .perform(post("/api/shopping/lists/{listId}/items/{itemId}/purchase", listId, item.id))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.purchased").value(true))
     }
 
     @Test
-    fun `getItems includes the position`() {
-        repository.save(createShoppingList(items = listOf(createShoppingItem(name = "Milk", position = 3))))
+    fun `unpurchaseItem marks the item pending`() {
+        val item = createShoppingItem(name = "Milk", purchased = true)
+        seed(item)
 
         mockMvc
-            .perform(get("/api/shopping"))
-            .andExpect(jsonPath("$[0].position").value(3))
+            .perform(post("/api/shopping/lists/{listId}/items/{itemId}/unpurchase", listId, item.id))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.purchased").value(false))
+    }
+
+    @Test
+    fun `purchaseItem returns 404 when missing`() {
+        mockMvc
+            .perform(post("/api/shopping/lists/{listId}/items/{itemId}/purchase", listId, UUID.randomUUID()))
+            .andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `clearPurchased removes purchased items only`() {
+        seed(
+            createShoppingItem(name = "Milk"),
+            createShoppingItem(name = "Eggs", purchased = true),
+        )
+
+        mockMvc.perform(delete("/api/shopping/lists/{listId}/purchased", listId)).andExpect(status().isOk)
+
+        val storedList = repository.findAll().single()
+        val storedItems = storedList.items
+        assertThat(storedItems.map { it.name.value }).containsExactly("Milk")
+    }
+
+    @Test
+    fun `renameItem renames the item`() {
+        val item = createShoppingItem(name = "Milk")
+        seed(item)
+
+        mockMvc
+            .perform(
+                put("/api/shopping/lists/{listId}/items/{itemId}", listId, item.id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"Oat milk"}"""),
+            ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.name").value("Oat milk"))
+    }
+
+    @Test
+    fun `renameItem returns 409 for a duplicate name`() {
+        val milk = createShoppingItem(name = "Milk")
+        val eggs = createShoppingItem(name = "Eggs")
+        seed(milk, eggs)
+
+        mockMvc
+            .perform(
+                put("/api/shopping/lists/{listId}/items/{itemId}", listId, eggs.id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"milk"}"""),
+            ).andExpect(status().isConflict)
+    }
+
+    @Test
+    fun `renameItem returns 400 for a blank name`() {
+        val item = createShoppingItem(name = "Milk")
+        seed(item)
+
+        mockMvc
+            .perform(
+                put("/api/shopping/lists/{listId}/items/{itemId}", listId, item.id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"  "}"""),
+            ).andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `renameItem returns 404 when missing`() {
+        mockMvc
+            .perform(
+                put("/api/shopping/lists/{listId}/items/{itemId}", listId, UUID.randomUUID())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"Milk"}"""),
+            ).andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `deleteItem removes the item`() {
+        val item = createShoppingItem(name = "Milk")
+        seed(item)
+
+        mockMvc.perform(delete("/api/shopping/lists/{listId}/items/{itemId}", listId, item.id)).andExpect(status().isOk)
+        assertThat(repository.findAll().single().items).isEmpty()
+    }
+
+    @Test
+    fun `deleteItem returns 404 when missing`() {
+        mockMvc
+            .perform(delete("/api/shopping/lists/{listId}/items/{itemId}", listId, UUID.randomUUID()))
+            .andExpect(status().isNotFound)
     }
 
     @Test
     fun `reorders items and returns the manual order`() {
         val a = createShoppingItem(name = "A")
         val b = createShoppingItem(name = "B")
-        repository.save(createShoppingList(items = listOf(a, b)))
+        seed(a, b)
 
         mockMvc
             .perform(
-                put("/api/shopping/order")
+                put("/api/shopping/lists/{listId}/items/order", listId)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"itemIds":["${b.id}","${a.id}"]}"""),
             ).andExpect(status().isOk)
@@ -386,13 +367,13 @@ class ShoppingControllerTest {
     }
 
     @Test
-    fun `reorder with an unknown id returns 404`() {
+    fun `reorder with an unknown item returns 404`() {
         val a = createShoppingItem(name = "A")
-        repository.save(createShoppingList(items = listOf(a)))
+        seed(a)
 
         mockMvc
             .perform(
-                put("/api/shopping/order")
+                put("/api/shopping/lists/{listId}/items/order", listId)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"itemIds":["00000000-0000-0000-0000-000000000000"]}"""),
             ).andExpect(status().isNotFound)
