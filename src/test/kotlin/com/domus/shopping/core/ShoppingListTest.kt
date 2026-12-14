@@ -211,4 +211,19 @@ class ShoppingListTest {
         assertThatThrownBy { list.copy(items = listOf(a)).reorderPending(listOf(UUID.randomUUID())) }
             .isInstanceOf(ShoppingItemNotFoundException::class.java)
     }
+
+    @Test
+    fun `renames the list`() {
+        val renamed = list.rename(ShoppingListName.of("Groceries"))
+
+        assertThat(renamed.name.value).isEqualTo("Groceries")
+        assertThat(renamed.id).isEqualTo(list.id)
+    }
+
+    @Test
+    fun `renaming the list to the same name is a no-op`() {
+        val renamed = list.rename(ShoppingListName.of("shopping"))
+
+        assertThat(renamed).isSameAs(list)
+    }
 }

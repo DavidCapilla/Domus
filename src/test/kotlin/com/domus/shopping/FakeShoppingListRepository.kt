@@ -21,4 +21,6 @@ class FakeShoppingListRepository : ShoppingListRepository {
         lists.removeAll { it.id == list.id }
         lists.add(list)
     }
+
+    override fun delete(id: UUID): Boolean = lists.removeAll { it.id == id }
 }

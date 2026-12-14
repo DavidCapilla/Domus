@@ -103,4 +103,15 @@ class JsonShoppingListRepositoryTest {
 
         assertThatThrownBy { repository().findById(fileId) }.isInstanceOf(IllegalArgumentException::class.java)
     }
+
+    @Test
+    fun `deletes a list document`() {
+        val repository = repository()
+        val list = createShoppingList(name = "Groceries")
+        repository.save(list)
+
+        assertThat(repository.delete(list.id)).isTrue()
+        assertThat(repository.findById(list.id)).isNull()
+        assertThat(repository.delete(list.id)).isFalse()
+    }
 }

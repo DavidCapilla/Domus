@@ -85,6 +85,11 @@ data class ShoppingList(
         return copy(items = items.map { if (it.id == itemId) it.copy(purchased = purchased) else it })
     }
 
+    fun rename(newName: ShoppingListName): ShoppingList {
+        if (name == newName) return this
+        return copy(name = newName)
+    }
+
     companion object {
         fun create(name: ShoppingListName): ShoppingList = ShoppingList(id = UUID.randomUUID(), name = name)
     }

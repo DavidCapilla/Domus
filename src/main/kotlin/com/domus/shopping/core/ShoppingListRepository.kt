@@ -8,4 +8,6 @@ interface ShoppingListRepository {
     fun findById(id: UUID): ShoppingList?
 
     fun save(list: ShoppingList)
+
+    fun delete(id: UUID): Boolean
 }
