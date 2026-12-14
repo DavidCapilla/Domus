@@ -29,7 +29,7 @@ Ad-hoc notes and memory do not survive between people or devices.
 ## Goals
 
 - Capture a **Shopping item** quickly by name.
-- Show a shared **Shopping list** to every household member.
+- Show one or more shared **Shopping lists** to every household member.
 - Mark items bought during a trip, and clear them in one sweep afterwards.
 - Remove items that are no longer needed.
 - Optional grouping by **Shopping category**, and a simple manual order.
@@ -46,8 +46,6 @@ Ad-hoc notes and memory do not survive between people or devices.
   inventory system ([#32](https://github.com/DavidCapilla/Domus/issues/32)).
 - Scheduling, recurrence, or reminders.
 - Cross-household or multi-tenant lists.
-- Multiple named lists in the first version. Several named lists for the same
-  household are a future extension ([#165](https://github.com/DavidCapilla/Domus/issues/165)).
 
 ## Users
 
@@ -89,23 +87,24 @@ Ad-hoc notes and memory do not survive between people or devices.
   position with unpositioned items last, then by name. The order persists across
   restarts and is renumbered on each reorder. Purchased items keep their position
   but are not dragged.
-- **FR-10 One default list in v1.** A **Shopping list** is an aggregate that owns
-  its items. The application resolves the current list and, if none exists,
-  creates one with a generated id and the default name `Shopping`. There is no
-  hardcoded list id. Multiple named lists for the same household are a future
-  extension, and the model already stores list identity so no item data has to be
-  migrated when they arrive.
-- **FR-11 JSON API.** The list is available at `/api/shopping`: list, add,
-  delete, and later mark purchased, un-purchase, clear purchased, rename, and set
-  category. Responses include the current list's id. The UI consumes the same
-  application use cases; the API contract is defined first.
-- **FR-12 Web UI.** A `/shopping` page provides quick add, list, buy, and clear,
+- **FR-10 Multiple named lists.** A **Shopping list** is an aggregate that owns
+  its items, and a household can keep several named lists. There is no default
+  list: list selection is explicit in the route, and `/shopping` is a list index.
+  List names are unique case-insensitively. Deleting a list deletes its items with
+  it. Items never move between lists; each item belongs to exactly one list.
+- **FR-11 JSON API.** Lists are managed at `/api/shopping/lists`, and items under
+  `/api/shopping/lists/{listId}/items`. The v1 single-list routes are removed;
+  there is no default-list alias. The UI consumes the same application use cases;
+  the API contract is defined first.
+- **FR-12 Web UI.** `/shopping` lists the household's shopping lists; a specific
+  list is at `/shopping/lists/{listId}` with quick add, list, buy, and clear,
   optimized for a phone. The chores dashboard stays at `/`. A shared top
   navigation links Chores and Shopping on both pages.
 - **FR-13 Persistence.** Each **Shopping list** aggregate is stored as one JSON
   document per list under `domus.persistence.shopping.dir` (default
   `./data/shopping`), named `<listId>.json`, written atomically, following
   [ADR-0004](../adrs/0004-shopping-list-aggregate-and-json-persistence.md).
+  Multiple lists are multiple documents; deleting a list removes its document.
   Optional fields (purchased, category, manual position) are added later and read
   with defaults, following expand-then-contract. Chores and history remain CSV
   under [ADR-0002](../adrs/0002-csv-persistence-and-expand-then-contract.md).
@@ -148,17 +147,18 @@ A **Shopping item** is an entity inside the list and records:
   category slice.
 - `position`: optional manual order. Added in the manual-order slice.
 
-In v1 the application resolves a single default list. List selection is an
-application concern, not part of the aggregate. Optional fields are appended to
-the JSON document and read with defaults, so existing documents stay valid.
+There is no default list. A household may keep zero or more lists; the web shows a
+list index, and every item route carries a list id. List selection is explicit,
+not part of the aggregate. Optional fields are appended to the JSON document and
+read with defaults, so existing documents stay valid.
 
 ## Acceptance criteria
 
 - [ ] An item can be added, listed, and deleted through the JSON API.
-- [ ] Every item belongs to the current **Shopping list** aggregate, and responses
-      include that list's id.
-- [ ] The current list is resolved and auto-created with a generated id and the
-      default name when none exists; no list id is hardcoded.
+- [ ] Lists can be created, renamed, and deleted through the JSON API; list names
+      are unique case-insensitively, and deleting a list removes its items.
+- [ ] Every item belongs to exactly one **Shopping list**, addressed by its list
+      id; there is no default-list alias.
 - [ ] Names are trimmed, non-blank, at most 100 characters, and reject line
       breaks; duplicates of pending items are rejected case-insensitively per
       list.
@@ -172,17 +172,14 @@ the JSON document and read with defaults, so existing documents stay valid.
       category, and an unconfigured stored id falls back to its raw label.
 - [ ] Pending items can be reordered by drag or move buttons, and the Manual sort
       reflects the saved order across restarts.
-- [ ] `/shopping` is a mobile-first page reachable from a shared top navigation;
-      the chores dashboard remains at `/`.
+- [ ] `/shopping` lists the household's shopping lists and `/shopping/lists/{id}`
+      shows one; a selector switches lists; the chores dashboard remains at `/`.
 - [ ] Each list persists as one JSON document and survives a restart.
 - [ ] `mvn test`, `mvn ktlint:check`,
       `python3 scripts/check-md-links.py`, and `git diff --check` pass.
 
 ## Open questions
 
-- Multiple named lists and their selection are tracked in
-  [#165](https://github.com/DavidCapilla/Domus/issues/165). Item data needs no
-  migration because list identity is already stored.
 - Category ids are stable configuration keys. Removing an id leaves existing
   items pointing at it; they are shown with the raw id as a fallback label.
 - Multi-device synchronization later needs a version and merge strategy on the
@@ -191,6 +188,7 @@ the JSON document and read with defaults, so existing documents stay valid.
 ## References
 
 - [Issue #31: Shopping List Management](https://github.com/DavidCapilla/Domus/issues/31)
+- [ADR-0005: Multiple named shopping lists](../adrs/0005-multiple-shopping-lists.md)
 - [ADR-0004: Shopping list aggregate and JSON persistence](../adrs/0004-shopping-list-aggregate-and-json-persistence.md)
 - [ADR-0002: CSV persistence and expand-then-contract](../adrs/0002-csv-persistence-and-expand-then-contract.md)
 - [ADR-0001: Adopt Spec-Driven Development](../adrs/0001-adopt-spec-driven-development.md)
