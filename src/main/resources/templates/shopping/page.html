@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>Shopping List</title>
+    <title th:text="|${list.name} · Shopping|">Shopping List</title>
     <th:block th:replace="~{fragments/assets :: assets}"></th:block>
     <script th:src="@{/vendor/sortable.min.js}"></script>
     <script th:src="@{/js/shopping.js}"></script>
@@ -12,7 +12,27 @@
 <div th:replace="~{fragments/toast :: toast}"></div>
 <div th:replace="~{fragments/nav :: nav(active='shopping')}"></div>
 
-<h1 class="text-2xl font-bold mb-4">Shopping List</h1>
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <h1 class="text-2xl font-bold break-words" th:text="${list.name}">Shopping List</h1>
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-action="create-list"
+                class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">New list</button>
+        <button type="button" data-action="rename-list"
+                th:attr="data-list-id=${list.id},data-list-name=${list.name}"
+                class="px-3 py-1 text-sm border rounded hover:bg-gray-100">Rename</button>
+        <button type="button" data-action="delete-list"
+                th:attr="data-list-id=${list.id},data-list-name=${list.name}"
+                class="px-3 py-1 text-sm border border-red-300 text-red-600 rounded hover:bg-red-50">Delete</button>
+    </div>
+</div>
+
+<div class="mb-4">
+    <label for="list-selector" class="block text-sm text-gray-600 mb-1">List</label>
+    <select id="list-selector" data-list-selector class="p-2 border rounded w-full">
+        <option th:each="l : ${lists}" th:value="@{/shopping/lists/{id}(id=${l.id})}"
+                th:text="${l.name}" th:selected="${l.id == list.id}"></option>
+    </select>
+</div>
 
 <div th:replace="~{shopping/list :: shopping-list}"></div>
 </body>

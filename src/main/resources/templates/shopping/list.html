@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<div id="shopping-list" th:fragment="shopping-list" th:attr="data-sort=${sort.name()}">
-    <form th:attr="hx-post=@{/shopping/items}" hx-target="#shopping-list" hx-swap="outerHTML"
+<div id="shopping-list" th:fragment="shopping-list"
+     th:attr="data-sort=${sort.name()},data-list-id=${listId}">
+    <form th:attr="hx-post=@{/shopping/lists/{listId}/items(listId=${listId})}"
+          hx-target="#shopping-list" hx-swap="outerHTML"
           class="flex flex-wrap gap-2 mb-4">
         <input type="hidden" name="sort" th:value="${sort.name()}"/>
         <input type="text" name="name" placeholder="Add an item" required
@@ -18,19 +20,19 @@
 
     <div role="group" aria-label="Sort items" class="flex flex-wrap gap-2 mb-4">
         <button type="button" data-sort="recent"
-                th:attr="hx-get=@{/shopping/items?sort=recent}" hx-target="#shopping-list" hx-swap="outerHTML"
+                th:attr="hx-get=@{/shopping/lists/{listId}/items(listId=${listId},sort=recent)}" hx-target="#shopping-list" hx-swap="outerHTML"
                 th:classappend="${sort.name() == 'RECENT'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
                 class="px-3 py-1 rounded-full border text-sm">Recent</button>
         <button type="button" data-sort="name"
-                th:attr="hx-get=@{/shopping/items?sort=name}" hx-target="#shopping-list" hx-swap="outerHTML"
+                th:attr="hx-get=@{/shopping/lists/{listId}/items(listId=${listId},sort=name)}" hx-target="#shopping-list" hx-swap="outerHTML"
                 th:classappend="${sort.name() == 'NAME'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
                 class="px-3 py-1 rounded-full border text-sm">A–Z</button>
         <button type="button" data-sort="category"
-                th:attr="hx-get=@{/shopping/items?sort=category}" hx-target="#shopping-list" hx-swap="outerHTML"
+                th:attr="hx-get=@{/shopping/lists/{listId}/items(listId=${listId},sort=category)}" hx-target="#shopping-list" hx-swap="outerHTML"
                 th:classappend="${sort.name() == 'CATEGORY'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
                 class="px-3 py-1 rounded-full border text-sm">Category</button>
         <button type="button" data-sort="manual"
-                th:attr="hx-get=@{/shopping/items?sort=manual}" hx-target="#shopping-list" hx-swap="outerHTML"
+                th:attr="hx-get=@{/shopping/lists/{listId}/items(listId=${listId},sort=manual)}" hx-target="#shopping-list" hx-swap="outerHTML"
                 th:classappend="${sort.name() == 'MANUAL'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
                 class="px-3 py-1 rounded-full border text-sm">Manual</button>
     </div>
@@ -42,7 +44,7 @@
             th:text="|${group.emoji != null ? group.emoji + ' ' : ''}${group.label}|"></h3>
         <ul data-pending-list class="divide-y divide-gray-200">
             <li th:each="item : ${group.items}" th:attr="data-item-id=${item.id}">
-                <div th:replace="~{shopping/item :: shopping-item(item=${item}, sort=${sort}, categories=${categories})}"></div>
+                <div th:replace="~{shopping/item :: shopping-item(item=${item}, sort=${sort}, categories=${categories}, listId=${listId})}"></div>
             </li>
         </ul>
     </th:block>
@@ -60,7 +62,7 @@
                 th:text="|${group.emoji != null ? group.emoji + ' ' : ''}${group.label}|"></h3>
             <ul class="divide-y divide-gray-200">
                 <li th:each="item : ${group.items}">
-                    <div th:replace="~{shopping/item :: shopping-item(item=${item}, sort=${sort}, categories=${categories})}"></div>
+                    <div th:replace="~{shopping/item :: shopping-item(item=${item}, sort=${sort}, categories=${categories}, listId=${listId})}"></div>
                 </li>
             </ul>
         </th:block>
