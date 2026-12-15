@@ -10,3 +10,4 @@ next number. Superseded decisions stay in place and point to their replacement.
 | [ADR-0003](0003-chore-history-persistence.md) | Persist chore history in an append-only CSV with compensating writes | Accepted | 2026-12-08 |
 | [ADR-0004](0004-shopping-list-aggregate-and-json-persistence.md) | Model the shopping list as an aggregate and persist one JSON document per list | Accepted | 2026-12-09 |
 | [ADR-0005](0005-multiple-shopping-lists.md) | Multiple named shopping lists with list-scoped routes and cascade delete | Accepted | 2026-12-13 |
+| [ADR-0006](0006-standardized-item-catalogue.md) | Standardized item catalogue as local config with deterministic matching | Accepted | 2026-12-15 |

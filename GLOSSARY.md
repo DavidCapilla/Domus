@@ -92,6 +92,31 @@ The action that removes all **Purchased items** from the **Shopping list** at on
 An optional label used to group **Shopping items**, for example Produce, Dairy, or
 Household. An item without one is ungrouped.
 
+### Canonical item
+
+A standardized grocery or household item in the **Item catalogue**, identified by
+a stable id. Aliases in any language refer to the same canonical item. It is a
+generic product, not a brand, size, or variant.
+
+### Alias
+
+A name or spelling, tagged with its language, that refers to a **Canonical item**.
+
+### Item catalogue
+
+The configured set of **Canonical items** and **Aliases** used to standardize
+shopping item names.
+
+### Normalization
+
+The language-agnostic preparation of an item name (trimming, case, accents,
+punctuation, and whitespace) before it is matched against aliases.
+
+### Match suggestion
+
+A proposed **Canonical item** for a **Shopping item** name. The user may link it,
+link and optionally rename the item to the suggested spelling, or dismiss it.
+
 ## Process
 
 Canonical rules live in [AGENTS.md](AGENTS.md) and the ADRs; this is a quick
