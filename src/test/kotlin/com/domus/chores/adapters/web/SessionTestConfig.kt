@@ -20,8 +20,4 @@ class SessionTestConfig {
         householdMembersView: HouseholdMembersView,
         selectedMemberCookies: SelectedMemberCookies,
     ): SelectedMemberResolver = SelectedMemberResolver(householdMembersView, selectedMemberCookies)
-
-    @Bean
-    fun selectedMemberModelAttributes(selectedMemberResolver: SelectedMemberResolver): SelectedMemberModelAttributes =
-        SelectedMemberModelAttributes(selectedMemberResolver)
 }

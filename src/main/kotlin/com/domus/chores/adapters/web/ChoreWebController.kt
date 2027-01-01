@@ -4,7 +4,6 @@ import com.domus.chores.adapters.web.dto.AreaDto
 import com.domus.chores.adapters.web.dto.ChoreResponse
 import com.domus.chores.adapters.web.dto.DashboardResponse
 import com.domus.chores.adapters.web.dto.HistoryEventResponse
-import com.domus.chores.adapters.web.dto.HouseholdMemberDto
 import com.domus.chores.adapters.web.dto.toDomain
 import com.domus.chores.application.CompleteChoreUseCase
 import com.domus.chores.application.CreateChoreUseCase
@@ -17,7 +16,6 @@ import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.UnknownAssigneeException
-import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -41,7 +39,6 @@ class ChoreWebController(
     private val rotateChoreUseCase: RotateChoreUseCase,
     private val getChoreHistoryUseCase: GetChoreHistoryUseCase,
     private val householdMembers: HouseholdMembersView,
-    private val selectedMemberModelAttributes: SelectedMemberModelAttributes,
 ) {
     @ModelAttribute("today")
     fun today(): LocalDate = LocalDate.now()
@@ -51,16 +48,6 @@ class ChoreWebController(
 
     @ModelAttribute("areas")
     fun areas(): Array<AreaDto> = AreaDto.entries.toTypedArray()
-
-    @ModelAttribute("members")
-    fun members(): List<HouseholdMemberDto> = householdMembers.all()
-
-    @ModelAttribute
-    fun selectedMemberAttributes(
-        model: Model,
-        request: HttpServletRequest,
-        response: HttpServletResponse,
-    ) = selectedMemberModelAttributes.populate(model, request, response)
 
     @GetMapping("/")
     fun index(): String = "dashboard/page"
