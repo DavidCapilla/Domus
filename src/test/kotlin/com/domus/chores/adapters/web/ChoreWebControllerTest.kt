@@ -961,4 +961,116 @@ class ChoreWebControllerTest {
                 .andExpect(content().string(containsString("data-default-assignee-filter=\"MINE_AND_UNASSIGNED\"")))
         }
     }
+
+    @Nested
+    inner class ActorAttribution {
+        @Test
+        fun `creating a chore records the selected member as actor`() {
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .cookie(Cookie("domus.selected-user", "partner"))
+                        .param("name", "Web actor create")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "one_time")
+                        .param("area", "NONE"),
+                ).andExpect(status().isOk)
+
+            assertTrue(historyRepository.allEvents.single().actorId == "partner")
+        }
+
+        @Test
+        fun `creating a chore records no actor without a selected member`() {
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .param("name", "Web actor anon")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "one_time")
+                        .param("area", "NONE"),
+                ).andExpect(status().isOk)
+
+            assertTrue(historyRepository.allEvents.single().actorId == null)
+        }
+
+        @Test
+        fun `editing a chore records the selected member as actor`() {
+            repository.save(createChore(name = "Web actor edit", assigneeId = "david"))
+
+            mockMvc
+                .perform(
+                    put("/chores/{id}", repository.findByName(ChoreName.of("Web actor edit"))!!.id)
+                        .cookie(Cookie("domus.selected-user", "partner"))
+                        .param("name", "Web actor edit")
+                        .param("dueDate", "2026-06-22")
+                        .param("scheduleType", "one_time")
+                        .param("area", "NONE")
+                        .param("assigneeId", "david"),
+                ).andExpect(status().isOk)
+
+            assertTrue(historyRepository.allEvents.last().type == HistoryEventType.UPDATED)
+            assertTrue(historyRepository.allEvents.last().actorId == "partner")
+        }
+
+        @Test
+        fun `rotating a chore records the selected member as actor`() {
+            repository.save(createChore(name = "Web actor rotate", assigneeId = "david"))
+
+            mockMvc
+                .perform(
+                    post("/chores/{id}/rotate", repository.findByName(ChoreName.of("Web actor rotate"))!!.id)
+                        .cookie(Cookie("domus.selected-user", "partner")),
+                ).andExpect(status().isOk)
+
+            assertTrue(historyRepository.allEvents.last().type == HistoryEventType.UPDATED)
+            assertTrue(historyRepository.allEvents.last().actorId == "partner")
+        }
+
+        @Test
+        fun `completing a chore records the selected member as actor`() {
+            repository.save(createChore(name = "Web actor complete"))
+
+            mockMvc
+                .perform(
+                    post("/chores/{id}/complete", repository.findByName(ChoreName.of("Web actor complete"))!!.id)
+                        .cookie(Cookie("domus.selected-user", "partner")),
+                ).andExpect(status().isOk)
+
+            assertTrue(historyRepository.allEvents.last().type == HistoryEventType.COMPLETED)
+            assertTrue(historyRepository.allEvents.last().actorId == "partner")
+        }
+
+        @Test
+        fun `deleting a chore records the selected member as actor`() {
+            repository.save(createChore(name = "Web actor delete"))
+
+            mockMvc
+                .perform(
+                    delete("/chores/{id}", repository.findByName(ChoreName.of("Web actor delete"))!!.id)
+                        .cookie(Cookie("domus.selected-user", "partner")),
+                ).andExpect(status().isOk)
+
+            assertTrue(historyRepository.allEvents.last().type == HistoryEventType.DELETED)
+            assertTrue(historyRepository.allEvents.last().actorId == "partner")
+        }
+
+        @Test
+        fun `history detail shows the actor`() {
+            mockMvc
+                .perform(
+                    post("/chores")
+                        .cookie(Cookie("domus.selected-user", "david"))
+                        .param("name", "Web actor history")
+                        .param("dueDate", "2026-06-20")
+                        .param("scheduleType", "one_time")
+                        .param("area", "NONE"),
+                ).andExpect(status().isOk)
+            val chore = repository.findByName(ChoreName.of("Web actor history"))!!
+
+            mockMvc
+                .perform(get("/chores/{id}/detail", chore.id))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("by David")))
+        }
+    }
 }

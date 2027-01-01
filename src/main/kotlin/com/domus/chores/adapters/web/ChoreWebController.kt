@@ -16,6 +16,7 @@ import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.UnknownAssigneeException
+import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -39,6 +40,7 @@ class ChoreWebController(
     private val rotateChoreUseCase: RotateChoreUseCase,
     private val getChoreHistoryUseCase: GetChoreHistoryUseCase,
     private val householdMembers: HouseholdMembersView,
+    private val selectedMemberResolver: SelectedMemberResolver,
 ) {
     @ModelAttribute("today")
     fun today(): LocalDate = LocalDate.now()
@@ -59,6 +61,7 @@ class ChoreWebController(
     fun addChore(
         @ModelAttribute form: ChoreForm,
         model: Model,
+        request: HttpServletRequest,
         response: HttpServletResponse,
     ): String {
         if (form.name.isBlank()) {
@@ -80,6 +83,7 @@ class ChoreWebController(
                 area = form.area.toDomain(),
                 assigneeId = form.assigneeId,
                 autoRotate = form.autoRotate ?: false,
+                actorId = currentActor(request, response),
             )
         } catch (e: ChoreAlreadyExistsException) {
             toast(response, "A chore with this name already exists")
@@ -131,6 +135,7 @@ class ChoreWebController(
         @PathVariable id: UUID,
         @ModelAttribute form: ChoreUpdateForm,
         model: Model,
+        request: HttpServletRequest,
         response: HttpServletResponse,
     ): String {
         if (form.name.isBlank()) {
@@ -153,6 +158,7 @@ class ChoreWebController(
                 area = form.area.toDomain(),
                 assigneeId = form.assigneeId,
                 autoRotate = form.autoRotate ?: false,
+                actorId = currentActor(request, response),
             )
         } catch (e: ChoreAlreadyExistsException) {
             toast(response, "A chore with this name already exists")
@@ -175,10 +181,11 @@ class ChoreWebController(
     fun rotateChore(
         @PathVariable id: UUID,
         model: Model,
+        request: HttpServletRequest,
         response: HttpServletResponse,
     ): String {
         try {
-            rotateChoreUseCase.rotate(id)
+            rotateChoreUseCase.rotate(id, currentActor(request, response))
         } catch (e: ChoreNotFoundException) {
             toast(response, "Chore not found.")
             model.addAttribute("dashboard", dashboard())
@@ -192,10 +199,11 @@ class ChoreWebController(
     fun completeChore(
         @PathVariable id: UUID,
         model: Model,
+        request: HttpServletRequest,
         response: HttpServletResponse,
     ): String {
         try {
-            completeChoreUseCase.completeChore(id)
+            completeChoreUseCase.completeChore(id, currentActor(request, response))
         } catch (e: ChoreNotFoundException) {
             toast(response, "Chore not found.")
             model.addAttribute("dashboard", dashboard())
@@ -209,10 +217,11 @@ class ChoreWebController(
     fun deleteChore(
         @PathVariable id: UUID,
         model: Model,
+        request: HttpServletRequest,
         response: HttpServletResponse,
     ): String {
         try {
-            deleteChoreUseCase.deleteChore(id)
+            deleteChoreUseCase.deleteChore(id, currentActor(request, response))
         } catch (e: ChoreNotFoundException) {
             toast(response, "Chore not found.")
             model.addAttribute("dashboard", dashboard())
@@ -221,6 +230,11 @@ class ChoreWebController(
         model.addAttribute("dashboard", dashboard())
         return "dashboard/list :: chore-list"
     }
+
+    private fun currentActor(
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+    ): String? = selectedMemberResolver.resolve(request, response).member?.id
 
     private fun toast(
         response: HttpServletResponse,
