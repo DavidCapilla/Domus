@@ -49,3 +49,6 @@ domus:
         display-name: Partner
         emoji: "🐼"
         colour: "#735da8"
+  session:
+    cookie-name: domus.selected-user
+    max-age-days: 30
