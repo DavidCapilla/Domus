@@ -22,7 +22,14 @@
 <ul th:if="${!lists.isEmpty()}" class="space-y-2">
     <li th:each="l : ${lists}">
         <a th:href="@{/shopping/lists/{id}(id=${l.id})}"
-           class="block p-3 border border-gray-200 rounded hover:bg-gray-50" th:text="${l.name}">List</a>
+           class="block p-3 border border-gray-200 rounded hover:bg-gray-50">
+            <span class="font-medium" th:text="${l.name}">List</span>
+            <span th:if="${!l.previewNames.isEmpty()}" class="block text-sm text-gray-600">
+                <span th:text="${#strings.listJoin(l.previewNames, ', ')}">Milk, Eggs, Bread</span><span
+                        th:if="${l.remainingCount > 0}" th:text="| · +${l.remainingCount} more|"> · +2 more</span>
+            </span>
+            <span th:if="${l.previewNames.isEmpty()}" class="block text-sm text-gray-500 italic">No items to buy</span>
+        </a>
     </li>
 </ul>
 </body>

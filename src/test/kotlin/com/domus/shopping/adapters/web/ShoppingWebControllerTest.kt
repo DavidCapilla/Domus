@@ -422,6 +422,57 @@ class ShoppingWebControllerTest {
     }
 
     @Test
+    fun `shows a preview of pending items on the list index`() {
+        repository.clear()
+        repository.save(
+            createShoppingList(
+                name = "Groceries",
+                items =
+                    listOf(
+                        createShoppingItem(name = "Milk"),
+                        createShoppingItem(name = "Eggs", purchased = true),
+                        createShoppingItem(name = "Bread"),
+                        createShoppingItem(name = "Apples"),
+                        createShoppingItem(name = "Cheese"),
+                    ),
+            ),
+        )
+
+        val content =
+            mockMvc
+                .perform(get("/shopping"))
+                .andReturn()
+                .response.contentAsString
+
+        assertTrue(content.contains("Milk, Bread, Apples"))
+        assertTrue(content.contains("+1 more"))
+        assertFalse(content.contains("Eggs"))
+        assertFalse(content.contains("Cheese"))
+    }
+
+    @Test
+    fun `shows the empty preview state when a list has no pending items`() {
+        seed(createShoppingItem(name = "Milk", purchased = true))
+
+        val content =
+            mockMvc
+                .perform(get("/shopping"))
+                .andReturn()
+                .response.contentAsString
+
+        assertTrue(content.contains("No items to buy"))
+        assertFalse(content.contains("Milk"))
+    }
+
+    @Test
+    fun `renders a back arrow to the lists index`() {
+        mockMvc
+            .perform(get("/shopping/lists/{listId}", listId))
+            .andExpect(content().string(containsString("aria-label=\"Back to shopping lists\"")))
+            .andExpect(content().string(containsString("href=\"/shopping\"")))
+    }
+
+    @Test
     fun `renders the list page header with selector and actions`() {
         mockMvc
             .perform(get("/shopping/lists/{listId}", listId))
