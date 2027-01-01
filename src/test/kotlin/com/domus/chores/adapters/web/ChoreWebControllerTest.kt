@@ -939,7 +939,7 @@ class ChoreWebControllerTest {
                 .andExpect(content().string(containsString("data-selected-member=\"david\"")))
                 .andExpect(content().string(containsString("data-default-assignee-filter=\"MINE_AND_UNASSIGNED\"")))
                 .andExpect(content().string(containsString("data-filter-assignee=\"MINE_AND_UNASSIGNED\"")))
-                .andExpect(content().string(containsString("🙂 David + Unassigned")))
+                .andExpect(content().string(containsString("🙂 For me")))
         }
 
         @Test

@@ -65,7 +65,7 @@ class SelectedMemberIntegrationTest {
             .perform(get("/").cookie(Cookie("domus.selected-user", "david")))
             .andExpect(status().isOk)
             .andExpect(content().string(containsString("data-default-assignee-filter=\"MINE_AND_UNASSIGNED\"")))
-            .andExpect(content().string(containsString("🙂 David + Unassigned")))
+            .andExpect(content().string(containsString("🙂 For me")))
             .andExpect(content().string(containsString("selected=\"selected\">🙂 David</option>")))
     }
 }

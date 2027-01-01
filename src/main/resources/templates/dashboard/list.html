@@ -21,8 +21,8 @@
                     onclick="filterByAssignee('ALL')">Everyone</button>
             <button th:if="${selectedMember != null}" type="button" data-filter-assignee="MINE_AND_UNASSIGNED"
                     onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))"
-                    th:text="|${selectedMember.emoji != null ? selectedMember.emoji + ' ' : ''}${selectedMember.displayName} + Unassigned|"
-                    class="assignee-filter-button px-3 py-1 rounded-full border text-sm bg-white text-gray-700 border-gray-300 hover:bg-gray-100">Selected + Unassigned</button>
+                    th:text="|${selectedMember.emoji != null ? selectedMember.emoji + ' ' : ''}For me|"
+                    class="assignee-filter-button px-3 py-1 rounded-full border text-sm bg-white text-gray-700 border-gray-300 hover:bg-gray-100">For me</button>
             <button th:each="m : ${members}"
                     type="button" th:attr="data-filter-assignee=${m.id}"
                     onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))"

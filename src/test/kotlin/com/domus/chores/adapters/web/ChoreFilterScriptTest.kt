@@ -201,7 +201,7 @@ class ChoreFilterScriptTest {
             if (selectedMember != null) {
                 """
                 <button type="button" data-filter-assignee="MINE_AND_UNASSIGNED"
-                        onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">Selected + Unassigned</button>
+                        onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">For me</button>
                 """.trimIndent()
             } else {
                 ""
