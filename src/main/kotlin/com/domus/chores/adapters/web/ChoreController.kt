@@ -14,6 +14,10 @@ import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.UnknownAssigneeException
+import com.domus.chores.core.UnknownHouseholdMemberException
+import com.fasterxml.jackson.databind.JsonNode
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -26,6 +30,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
 import java.util.UUID
 
 @RestController
@@ -39,6 +44,7 @@ class ChoreController(
     private val rotateChoreUseCase: RotateChoreUseCase,
     private val getChoreHistoryUseCase: GetChoreHistoryUseCase,
     private val householdMembers: HouseholdMembersView,
+    private val selectedMemberResolver: SelectedMemberResolver,
 ) {
     @GetMapping
     fun getChores(): List<ChoreResponse> =
@@ -49,6 +55,8 @@ class ChoreController(
     @PostMapping
     fun addChore(
         @Valid @RequestBody request: ChoreRequest,
+        httpRequest: HttpServletRequest,
+        httpResponse: HttpServletResponse,
     ) {
         createChoreUseCase.addChore(
             name = request.name,
@@ -57,20 +65,52 @@ class ChoreController(
             area = request.area.toDomain(),
             assigneeId = request.assigneeId,
             autoRotate = request.autoRotate,
+            actorId = currentActor(httpRequest, httpResponse),
         )
     }
 
     @PostMapping("/{id}/complete")
     fun completeChore(
         @PathVariable id: UUID,
+        @RequestBody(required = false) body: JsonNode?,
+        httpRequest: HttpServletRequest,
+        httpResponse: HttpServletResponse,
     ) {
-        completeChoreUseCase.completeChore(id)
+        if (body != null && !body.isNull && !body.isObject) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid request body")
+        }
+        val actorId =
+            if (body == null || body.isNull || !body.has("actorId")) {
+                currentActor(httpRequest, httpResponse)
+            } else {
+                val actor = body.get("actorId")
+                when {
+                    actor.isNull -> {
+                        null
+                    }
+
+                    actor.isTextual -> {
+                        actor.asText()
+                    }
+
+                    else -> {
+                        throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid actorId")
+                    }
+                }
+            }
+        completeChoreUseCase.completeChore(id, actorId)
     }
 
     @PostMapping("/{id}/rotate")
     fun rotateChore(
         @PathVariable id: UUID,
-    ): ChoreResponse = ChoreResponse.fromDomain(rotateChoreUseCase.rotate(id), householdMembers)
+        httpRequest: HttpServletRequest,
+        httpResponse: HttpServletResponse,
+    ): ChoreResponse =
+        ChoreResponse.fromDomain(
+            rotateChoreUseCase.rotate(id, currentActor(httpRequest, httpResponse)),
+            householdMembers,
+        )
 
     @GetMapping("/{id}/history")
     fun getChoreHistory(
@@ -81,6 +121,8 @@ class ChoreController(
     fun updateChore(
         @PathVariable id: UUID,
         @Valid @RequestBody request: ChoreRequest,
+        httpRequest: HttpServletRequest,
+        httpResponse: HttpServletResponse,
     ): ChoreResponse =
         ChoreResponse.fromDomain(
             chore =
@@ -92,6 +134,7 @@ class ChoreController(
                     area = request.area.toDomain(),
                     assigneeId = request.assigneeId,
                     autoRotate = request.autoRotate,
+                    actorId = currentActor(httpRequest, httpResponse),
                 ),
             householdMembers = householdMembers,
         )
@@ -99,9 +142,16 @@ class ChoreController(
     @DeleteMapping("/{id}")
     fun deleteChore(
         @PathVariable id: UUID,
+        httpRequest: HttpServletRequest,
+        httpResponse: HttpServletResponse,
     ) {
-        deleteChoreUseCase.deleteChore(id)
+        deleteChoreUseCase.deleteChore(id, currentActor(httpRequest, httpResponse))
     }
+
+    private fun currentActor(
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+    ): String? = selectedMemberResolver.resolve(request, response).member?.id
 
     @ExceptionHandler(ChoreAlreadyExistsException::class)
     fun handleChoreAlreadyExists(): ResponseEntity<String> = ResponseEntity("Chore already exists", HttpStatus.CONFLICT)
@@ -112,4 +162,7 @@ class ChoreController(
     @ExceptionHandler(UnknownAssigneeException::class)
     fun handleUnknownAssignee(exception: UnknownAssigneeException): ResponseEntity<String> =
         ResponseEntity("Unknown assignee: ${exception.assigneeId}", HttpStatus.BAD_REQUEST)
+
+    @ExceptionHandler(UnknownHouseholdMemberException::class)
+    fun handleUnknownHouseholdMember(): ResponseEntity<String> = ResponseEntity("Unknown household member", HttpStatus.BAD_REQUEST)
 }

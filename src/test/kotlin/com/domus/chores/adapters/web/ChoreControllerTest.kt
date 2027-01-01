@@ -2,7 +2,9 @@ package com.domus.chores.adapters.web
 
 import com.domus.chores.core.ChoreName
 import com.domus.chores.createChore
+import jakarta.servlet.http.Cookie
 import org.assertj.core.api.Assertions.assertThat
+import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -277,5 +279,173 @@ class ChoreControllerTest {
             .andExpect(jsonPath("$.length()").value(2))
             .andExpect(jsonPath("$[0].type").value("DELETED"))
             .andExpect(jsonPath("$[1].type").value("CREATED"))
+    }
+
+    @Test
+    fun `createChore records the selected member as actor`() {
+        val dueDate = LocalDate.now().plusDays(14).toString()
+        mockMvc
+            .perform(
+                post("/api/chores")
+                    .cookie(Cookie("domus.selected-user", "david"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"Actored create","dueDate":"$dueDate"}"""),
+            ).andExpect(status().isOk)
+
+        assertThat(historyRepository.allEvents.single().actorId).isEqualTo("david")
+    }
+
+    @Test
+    fun `createChore records no actor without a selected member`() {
+        val dueDate = LocalDate.now().plusDays(14).toString()
+        mockMvc
+            .perform(
+                post("/api/chores")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"Anon create","dueDate":"$dueDate"}"""),
+            ).andExpect(status().isOk)
+
+        assertThat(historyRepository.allEvents.single().actorId).isNull()
+    }
+
+    @Test
+    fun `update rotate and delete record the selected member as actor`() {
+        val chore = createChore(name = "Actor mutations", assigneeId = "david")
+        repository.save(chore)
+        val dueDate = LocalDate.now().plusDays(14).toString()
+        val cookie = Cookie("domus.selected-user", "partner")
+
+        mockMvc
+            .perform(
+                put("/api/chores/{id}", chore.id)
+                    .cookie(cookie)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"Actor mutations","dueDate":"$dueDate","assigneeId":"david"}"""),
+            ).andExpect(status().isOk)
+        assertThat(historyRepository.allEvents.last().actorId).isEqualTo("partner")
+
+        mockMvc
+            .perform(post("/api/chores/{id}/rotate", chore.id).cookie(cookie))
+            .andExpect(status().isOk)
+        assertThat(historyRepository.allEvents.last().actorId).isEqualTo("partner")
+
+        mockMvc
+            .perform(delete("/api/chores/{id}", chore.id).cookie(cookie))
+            .andExpect(status().isOk)
+        val deleted = historyRepository.allEvents.last()
+        assertThat(deleted.type.name).isEqualTo("DELETED")
+        assertThat(deleted.actorId).isEqualTo("partner")
+    }
+
+    @Test
+    fun `completeChore uses the cookie actor when no body is sent`() {
+        val chore = createChore(name = "Complete no body")
+        repository.save(chore)
+
+        mockMvc
+            .perform(post("/api/chores/{id}/complete", chore.id).cookie(Cookie("domus.selected-user", "david")))
+            .andExpect(status().isOk)
+
+        assertThat(historyRepository.allEvents.single().actorId).isEqualTo("david")
+    }
+
+    @Test
+    fun `completeChore uses the cookie actor when actorId is omitted from the body`() {
+        val chore = createChore(name = "Complete omitted")
+        repository.save(chore)
+
+        mockMvc
+            .perform(
+                post("/api/chores/{id}/complete", chore.id)
+                    .cookie(Cookie("domus.selected-user", "david"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{}"),
+            ).andExpect(status().isOk)
+
+        assertThat(historyRepository.allEvents.single().actorId).isEqualTo("david")
+    }
+
+    @Test
+    fun `completeChore explicit actorId overrides the cookie actor`() {
+        val chore = createChore(name = "Complete override")
+        repository.save(chore)
+
+        mockMvc
+            .perform(
+                post("/api/chores/{id}/complete", chore.id)
+                    .cookie(Cookie("domus.selected-user", "david"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"actorId":"partner"}"""),
+            ).andExpect(status().isOk)
+
+        assertThat(historyRepository.allEvents.single().actorId).isEqualTo("partner")
+    }
+
+    @Test
+    fun `completeChore explicit null clears the cookie actor`() {
+        val chore = createChore(name = "Complete none")
+        repository.save(chore)
+
+        mockMvc
+            .perform(
+                post("/api/chores/{id}/complete", chore.id)
+                    .cookie(Cookie("domus.selected-user", "david"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"actorId":null}"""),
+            ).andExpect(status().isOk)
+
+        assertThat(historyRepository.allEvents.single().actorId).isNull()
+    }
+
+    @Test
+    fun `completeChore rejects an unknown actor and records nothing`() {
+        val chore = createChore(name = "Complete ghost")
+        repository.save(chore)
+
+        mockMvc
+            .perform(
+                post("/api/chores/{id}/complete", chore.id)
+                    .cookie(Cookie("domus.selected-user", "david"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"actorId":"ghost"}"""),
+            ).andExpect(status().isBadRequest)
+
+        assertThat(historyRepository.allEvents).isEmpty()
+        assertThat(repository.findById(chore.id)).isNotNull()
+    }
+
+    @Test
+    fun `completeChore rejects a non-text actorId and records nothing`() {
+        val chore = createChore(name = "Complete bad type")
+        repository.save(chore)
+
+        mockMvc
+            .perform(
+                post("/api/chores/{id}/complete", chore.id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"actorId":123}"""),
+            ).andExpect(status().isBadRequest)
+
+        assertThat(historyRepository.allEvents).isEmpty()
+    }
+
+    @Test
+    fun `getChoreHistory exposes and describes the actor`() {
+        val dueDate = LocalDate.now().plusDays(14).toString()
+        mockMvc
+            .perform(
+                post("/api/chores")
+                    .cookie(Cookie("domus.selected-user", "david"))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"Actor history","dueDate":"$dueDate"}"""),
+            ).andExpect(status().isOk)
+        val id = repository.findByName(ChoreName.of("Actor history"))!!.id
+
+        mockMvc
+            .perform(get("/api/chores/{id}/history", id))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].actorId").value("david"))
+            .andExpect(jsonPath("$[0].actor.displayName").value("David"))
+            .andExpect(jsonPath("$[0].description", containsString("by David")))
     }
 }

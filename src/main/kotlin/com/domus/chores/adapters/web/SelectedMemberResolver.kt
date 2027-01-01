@@ -18,20 +18,46 @@ class SelectedMemberResolver(
     private val householdMembers: HouseholdMembersView,
     private val cookies: SelectedMemberCookies,
 ) {
+    companion object {
+        private const val STATE_ATTRIBUTE = "com.domus.selectedMemberState"
+        private const val RENEWED_ATTRIBUTE = "com.domus.selectedMemberRenewed"
+    }
+
     fun resolve(
         request: HttpServletRequest,
         response: HttpServletResponse? = null,
     ): SelectedMemberState {
-        val raw = cookies.read(request) ?: return SelectedMemberState(member = null, promptDismissed = false)
-        val member = householdMembers.byId(raw)
-        if (member != null) {
-            response?.let { cookies.write(it, member.id) }
-            return SelectedMemberState(member = member, promptDismissed = false)
+        val state = state(request)
+        if (response != null && state.member != null && request.getAttribute(RENEWED_ATTRIBUTE) == null) {
+            cookies.write(response, state.member.id)
+            request.setAttribute(RENEWED_ATTRIBUTE, true)
         }
-        return SelectedMemberState(
-            member = null,
-            promptDismissed = raw == SelectedMemberCookies.NONE_VALUE,
-        )
+        return state
+    }
+
+    private fun state(request: HttpServletRequest): SelectedMemberState {
+        (request.getAttribute(STATE_ATTRIBUTE) as? SelectedMemberState)?.let { return it }
+        val raw = cookies.read(request)
+        val state =
+            when {
+                raw == null -> {
+                    SelectedMemberState(member = null, promptDismissed = false)
+                }
+
+                else -> {
+                    val member = householdMembers.byId(raw)
+                    if (member != null) {
+                        SelectedMemberState(member = member, promptDismissed = false)
+                    } else {
+                        SelectedMemberState(
+                            member = null,
+                            promptDismissed = raw == SelectedMemberCookies.NONE_VALUE,
+                        )
+                    }
+                }
+            }
+        request.setAttribute(STATE_ATTRIBUTE, state)
+        return state
     }
 
     fun set(
