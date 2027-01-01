@@ -39,14 +39,29 @@ The household member responsible for a chore. It is optional.
 
 A person in the household, identified by an id and a name.
 
+### Selected member
+
+The household member a browser has chosen as "you", held in a persistent cookie
+and used as the default assignee and default actor. It is optional and
+clearable. See [PRD-0003](docs/prds/0003-selected-member.md).
+
+### Actor
+
+The household member who performed a chore action, recorded on **History
+events**. It defaults to the **Selected member** and may differ from the chore's
+**Assignee**; the completion flow can override it.
+
 ### Auto-rotate
 
-When enabled, completing a recurring chore assigns the next household member.
+When enabled, completing a recurring chore assigns the next household member,
+unless a known **Actor** other than the assignee completed it, in which case the
+assignee stays.
 
 ### Completion
 
 Marking a chore done. A one-time chore is removed; a recurring chore moves to the
-next due date and rotates its assignee when auto-rotate is enabled.
+next due date and rotates its assignee when auto-rotate is enabled, unless a
+known **Actor** other than the assignee completed it.
 
 ### Dashboard
 
