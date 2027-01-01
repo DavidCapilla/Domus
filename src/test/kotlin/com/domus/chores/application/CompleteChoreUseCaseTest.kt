@@ -8,6 +8,7 @@ import com.domus.chores.core.HistoryEventType
 import com.domus.chores.core.HistoryOutcome
 import com.domus.chores.core.HistoryRepository
 import com.domus.chores.core.Schedule
+import com.domus.chores.core.UnknownHouseholdMemberException
 import com.domus.chores.createChore
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -120,6 +121,59 @@ class CompleteChoreUseCaseTest {
         assertThrows(ChoreNotFoundException::class.java) {
             useCase.completeChore(id)
         }
+        verify(historyRepository, never()).append(any())
+    }
+
+    @Test
+    fun `completeChore records the actor on the COMPLETED event`() {
+        val chore = createChore(name = "Clean kitchen", schedule = Schedule.OneTime)
+        whenever(repository.findById(chore.id)).doReturn(chore)
+        whenever(repository.delete(chore.id)).doReturn(true)
+
+        useCase.completeChore(chore.id, actorId = "partner")
+
+        verify(historyRepository).append(
+            argThat { event ->
+                event.type == HistoryEventType.COMPLETED &&
+                    event.outcome == HistoryOutcome.FINISHED &&
+                    event.actorId == "partner"
+            },
+        )
+    }
+
+    @Test
+    fun `completeChore records the actor on a continued completion`() {
+        val chore =
+            createChore(
+                name = "Water plants",
+                schedule = Schedule.EveryNDays(3),
+                assigneeId = "david",
+                autoRotate = true,
+            )
+        whenever(repository.findById(chore.id)).doReturn(chore)
+        whenever(repository.update(any())).doReturn(true)
+
+        useCase.completeChore(chore.id, actorId = "partner")
+
+        verify(historyRepository).append(
+            argThat { event ->
+                event.type == HistoryEventType.COMPLETED &&
+                    event.outcome == HistoryOutcome.CONTINUED &&
+                    event.actorId == "partner"
+            },
+        )
+    }
+
+    @Test
+    fun `completeChore rejects an unknown actor and records nothing`() {
+        val chore = createChore(name = "Clean kitchen", schedule = Schedule.OneTime)
+        whenever(repository.findById(chore.id)).doReturn(chore)
+
+        assertThrows(UnknownHouseholdMemberException::class.java) {
+            useCase.completeChore(chore.id, actorId = "ghost")
+        }
+
+        verify(repository, never()).delete(any())
         verify(historyRepository, never()).append(any())
     }
 }

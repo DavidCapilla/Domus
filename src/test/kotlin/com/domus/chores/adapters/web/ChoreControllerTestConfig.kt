@@ -83,6 +83,7 @@ class ChoreControllerTestConfig {
     @Bean
     fun deleteChoreUseCase(
         repo: ChoreRepository,
+        members: HouseholdMembers,
         mutationService: ChoreMutationService,
-    ): DeleteChoreUseCase = DeleteChoreUseCase(repo, mutationService)
+    ): DeleteChoreUseCase = DeleteChoreUseCase(repo, members, mutationService)
 }

@@ -31,7 +31,9 @@ class UpdateChoreUseCase(
         area: Area,
         assigneeId: String? = null,
         autoRotate: Boolean = false,
+        actorId: String? = null,
     ): Chore {
+        val resolvedActorId = householdMembers.requireKnownActor(actorId)
         val resolvedAssigneeId = householdMembers.requireKnownAssignee(assigneeId)
         val choreName = ChoreName.of(name)
         val existing = choreRepository.findById(id)
@@ -50,9 +52,9 @@ class UpdateChoreUseCase(
 
         val updated = Chore(existing.id, choreName, dueDate, schedule, area, resolvedAssigneeId, autoRotate)
         if (updated == existing) return existing
-        choreMutationService.update(existing, updated)
+        choreMutationService.update(existing, updated, resolvedActorId)
         log.info(
-            "Chore updated [id={}, newName={}, dueDate={}, schedule={}, area={}, assigneeId={}, autoRotate={}]",
+            "Chore updated [id={}, newName={}, dueDate={}, schedule={}, area={}, assigneeId={}, autoRotate={}, actorId={}]",
             id,
             name,
             dueDate,
@@ -60,6 +62,7 @@ class UpdateChoreUseCase(
             area,
             resolvedAssigneeId,
             autoRotate,
+            resolvedActorId,
         )
         return updated
     }

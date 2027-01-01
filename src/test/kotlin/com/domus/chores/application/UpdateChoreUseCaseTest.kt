@@ -10,6 +10,7 @@ import com.domus.chores.core.HistoryEventType
 import com.domus.chores.core.HistoryRepository
 import com.domus.chores.core.Schedule
 import com.domus.chores.core.UnknownAssigneeException
+import com.domus.chores.core.UnknownHouseholdMemberException
 import com.domus.chores.createChore
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -188,5 +189,45 @@ class UpdateChoreUseCaseTest {
 
         assertEquals(ChoreName.of("Clean kitchen"), updated.name)
         assertEquals(existing.id, updated.id)
+    }
+
+    @Test
+    fun `updateChore records the actor on the UPDATED event`() {
+        val existing = createChore(name = "Clean kitchen", dueDate = LocalDate.now().plusDays(1))
+        whenever(repository.findById(existing.id)).doReturn(existing)
+        whenever(repository.update(any())).doReturn(true)
+
+        useCase.updateChore(
+            id = existing.id,
+            name = "Clean kitchen",
+            dueDate = LocalDate.now().plusDays(10),
+            schedule = Schedule.OneTime,
+            area = Area.KITCHEN,
+            actorId = "partner",
+        )
+
+        verify(historyRepository).append(
+            argThat { event -> event.type == HistoryEventType.UPDATED && event.actorId == "partner" },
+        )
+    }
+
+    @Test
+    fun `updateChore rejects an unknown actor and records nothing`() {
+        val existing = createChore(name = "Clean kitchen", dueDate = LocalDate.now().plusDays(1))
+        whenever(repository.findById(existing.id)).doReturn(existing)
+
+        assertThrows(UnknownHouseholdMemberException::class.java) {
+            useCase.updateChore(
+                id = existing.id,
+                name = "Clean kitchen",
+                dueDate = LocalDate.now().plusDays(10),
+                schedule = Schedule.OneTime,
+                area = Area.KITCHEN,
+                actorId = "ghost",
+            )
+        }
+
+        verify(repository, never()).update(any())
+        verify(historyRepository, never()).append(any())
     }
 }

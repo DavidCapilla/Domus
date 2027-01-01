@@ -143,16 +143,63 @@ class HistoryEventResponseTest {
         assertEquals("Removed", HistoryEventResponse.fromDomain(events, members)[0].description)
     }
 
+    @Test
+    fun `describes the actor after the event description`() {
+        val events =
+            listOf(
+                event(HistoryEventType.COMPLETED, "2026-06-09T11:00:00Z", base, HistoryOutcome.FINISHED, actorId = "david"),
+                event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
+            )
+
+        val response = HistoryEventResponse.fromDomain(events, members)[0]
+
+        assertEquals("Finished · by David", response.description)
+        assertEquals("david", response.actorId)
+        assertEquals("David", response.actor?.displayName)
+    }
+
+    @Test
+    fun `falls back to the actor id when the actor is not configured`() {
+        val events =
+            listOf(
+                event(HistoryEventType.DELETED, "2026-06-09T11:00:00Z", base, actorId = "ghost"),
+                event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
+            )
+
+        val response = HistoryEventResponse.fromDomain(events, members)[0]
+
+        assertEquals("Removed · by ghost", response.description)
+        assertEquals("ghost", response.actorId)
+        assertEquals(null, response.actor)
+    }
+
+    @Test
+    fun `omits the actor when the event has none`() {
+        val events =
+            listOf(
+                event(HistoryEventType.DELETED, "2026-06-09T11:00:00Z", base),
+                event(HistoryEventType.CREATED, "2026-06-09T10:00:00Z", base),
+            )
+
+        val response = HistoryEventResponse.fromDomain(events, members)[0]
+
+        assertEquals("Removed", response.description)
+        assertEquals(null, response.actorId)
+        assertEquals(null, response.actor)
+    }
+
     private fun event(
         type: HistoryEventType,
         occurredAt: String,
         snapshot: Chore,
         outcome: HistoryOutcome? = null,
+        actorId: String? = null,
     ) = HistoryEvent(
         eventId = UUID.randomUUID(),
         type = type,
         occurredAt = Instant.parse(occurredAt),
         snapshot = snapshot,
         outcome = outcome,
+        actorId = actorId,
     )
 }

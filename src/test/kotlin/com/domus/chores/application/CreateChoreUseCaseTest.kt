@@ -9,6 +9,7 @@ import com.domus.chores.core.HistoryEventType
 import com.domus.chores.core.HistoryRepository
 import com.domus.chores.core.Schedule
 import com.domus.chores.core.UnknownAssigneeException
+import com.domus.chores.core.UnknownHouseholdMemberException
 import com.domus.chores.createChore
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
@@ -131,5 +132,39 @@ class CreateChoreUseCaseTest {
         }
 
         verify(repository).delete(any())
+    }
+
+    @Test
+    fun `addChore records the actor on the CREATED event`() {
+        whenever(repository.findByName(ChoreName.of("Clean kitchen"))).doReturn(null)
+        whenever(repository.save(any())).doReturn(true)
+
+        useCase.addChore("Clean kitchen", dueDate, Schedule.OneTime, Area.NONE, actorId = "david")
+
+        verify(historyRepository).append(
+            argThat { event -> event.type == HistoryEventType.CREATED && event.actorId == "david" },
+        )
+    }
+
+    @Test
+    fun `addChore normalizes a blank actor to none`() {
+        whenever(repository.findByName(ChoreName.of("Clean kitchen"))).doReturn(null)
+        whenever(repository.save(any())).doReturn(true)
+
+        useCase.addChore("Clean kitchen", dueDate, Schedule.OneTime, Area.NONE, actorId = "  ")
+
+        verify(historyRepository).append(
+            argThat { event -> event.type == HistoryEventType.CREATED && event.actorId == null },
+        )
+    }
+
+    @Test
+    fun `addChore rejects an unknown actor and records nothing`() {
+        assertThrows(UnknownHouseholdMemberException::class.java) {
+            useCase.addChore("Clean kitchen", dueDate, Schedule.OneTime, Area.NONE, actorId = "ghost")
+        }
+
+        verify(repository, never()).save(any())
+        verify(historyRepository, never()).append(any())
     }
 }

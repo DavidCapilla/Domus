@@ -26,7 +26,7 @@ class CsvHistoryRepository(
             .drop(1)
             .filter { it.isNotBlank() }
             .map { line ->
-                val parts = line.split(",", limit = 11)
+                val parts = line.split(",", limit = 12)
                 HistoryEvent(
                     eventId = UUID.fromString(parts[0]),
                     type = HistoryEventType.valueOf(parts[2]),
@@ -42,6 +42,7 @@ class CsvHistoryRepository(
                             autoRotate = parts.getOrNull(9) == "true",
                         ),
                     outcome = parts.getOrNull(10)?.takeIf { it.isNotBlank() }?.let(HistoryOutcome::valueOf),
+                    actorId = parts.getOrNull(11)?.takeIf { it.isNotBlank() },
                 )
             }
     }
@@ -59,12 +60,13 @@ class CsvHistoryRepository(
             snapshot.assigneeId.orEmpty(),
             snapshot.autoRotate.toString(),
             outcome?.name.orEmpty(),
+            actorId.orEmpty(),
         ).joinToString(",")
 
     @Synchronized
     override fun append(event: HistoryEvent) {
         val events = readAll() + event
-        val lines = mutableListOf("eventId,choreId,type,occurredAt,name,dueDate,scheduleType,area,assignee,autoRotate,outcome")
+        val lines = mutableListOf("eventId,choreId,type,occurredAt,name,dueDate,scheduleType,area,assignee,autoRotate,outcome,actor")
         lines.addAll(events.map { it.toCsvLine() })
         writeAtomically(csvPath, lines)
     }

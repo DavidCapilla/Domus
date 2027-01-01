@@ -22,7 +22,11 @@ class CompleteChoreUseCase(
         private val log = LoggerFactory.getLogger(CompleteChoreUseCase::class.java)
     }
 
-    fun completeChore(id: UUID): CompletionOutcome {
+    fun completeChore(
+        id: UUID,
+        actorId: String? = null,
+    ): CompletionOutcome {
+        val resolvedActorId = householdMembers.requireKnownActor(actorId)
         val chore = choreRepository.findById(id)
         if (chore == null) {
             log.warn("Chore not found for completion [id={}]", id)
@@ -31,17 +35,18 @@ class CompleteChoreUseCase(
         val outcome = ChoreCompletion.complete(chore, LocalDate.now(clock), householdMembers.all())
         when (outcome) {
             is CompletionOutcome.Finished -> {
-                choreMutationService.completeFinished(chore)
-                log.info("Chore completed and removed [id={}]", id)
+                choreMutationService.completeFinished(chore, resolvedActorId)
+                log.info("Chore completed and removed [id={}, actorId={}]", id, resolvedActorId)
             }
 
             is CompletionOutcome.Continued -> {
-                choreMutationService.completeContinued(chore, outcome.chore)
+                choreMutationService.completeContinued(chore, outcome.chore, resolvedActorId)
                 log.info(
-                    "Chore completed and rescheduled [id={}, nextDueDate={}, assigneeId={}]",
+                    "Chore completed and rescheduled [id={}, nextDueDate={}, assigneeId={}, actorId={}]",
                     id,
                     outcome.chore.dueDate,
                     outcome.chore.assigneeId,
+                    resolvedActorId,
                 )
             }
         }

@@ -29,7 +29,9 @@ class CreateChoreUseCase(
         area: Area,
         assigneeId: String? = null,
         autoRotate: Boolean = false,
+        actorId: String? = null,
     ) {
+        val resolvedActorId = householdMembers.requireKnownActor(actorId)
         val resolvedAssigneeId = householdMembers.requireKnownAssignee(assigneeId)
         val existing = choreRepository.findByName(ChoreName.of(name))
         if (existing != null) {
@@ -46,9 +48,9 @@ class CreateChoreUseCase(
                 assigneeId = resolvedAssigneeId,
                 autoRotate = autoRotate,
             )
-        choreMutationService.create(chore)
+        choreMutationService.create(chore, resolvedActorId)
         log.info(
-            "Chore created [id={}, name={}, dueDate={}, schedule={}, area={}, assigneeId={}, autoRotate={}]",
+            "Chore created [id={}, name={}, dueDate={}, schedule={}, area={}, assigneeId={}, autoRotate={}, actorId={}]",
             chore.id,
             chore.name.value,
             chore.dueDate,
@@ -56,6 +58,7 @@ class CreateChoreUseCase(
             chore.area,
             chore.assigneeId,
             chore.autoRotate,
+            resolvedActorId,
         )
     }
 }

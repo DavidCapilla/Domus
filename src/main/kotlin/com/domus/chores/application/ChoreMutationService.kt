@@ -24,28 +24,38 @@ class ChoreMutationService(
         private val log = LoggerFactory.getLogger(ChoreMutationService::class.java)
     }
 
-    fun create(chore: Chore) {
+    fun create(
+        chore: Chore,
+        actorId: String?,
+    ) {
         if (!choreRepository.save(chore)) throw ChoreAlreadyExistsException(chore.name.value, chore)
-        persist(HistoryEventType.CREATED, chore) { choreRepository.delete(chore.id) }
+        persist(HistoryEventType.CREATED, chore, actorId) { choreRepository.delete(chore.id) }
     }
 
     fun update(
         previous: Chore,
         updated: Chore,
+        actorId: String?,
     ): Chore {
         if (!choreRepository.update(updated)) throw ChoreNotFoundException(previous.id, previous)
-        persist(HistoryEventType.UPDATED, updated) { choreRepository.update(previous) }
+        persist(HistoryEventType.UPDATED, updated, actorId) { choreRepository.update(previous) }
         return updated
     }
 
-    fun delete(chore: Chore) {
+    fun delete(
+        chore: Chore,
+        actorId: String?,
+    ) {
         if (!choreRepository.delete(chore.id)) throw ChoreNotFoundException(chore.id, chore)
-        persist(HistoryEventType.DELETED, chore) { choreRepository.save(chore) }
+        persist(HistoryEventType.DELETED, chore, actorId) { choreRepository.save(chore) }
     }
 
-    fun completeFinished(previous: Chore) {
+    fun completeFinished(
+        previous: Chore,
+        actorId: String?,
+    ) {
         if (!choreRepository.delete(previous.id)) throw ChoreNotFoundException(previous.id, previous)
-        persist(HistoryEventType.COMPLETED, previous, HistoryOutcome.FINISHED) {
+        persist(HistoryEventType.COMPLETED, previous, actorId, HistoryOutcome.FINISHED) {
             choreRepository.save(previous)
         }
     }
@@ -53,9 +63,10 @@ class ChoreMutationService(
     fun completeContinued(
         previous: Chore,
         next: Chore,
+        actorId: String?,
     ) {
         if (!choreRepository.update(next)) throw ChoreNotFoundException(previous.id, previous)
-        persist(HistoryEventType.COMPLETED, next, HistoryOutcome.CONTINUED) {
+        persist(HistoryEventType.COMPLETED, next, actorId, HistoryOutcome.CONTINUED) {
             choreRepository.update(previous)
         }
     }
@@ -63,6 +74,7 @@ class ChoreMutationService(
     private fun persist(
         type: HistoryEventType,
         snapshot: Chore,
+        actorId: String?,
         outcome: HistoryOutcome? = null,
         compensate: () -> Unit,
     ) {
@@ -74,6 +86,7 @@ class ChoreMutationService(
                     occurredAt = Instant.now(clock),
                     snapshot = snapshot,
                     outcome = outcome,
+                    actorId = actorId,
                 ),
             )
         } catch (e: Exception) {
