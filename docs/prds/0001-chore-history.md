@@ -38,7 +38,9 @@ changed, and there is no record that survives a restart.
 
 ## Non-goals
 
-- User identity or actor attribution. The app has no authentication.
+- User identity or actor attribution beyond the optional selected-member actor
+  introduced in [PRD-0003](0003-selected-member.md). The app has no
+  authentication.
 - Analytics, reporting, undo or restore, and editing history.
 - Browsing deleted chores from the UI. See the follow-up issue in
   [Open questions](#open-questions).

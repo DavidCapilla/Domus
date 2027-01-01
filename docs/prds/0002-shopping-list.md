@@ -39,8 +39,10 @@ Ad-hoc notes and memory do not survive between people or devices.
 
 - Quantity, units, prices, or budgets.
 - Store-based grouping or store selection.
-- Multi-user accounts, authentication, or attribution of who added or bought an
-  item. The list is shared and unauthenticated.
+- Multi-user accounts or authentication; the list is shared and unauthenticated.
+- Attribution of who added or bought an item. Shopping has no history or
+  assignee concept; the chore actor attribution in
+  [PRD-0003](0003-selected-member.md) does not cover shopping.
 - Multi-device or real-time synchronization.
 - Smart suggestions, inventory depletion, or integration with the future
   inventory system ([#32](https://github.com/DavidCapilla/Domus/issues/32)).
