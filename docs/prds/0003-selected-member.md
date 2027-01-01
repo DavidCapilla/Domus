@@ -36,7 +36,8 @@ apart the member a chore is planned for from the member who actually did it.
 - Let a browser pick one **Selected member** and keep it sticky across requests
   and restarts.
 - Use the selected member as the default **Assignee** when adding a chore and
-  as the default dashboard assignee filter.
+  as the default dashboard assignee filter (selected member plus unassigned
+  chores).
 - Record an **Actor** on every chore history event, defaulting to the selected
   member.
 - Let the completion flow override who completed a chore (`Completed by`), since
@@ -92,9 +93,13 @@ apart the member a chore is planned for from the member who actually did it.
   the assignee; the user can still change it to any member or Unassigned. The
   JSON API does not apply this default: `POST /api/chores` without `assigneeId`
   still means unassigned.
-- **FR-7 Default dashboard filter.** The dashboard assignee filter defaults to
-  the selected member on page load. Manual filter switching keeps working as
-  today; the filter choice is not persisted.
+- **FR-7 Default dashboard filter.** The dashboard assignee filter defaults to a
+  combined view of the selected member plus unassigned chores on page load. The
+  combined option (for example `🙂 David + Unassigned`) is a first-class filter chip
+  shown only when a selected member exists, alongside Everyone, each member, and
+  Unassigned. One filter is active at a time; manual switching keeps working as
+  today; the filter choice is not persisted. With no selected member, the
+  default stays Everyone.
 - **FR-8 Actor on history events.** Every **History event** records an optional
   **Actor** id. Create, edit, manual rotate, complete, and delete are silently
   attributed to the **Selected member** when one is selected, and to none when
@@ -168,7 +173,9 @@ apart the member a chore is planned for from the member who actually did it.
       clear the selected member; dismissing the prompt stores none.
 - [ ] The add-chore form preselects the selected member; `POST /api/chores`
       without `assigneeId` still means unassigned.
-- [ ] The dashboard assignee filter defaults to the selected member.
+- [ ] The dashboard assignee filter defaults to the selected member plus
+      unassigned chores when a selected member exists, with Everyone as the
+      fallback.
 - [ ] Every chore history event records the actor (selected member by default,
       none when unselected), stored in an optional CSV column that reads old rows
       as none.
