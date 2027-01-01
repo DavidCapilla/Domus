@@ -43,6 +43,16 @@ class ShoppingScriptTest {
     }
 
     @Test
+    fun `clicking empty space does not change the stored sort`() {
+        withShopping(initialSort = "name") { page ->
+            page.getHtmlElementById<HtmlElement>("empty-space").click<HtmlPage>()
+            page.getByXPath<HtmlElement>("//*[@data-action='delete-shopping-item']").first().click<HtmlPage>()
+
+            assertTrue(calls(page).contains("DELETE /shopping/lists/list-1/items/item-1?sort=name"))
+        }
+    }
+
+    @Test
     fun `rename prompts and calls the endpoint`() {
         withShopping(initialSort = "recent") { page ->
             page.getByXPath<HtmlElement>("//*[@data-action='rename-shopping-item']").first().click<HtmlPage>()
@@ -121,13 +131,11 @@ class ShoppingScriptTest {
             <!DOCTYPE html>
             <html>
             <body>
-            <div id="shopping-list" data-list-id="list-1">
+            <div id="shopping-list" data-sort="RECENT" data-list-id="list-1">
                 <button type="button" data-sort="recent">Recent</button>
                 <button type="button" data-sort="name">A-Z</button>
                 <button type="button" data-action="clear-purchased">Clear purchased</button>
-                <button type="button" data-action="create-list">New list</button>
-                <button type="button" data-action="rename-list" data-list-name="Groceries">Rename list</button>
-                <button type="button" data-action="delete-list" data-list-name="Groceries">Delete list</button>
+                <div id="empty-space"></div>
                 <div data-item-id="item-1">
                     <button type="button" data-action="rename-shopping-item"
                             data-item-id="item-1" data-item-name="Milk">Edit</button>
@@ -135,6 +143,9 @@ class ShoppingScriptTest {
                             data-item-id="item-1" data-item-name="Milk">Delete</button>
                 </div>
             </div>
+            <button type="button" data-action="create-list">New list</button>
+            <button type="button" data-action="rename-list" data-list-name="Groceries">Rename list</button>
+            <button type="button" data-action="delete-list" data-list-name="Groceries">Delete list</button>
             <div id="calls"></div>
             <div id="last-values"></div>
             <div id="last-swap"></div>

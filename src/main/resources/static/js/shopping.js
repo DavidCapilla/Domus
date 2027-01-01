@@ -99,7 +99,7 @@
             return;
         }
 
-        var sortButton = event.target.closest('[data-sort]');
+        var sortButton = event.target.closest('button[data-sort]');
         if (sortButton) {
             storeSort(sortButton.getAttribute('data-sort'));
             return;
