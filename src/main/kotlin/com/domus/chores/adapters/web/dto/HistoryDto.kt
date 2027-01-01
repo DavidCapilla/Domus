@@ -28,6 +28,8 @@ data class HistoryEventResponse(
     val occurredAt: Instant,
     val snapshot: HistorySnapshotResponse,
     val outcome: HistoryOutcome?,
+    val actorId: String?,
+    val actor: HouseholdMemberDto?,
     val description: String,
 ) {
     @get:JsonIgnore
@@ -67,8 +69,20 @@ data class HistoryEventResponse(
                     autoRotate = event.snapshot.autoRotate,
                 ),
             outcome = event.outcome,
-            description = describe(event, previous, householdMembers),
+            actorId = event.actorId,
+            actor = event.actorId?.let(householdMembers::byId),
+            description = withActor(describe(event, previous, householdMembers), event.actorId, householdMembers),
         )
+
+        private fun withActor(
+            description: String,
+            actorId: String?,
+            householdMembers: HouseholdMembersView,
+        ): String {
+            if (actorId == null) return description
+            val label = householdMembers.byId(actorId)?.displayName ?: actorId
+            return "$description · by $label"
+        }
 
         private fun describe(
             event: HistoryEvent,

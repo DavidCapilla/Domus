@@ -19,7 +19,11 @@ class RotateChoreUseCase(
         private val log = LoggerFactory.getLogger(RotateChoreUseCase::class.java)
     }
 
-    fun rotate(id: UUID): Chore {
+    fun rotate(
+        id: UUID,
+        actorId: String? = null,
+    ): Chore {
+        val resolvedActorId = householdMembers.requireKnownActor(actorId)
         val chore = choreRepository.findById(id)
         if (chore == null) {
             log.warn("Chore not found for rotation [id={}]", id)
@@ -28,8 +32,14 @@ class RotateChoreUseCase(
         val next = nextAssignee(chore.assigneeId, householdMembers.all())
         val updated = chore.copy(assigneeId = next?.id)
         if (updated.assigneeId == chore.assigneeId) return chore
-        choreMutationService.update(chore, updated)
-        log.info("Chore assignee rotated [id={}, from={}, to={}]", id, chore.assigneeId, updated.assigneeId)
+        choreMutationService.update(chore, updated, resolvedActorId)
+        log.info(
+            "Chore assignee rotated [id={}, from={}, to={}, actorId={}]",
+            id,
+            chore.assigneeId,
+            updated.assigneeId,
+            resolvedActorId,
+        )
         return updated
     }
 }

@@ -5,6 +5,7 @@ import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.ChoreRepository
 import com.domus.chores.core.HistoryEventType
 import com.domus.chores.core.HistoryRepository
+import com.domus.chores.core.UnknownHouseholdMemberException
 import com.domus.chores.createChore
 import com.domus.chores.david
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -98,6 +99,32 @@ class RotateChoreUseCaseTest {
         assertThrows(ChoreNotFoundException::class.java) {
             useCase.rotate(id)
         }
+        verify(historyRepository, never()).append(any())
+    }
+
+    @Test
+    fun `rotate records the actor on the UPDATED event`() {
+        val chore = createChore(name = "Clean kitchen", assigneeId = "david")
+        whenever(repository.findById(chore.id)).doReturn(chore)
+        whenever(repository.update(any())).doReturn(true)
+
+        useCase.rotate(chore.id, actorId = "partner")
+
+        verify(historyRepository).append(
+            argThat { event -> event.type == HistoryEventType.UPDATED && event.actorId == "partner" },
+        )
+    }
+
+    @Test
+    fun `rotate rejects an unknown actor and records nothing`() {
+        val chore = createChore(name = "Clean kitchen", assigneeId = "david")
+        whenever(repository.findById(chore.id)).doReturn(chore)
+
+        assertThrows(UnknownHouseholdMemberException::class.java) {
+            useCase.rotate(chore.id, actorId = "ghost")
+        }
+
+        verify(repository, never()).update(any())
         verify(historyRepository, never()).append(any())
     }
 }

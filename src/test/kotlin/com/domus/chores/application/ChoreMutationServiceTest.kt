@@ -35,7 +35,7 @@ class ChoreMutationServiceTest {
         val chore = createChore(name = "Clean kitchen")
         whenever(repository.save(chore)).doReturn(true)
 
-        service.create(chore)
+        service.create(chore, null)
 
         verify(repository).save(chore)
         verify(historyRepository).append(
@@ -48,11 +48,21 @@ class ChoreMutationServiceTest {
     }
 
     @Test
+    fun `records the actor on the event`() {
+        val chore = createChore(name = "Clean kitchen")
+        whenever(repository.save(chore)).doReturn(true)
+
+        service.create(chore, "david")
+
+        verify(historyRepository).append(argThat { event -> event.actorId == "david" })
+    }
+
+    @Test
     fun `create records nothing when the chore cannot be saved`() {
         val chore = createChore(name = "Clean kitchen")
         whenever(repository.save(any())).doReturn(false)
 
-        val exception = assertThrows(ChoreAlreadyExistsException::class.java) { service.create(chore) }
+        val exception = assertThrows(ChoreAlreadyExistsException::class.java) { service.create(chore, null) }
 
         assertEquals(chore, exception.chore)
         assertTrue(exception.message!!.contains("dueDate"))
@@ -65,7 +75,7 @@ class ChoreMutationServiceTest {
         val updated = previous.copy(dueDate = LocalDate.parse("2026-06-20"))
         whenever(repository.update(updated)).doReturn(true)
 
-        assertEquals(updated, service.update(previous, updated))
+        assertEquals(updated, service.update(previous, updated, null))
 
         verify(repository).update(updated)
         verify(historyRepository).append(
@@ -82,7 +92,7 @@ class ChoreMutationServiceTest {
         whenever(repository.update(any())).doReturn(true)
         whenever(historyRepository.append(any())).doThrow(RuntimeException("history unavailable"))
 
-        assertThrows(RuntimeException::class.java) { service.update(previous, updated) }
+        assertThrows(RuntimeException::class.java) { service.update(previous, updated, null) }
 
         verify(repository).update(previous)
     }
@@ -93,7 +103,7 @@ class ChoreMutationServiceTest {
         val updated = previous.copy(dueDate = LocalDate.parse("2026-06-20"))
         whenever(repository.update(any())).doReturn(false)
 
-        val exception = assertThrows(ChoreNotFoundException::class.java) { service.update(previous, updated) }
+        val exception = assertThrows(ChoreNotFoundException::class.java) { service.update(previous, updated, null) }
 
         assertEquals(previous, exception.chore)
         verify(historyRepository, never()).append(any())
@@ -104,7 +114,7 @@ class ChoreMutationServiceTest {
         val chore = createChore(name = "Clean kitchen")
         whenever(repository.delete(chore.id)).doReturn(true)
 
-        service.delete(chore)
+        service.delete(chore, null)
 
         verify(repository).delete(chore.id)
         verify(historyRepository).append(
@@ -120,7 +130,7 @@ class ChoreMutationServiceTest {
         whenever(repository.delete(chore.id)).doReturn(true)
         whenever(historyRepository.append(any())).doThrow(RuntimeException("history unavailable"))
 
-        assertThrows(RuntimeException::class.java) { service.delete(chore) }
+        assertThrows(RuntimeException::class.java) { service.delete(chore, null) }
 
         verify(repository).save(chore)
     }
@@ -130,7 +140,7 @@ class ChoreMutationServiceTest {
         val chore = createChore(name = "Clean kitchen")
         whenever(repository.delete(chore.id)).doReturn(true)
 
-        service.completeFinished(chore)
+        service.completeFinished(chore, null)
 
         verify(repository).delete(chore.id)
         verify(historyRepository).append(
@@ -148,7 +158,7 @@ class ChoreMutationServiceTest {
         val next = previous.copy(dueDate = LocalDate.parse("2026-06-12"))
         whenever(repository.update(next)).doReturn(true)
 
-        service.completeContinued(previous, next)
+        service.completeContinued(previous, next, null)
 
         verify(repository).update(next)
         verify(historyRepository).append(
@@ -168,7 +178,7 @@ class ChoreMutationServiceTest {
         whenever(historyRepository.append(any())).doThrow(RuntimeException("history unavailable"))
 
         assertThrows(RuntimeException::class.java) {
-            service.completeContinued(previous, next)
+            service.completeContinued(previous, next, null)
         }
 
         verify(repository).update(previous)
@@ -179,7 +189,7 @@ class ChoreMutationServiceTest {
         val chore = createChore(name = "Clean kitchen")
         whenever(repository.delete(chore.id)).doReturn(false)
 
-        val exception = assertThrows(ChoreNotFoundException::class.java) { service.delete(chore) }
+        val exception = assertThrows(ChoreNotFoundException::class.java) { service.delete(chore, null) }
 
         assertEquals(chore, exception.chore)
         verify(historyRepository, never()).append(any())

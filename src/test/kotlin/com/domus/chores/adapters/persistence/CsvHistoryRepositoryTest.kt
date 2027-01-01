@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
 import java.util.UUID
@@ -49,6 +50,59 @@ class CsvHistoryRepositoryTest {
         repository.append(event)
 
         assertEquals(listOf(event), repository.findByChoreId(chore.id))
+    }
+
+    @Test
+    fun `round-trips the actor`() {
+        val repository = repository()
+        val chore = createChore(name = "Water plants")
+        val event =
+            HistoryEvent(
+                eventId = UUID.randomUUID(),
+                type = HistoryEventType.COMPLETED,
+                occurredAt = Instant.parse("2026-06-09T10:00:00Z"),
+                snapshot = chore,
+                outcome = HistoryOutcome.FINISHED,
+                actorId = "partner",
+            )
+
+        repository.append(event)
+
+        assertEquals(listOf(event), repository.findByChoreId(chore.id))
+    }
+
+    @Test
+    fun `reads legacy rows without an actor column as none`() {
+        val path = tempDir.resolve("history.csv")
+        val chore = createChore(name = "Legacy chore")
+        val legacyEventId = UUID.randomUUID()
+        Files.writeString(
+            path,
+            listOf(
+                "eventId,choreId,type,occurredAt,name,dueDate,scheduleType,area,assignee,autoRotate,outcome",
+                "$legacyEventId,${chore.id},CREATED,2026-06-09T10:00:00Z,Legacy chore,2026-06-12,one_time,NONE,,false,",
+            ).joinToString("\n"),
+        )
+        val repository = CsvHistoryRepository(path)
+
+        val legacyEvents = repository.findByChoreId(chore.id)
+        assertEquals(1, legacyEvents.size)
+        assertEquals(null, legacyEvents.single().actorId)
+
+        val newer =
+            HistoryEvent(
+                eventId = UUID.randomUUID(),
+                type = HistoryEventType.DELETED,
+                occurredAt = Instant.parse("2026-06-09T11:00:00Z"),
+                snapshot = chore,
+                actorId = "david",
+            )
+        repository.append(newer)
+
+        val events = repository.findByChoreId(chore.id)
+        assertEquals(listOf("david", null), events.map { it.actorId })
+        val header = Files.readString(path).lineSequence().first()
+        assertTrue(header.endsWith(",actor"))
     }
 
     @Test

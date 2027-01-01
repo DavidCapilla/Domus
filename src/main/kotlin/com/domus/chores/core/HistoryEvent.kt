@@ -21,6 +21,7 @@ data class HistoryEvent(
     val occurredAt: Instant,
     val snapshot: Chore,
     val outcome: HistoryOutcome? = null,
+    val actorId: String? = null,
 ) {
     val choreId: UUID get() = snapshot.id
 
