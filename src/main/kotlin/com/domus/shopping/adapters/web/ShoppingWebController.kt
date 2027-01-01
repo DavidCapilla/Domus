@@ -3,6 +3,7 @@ package com.domus.shopping.adapters.web
 import com.domus.shopping.adapters.web.dto.ShoppingGroupView
 import com.domus.shopping.adapters.web.dto.ShoppingItemView
 import com.domus.shopping.adapters.web.dto.ShoppingListResponse
+import com.domus.shopping.adapters.web.dto.ShoppingListSummaryView
 import com.domus.shopping.application.AddShoppingItemUseCase
 import com.domus.shopping.application.ClearPurchasedItemsUseCase
 import com.domus.shopping.application.CreateShoppingListUseCase
@@ -54,7 +55,7 @@ class ShoppingWebController(
 ) {
     @GetMapping("/shopping")
     fun index(model: Model): String {
-        model.addAttribute("lists", allLists())
+        model.addAttribute("lists", listSummaries())
         return "shopping/index"
     }
 
@@ -310,6 +311,8 @@ class ShoppingWebController(
     }
 
     private fun allLists(): List<ShoppingListResponse> = listShoppingListsUseCase.all().map(ShoppingListResponse::fromDomain)
+
+    private fun listSummaries() = listShoppingListsUseCase.all().map(ShoppingListSummaryView::fromDomain)
 
     private fun redirect(path: String): ResponseEntity<Void> = ResponseEntity.ok().header("HX-Redirect", path).build()
 

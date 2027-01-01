@@ -13,7 +13,16 @@
 <div th:replace="~{fragments/nav :: nav(active='shopping')}"></div>
 
 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-    <h1 class="text-2xl font-bold break-words" th:text="${list.name}">Shopping List</h1>
+    <div class="flex items-center gap-2 min-w-0">
+        <a th:href="@{/shopping}" aria-label="Back to shopping lists"
+           class="p-2 -m-2 shrink-0 text-gray-600 rounded hover:bg-gray-100">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                 stroke="currentColor" class="w-6 h-6" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
+            </svg>
+        </a>
+        <h1 class="text-2xl font-bold break-words" th:text="${list.name}">Shopping List</h1>
+    </div>
     <div class="flex flex-wrap items-center gap-2">
         <button type="button" data-action="create-list"
                 class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">New list</button>
