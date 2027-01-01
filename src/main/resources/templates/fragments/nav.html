@@ -1,15 +1,60 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<nav th:fragment="nav(active)" aria-label="Primary" class="flex items-center gap-2 mb-4">
-    <a th:href="@{/}"
-       th:attr="aria-current=${active == 'chores'} ? 'page' : null"
-       th:classappend="${active == 'chores'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
-       class="px-3 py-1 rounded-full border text-sm">Chores</a>
-    <a th:href="@{/shopping}"
-       th:attr="aria-current=${active == 'shopping'} ? 'page' : null"
-       th:classappend="${active == 'shopping'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
-       class="px-3 py-1 rounded-full border text-sm">Shopping</a>
-</nav>
+<div th:fragment="nav(active)">
+    <nav aria-label="Primary" class="flex flex-wrap items-center gap-2 mb-4">
+        <a th:href="@{/}"
+           th:attr="aria-current=${active == 'chores'} ? 'page' : null"
+           th:classappend="${active == 'chores'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
+           class="px-3 py-1 rounded-full border text-sm">Chores</a>
+        <a th:href="@{/shopping}"
+           th:attr="aria-current=${active == 'shopping'} ? 'page' : null"
+           th:classappend="${active == 'shopping'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
+           class="px-3 py-1 rounded-full border text-sm">Shopping</a>
+        <form th:if="${members != null}" action="/session/user" method="post"
+              hx-post="/session/user" hx-trigger="change" hx-swap="none"
+              class="ml-auto flex items-center gap-2">
+            <input type="hidden" name="returnTo" th:value="${currentPath != null ? currentPath : '/'}"/>
+            <label for="member-switcher" class="text-sm text-gray-600">You</label>
+            <select id="member-switcher" name="memberId"
+                    class="p-1 border rounded text-sm text-gray-700 bg-white">
+                <option value="" th:selected="${selectedMember == null}">Not selected</option>
+                <option th:each="m : ${members}" th:value="${m.id}"
+                        th:selected="${selectedMember != null and selectedMember.id == m.id}"
+                        th:text="${m.emoji != null ? m.emoji + ' ' + m.displayName : m.displayName}">Member</option>
+            </select>
+            <noscript>
+                <button type="submit" class="px-2 py-1 border rounded text-sm">Save</button>
+            </noscript>
+        </form>
+    </nav>
+
+    <div th:if="${showMemberPrompt}" id="member-prompt" role="dialog" aria-modal="true"
+         aria-labelledby="member-prompt-title"
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md mx-4">
+            <h2 id="member-prompt-title" class="text-lg font-semibold mb-2">Who are you?</h2>
+            <p class="text-sm text-gray-600 mb-4">
+                Pick your household member to prefill assignees and show your chores first.
+            </p>
+            <div class="flex flex-col gap-2">
+                <form th:each="m : ${members}" action="/session/user" method="post"
+                      hx-post="/session/user" hx-swap="none">
+                    <input type="hidden" name="returnTo" th:value="${currentPath != null ? currentPath : '/'}"/>
+                    <input type="hidden" name="memberId" th:value="${m.id}"/>
+                    <button type="submit"
+                            class="w-full px-3 py-2 border rounded text-left hover:bg-gray-100"
+                            th:text="${m.emoji != null ? m.emoji + ' ' + m.displayName : m.displayName}">Member</button>
+                </form>
+                <form action="/session/user" method="post" hx-post="/session/user" hx-swap="none">
+                    <input type="hidden" name="returnTo" th:value="${currentPath != null ? currentPath : '/'}"/>
+                    <input type="hidden" name="memberId" value=""/>
+                    <button type="submit"
+                            class="w-full px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded">Skip for now</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 </body>
 </html>

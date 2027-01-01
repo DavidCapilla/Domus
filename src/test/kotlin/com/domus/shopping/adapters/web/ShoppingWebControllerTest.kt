@@ -4,6 +4,7 @@ import com.domus.shopping.FakeShoppingListRepository
 import com.domus.shopping.core.ShoppingItem
 import com.domus.shopping.createShoppingItem
 import com.domus.shopping.createShoppingList
+import jakarta.servlet.http.Cookie
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -518,5 +519,25 @@ class ShoppingWebControllerTest {
             .andExpect(header().string("HX-Redirect", "/shopping"))
 
         assertTrue(repository.findAll().isEmpty())
+    }
+
+    @Test
+    fun `shared nav shows the member switcher and first visit prompt on shopping lists`() {
+        mockMvc
+            .perform(get("/shopping"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(containsString("id=\"member-switcher\"")))
+            .andExpect(content().string(containsString("Who are you?")))
+            .andExpect(content().string(containsString("name=\"returnTo\" value=\"/shopping\"")))
+    }
+
+    @Test
+    fun `shared nav shows the selected member on a shopping list`() {
+        mockMvc
+            .perform(get("/shopping/lists/{listId}", listId).cookie(Cookie("domus.selected-user", "partner")))
+            .andExpect(status().isOk)
+            .andExpect(content().string(containsString("id=\"member-switcher\"")))
+            .andExpect(content().string(containsString("selected=\"selected\">🌷 Partner</option>")))
+            .andExpect(content().string(not(containsString("Who are you?"))))
     }
 }

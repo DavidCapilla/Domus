@@ -5,6 +5,7 @@ import com.domus.chores.core.ChoreName
 import com.domus.chores.core.HistoryEvent
 import com.domus.chores.core.HistoryEventType
 import com.domus.chores.createChore
+import jakarta.servlet.http.Cookie
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -857,6 +858,107 @@ class ChoreWebControllerTest {
             mockMvc
                 .perform(delete("/chores/{id}", chore.id))
                 .andExpect(content().string(not(containsString("<html"))))
+        }
+    }
+
+    @Nested
+    inner class SelectedMemberSession {
+        @Test
+        fun `nav switcher shows the selected member from the cookie`() {
+            mockMvc
+                .perform(get("/").cookie(Cookie("domus.selected-user", "partner")))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("id=\"member-switcher\"")))
+                .andExpect(content().string(containsString("value=\"partner\"")))
+                .andExpect(content().string(containsString("selected=\"selected\">🌷 Partner</option>")))
+                .andExpect(content().string(not(containsString("id=\"member-prompt\""))))
+                .andExpect(header().string("Set-Cookie", containsString("domus.selected-user=partner")))
+        }
+
+        @Test
+        fun `nav switcher shows not selected without a cookie`() {
+            mockMvc
+                .perform(get("/"))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("id=\"member-switcher\"")))
+                .andExpect(content().string(containsString("selected=\"selected\">Not selected</option>")))
+        }
+
+        @Test
+        fun `first visit prompt is shown without a cookie`() {
+            mockMvc
+                .perform(get("/"))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("id=\"member-prompt\"")))
+                .andExpect(content().string(containsString("Who are you?")))
+                .andExpect(content().string(containsString("Skip for now")))
+                .andExpect(content().string(containsString("🙂 David")))
+                .andExpect(content().string(containsString("🌷 Partner")))
+        }
+
+        @Test
+        fun `first visit prompt is hidden after it was dismissed`() {
+            mockMvc
+                .perform(get("/").cookie(Cookie("domus.selected-user", "none")))
+                .andExpect(status().isOk)
+                .andExpect(content().string(not(containsString("id=\"member-prompt\""))))
+                .andExpect(content().string(containsString("selected=\"selected\">Not selected</option>")))
+        }
+
+        @Test
+        fun `first visit prompt is hidden when a member is selected`() {
+            mockMvc
+                .perform(get("/").cookie(Cookie("domus.selected-user", "david")))
+                .andExpect(status().isOk)
+                .andExpect(content().string(not(containsString("id=\"member-prompt\""))))
+        }
+
+        @Test
+        fun `add form preselects the selected member as assignee`() {
+            mockMvc
+                .perform(get("/").cookie(Cookie("domus.selected-user", "david")))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("selected=\"selected\">🙂 David</option>")))
+                .andExpect(content().string(containsString("value=\"\">Unassigned</option>")))
+        }
+
+        @Test
+        fun `add form defaults to unassigned without a selected member`() {
+            mockMvc
+                .perform(get("/"))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("selected=\"selected\">Unassigned</option>")))
+                .andExpect(content().string(not(containsString("selected=\"selected\">🙂 David</option>"))))
+        }
+
+        @Test
+        fun `assignee filter carries the selected member and combined chip`() {
+            mockMvc
+                .perform(get("/").cookie(Cookie("domus.selected-user", "david")))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("data-selected-member=\"david\"")))
+                .andExpect(content().string(containsString("data-default-assignee-filter=\"MINE_AND_UNASSIGNED\"")))
+                .andExpect(content().string(containsString("data-filter-assignee=\"MINE_AND_UNASSIGNED\"")))
+                .andExpect(content().string(containsString("🙂 David + Unassigned")))
+        }
+
+        @Test
+        fun `assignee filter falls back to everyone without a selected member`() {
+            mockMvc
+                .perform(get("/"))
+                .andExpect(status().isOk)
+                .andExpect(content().string(not(containsString("data-selected-member="))))
+                .andExpect(content().string(containsString("data-default-assignee-filter=\"ALL\"")))
+                .andExpect(content().string(not(containsString("data-filter-assignee=\"MINE_AND_UNASSIGNED\""))))
+        }
+
+        @Test
+        fun `chore list fragment carries the default filter data for swaps`() {
+            mockMvc
+                .perform(get("/chores").cookie(Cookie("domus.selected-user", "partner")))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("data-selected-member=\"partner\"")))
+                .andExpect(content().string(containsString("data-default-assignee-filter=\"MINE_AND_UNASSIGNED\"")))
         }
     }
 }

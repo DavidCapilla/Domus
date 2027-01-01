@@ -17,6 +17,7 @@ import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.UnknownAssigneeException
+import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
@@ -40,6 +41,7 @@ class ChoreWebController(
     private val rotateChoreUseCase: RotateChoreUseCase,
     private val getChoreHistoryUseCase: GetChoreHistoryUseCase,
     private val householdMembers: HouseholdMembersView,
+    private val selectedMemberModelAttributes: SelectedMemberModelAttributes,
 ) {
     @ModelAttribute("today")
     fun today(): LocalDate = LocalDate.now()
@@ -52,6 +54,13 @@ class ChoreWebController(
 
     @ModelAttribute("members")
     fun members(): List<HouseholdMemberDto> = householdMembers.all()
+
+    @ModelAttribute
+    fun selectedMemberAttributes(
+        model: Model,
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+    ) = selectedMemberModelAttributes.populate(model, request, response)
 
     @GetMapping("/")
     fun index(): String = "dashboard/page"

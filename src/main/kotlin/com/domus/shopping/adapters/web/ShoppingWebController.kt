@@ -1,5 +1,8 @@
 package com.domus.shopping.adapters.web
 
+import com.domus.chores.adapters.web.HouseholdMembersView
+import com.domus.chores.adapters.web.SelectedMemberModelAttributes
+import com.domus.chores.adapters.web.dto.HouseholdMemberDto
 import com.domus.shopping.adapters.web.dto.ShoppingGroupView
 import com.domus.shopping.adapters.web.dto.ShoppingItemView
 import com.domus.shopping.adapters.web.dto.ShoppingListResponse
@@ -23,6 +26,7 @@ import com.domus.shopping.core.ShoppingItemNotFoundException
 import com.domus.shopping.core.ShoppingListAlreadyExistsException
 import com.domus.shopping.core.ShoppingListNotFoundException
 import com.domus.shopping.core.UnknownShoppingCategoryException
+import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -31,6 +35,7 @@ import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
@@ -52,7 +57,19 @@ class ShoppingWebController(
     private val deleteShoppingListUseCase: DeleteShoppingListUseCase,
     private val listShoppingListsUseCase: ListShoppingListsUseCase,
     private val shoppingCategories: ShoppingCategoriesView,
+    private val householdMembers: HouseholdMembersView,
+    private val selectedMemberModelAttributes: SelectedMemberModelAttributes,
 ) {
+    @ModelAttribute("members")
+    fun members(): List<HouseholdMemberDto> = householdMembers.all()
+
+    @ModelAttribute
+    fun selectedMemberAttributes(
+        model: Model,
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+    ) = selectedMemberModelAttributes.populate(model, request, response)
+
     @GetMapping("/shopping")
     fun index(model: Model): String {
         model.addAttribute("lists", listSummaries())

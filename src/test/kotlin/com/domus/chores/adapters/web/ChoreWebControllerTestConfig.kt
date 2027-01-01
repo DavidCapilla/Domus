@@ -16,11 +16,13 @@ import com.domus.chores.core.HistoryRepository
 import com.domus.chores.core.HouseholdMembers
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 
 @TestConfiguration
+@Import(SessionTestConfig::class)
 class ChoreWebControllerTestConfig {
     @Bean
     fun clock(): Clock =
@@ -37,9 +39,6 @@ class ChoreWebControllerTestConfig {
 
     @Bean
     fun householdMembers(): HouseholdMembers = FakeHouseholdMembers()
-
-    @Bean
-    fun householdMembersView(): HouseholdMembersView = FakeHouseholdMembersView()
 
     @Bean
     fun choreMutationService(
