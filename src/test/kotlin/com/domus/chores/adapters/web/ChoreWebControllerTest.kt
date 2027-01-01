@@ -1073,4 +1073,100 @@ class ChoreWebControllerTest {
                 .andExpect(content().string(containsString("by David")))
         }
     }
+
+    @Nested
+    inner class CompleteChorePopup {
+        @Test
+        fun `dashboard page includes the completion modal`() {
+            mockMvc
+                .perform(get("/"))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("id=\"complete-chore-modal\"")))
+                .andExpect(content().string(containsString("id=\"complete-modal-content\"")))
+                .andExpect(content().string(containsString("closeCompleteModal")))
+        }
+
+        @Test
+        fun `completion form defaults completed by to the selected member`() {
+            repository.save(createChore(name = "Popup chore"))
+            val id = repository.findByName(ChoreName.of("Popup chore"))!!.id
+
+            mockMvc
+                .perform(get("/chores/{id}/complete", id).cookie(Cookie("domus.selected-user", "david")))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("name=\"actorId\"")))
+                .andExpect(content().string(containsString("Completed by")))
+                .andExpect(content().string(containsString("selected=\"selected\">🙂 David</option>")))
+                .andExpect(content().string(containsString("hx-post=\"/chores/$id/complete\"")))
+                .andExpect(content().string(containsString("Popup chore")))
+                .andExpect(content().string(containsString("as done?")))
+        }
+
+        @Test
+        fun `completion form defaults to unknown without a selected member`() {
+            repository.save(createChore(name = "Popup unselected"))
+            val id = repository.findByName(ChoreName.of("Popup unselected"))!!.id
+
+            mockMvc
+                .perform(get("/chores/{id}/complete", id))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("selected=\"selected\">Unknown</option>")))
+                .andExpect(content().string(not(containsString("selected=\"selected\">🙂 David</option>"))))
+        }
+
+        @Test
+        fun `completion form shows not found for a missing chore`() {
+            mockMvc
+                .perform(get("/chores/{id}/complete", "00000000-0000-0000-0000-000000000000"))
+                .andExpect(status().isOk)
+                .andExpect(content().string(containsString("Chore not found")))
+        }
+
+        @Test
+        fun `completed by override records the chosen member`() {
+            repository.save(createChore(name = "Popup override"))
+            val id = repository.findByName(ChoreName.of("Popup override"))!!.id
+
+            mockMvc
+                .perform(
+                    post("/chores/{id}/complete", id)
+                        .cookie(Cookie("domus.selected-user", "david"))
+                        .param("actorId", "partner"),
+                ).andExpect(status().isOk)
+
+            assertTrue(historyRepository.allEvents.last().actorId == "partner")
+        }
+
+        @Test
+        fun `blank completed by records no actor`() {
+            repository.save(createChore(name = "Popup blank"))
+            val id = repository.findByName(ChoreName.of("Popup blank"))!!.id
+
+            mockMvc
+                .perform(
+                    post("/chores/{id}/complete", id)
+                        .cookie(Cookie("domus.selected-user", "david"))
+                        .param("actorId", ""),
+                ).andExpect(status().isOk)
+
+            assertTrue(historyRepository.allEvents.last().actorId == null)
+        }
+
+        @Test
+        fun `unknown completed by shows a toast and records nothing`() {
+            repository.save(createChore(name = "Popup ghost"))
+            val id = repository.findByName(ChoreName.of("Popup ghost"))!!.id
+
+            mockMvc
+                .perform(
+                    post("/chores/{id}/complete", id)
+                        .cookie(Cookie("domus.selected-user", "david"))
+                        .param("actorId", "ghost"),
+                ).andExpect(status().isOk)
+                .andExpect(header().string("HX-Trigger", containsString("Unknown member")))
+
+            assertTrue(historyRepository.allEvents.isEmpty())
+            assertTrue(repository.findById(id) != null)
+        }
+    }
 }

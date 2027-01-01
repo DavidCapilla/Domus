@@ -19,21 +19,16 @@ function confirmDelete(btn) {
 
 function confirmComplete(btn) {
     var choreId = btn.dataset.choreId;
-    var choreName = btn.dataset.choreName;
-    domus.confirmAction({
-        title: 'Complete chore?',
-        text: 'Mark "' + choreName + '" as done?',
-        icon: 'question',
-        confirmButtonColor: '#16a34a',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: 'Yes, complete it',
-        onConfirm: function () {
-            htmx.ajax('POST', '/chores/' + choreId + '/complete', {
-                target: '#chore-list',
-                swap: 'outerHTML'
-            });
-        }
+    htmx.ajax('GET', '/chores/' + choreId + '/complete', {
+        target: '#complete-modal-content',
+        swap: 'innerHTML'
     });
+    document.getElementById('complete-chore-modal').classList.remove('hidden');
+}
+
+function closeCompleteModal() {
+    var modal = document.getElementById('complete-chore-modal');
+    if (modal) modal.classList.add('hidden');
 }
 
 function rotateChore(btn) {
