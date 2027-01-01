@@ -25,7 +25,11 @@ class SessionWebController(
         val isHtmx = request.getHeader("HX-Request") == "true"
         return try {
             selectedMemberResolver.set(response, memberId.takeIf { it.isNotBlank() })
-            success(isHtmx, target)
+            if (isHtmx) {
+                ResponseEntity.ok().header("HX-Refresh", "true").build()
+            } else {
+                redirect(target)
+            }
         } catch (_: UnknownHouseholdMemberException) {
             response.addHeader("HX-Trigger", """{"showToast":"Unknown member"}""")
             if (isHtmx) {
@@ -36,18 +40,15 @@ class SessionWebController(
         }
     }
 
-    private fun success(
-        isHtmx: Boolean,
-        target: String,
-    ): ResponseEntity<Void> =
-        if (isHtmx) {
-            ResponseEntity.ok().header("HX-Refresh", "true").build()
-        } else {
-            redirect(target)
-        }
-
     private fun redirect(target: String): ResponseEntity<Void> =
         ResponseEntity.status(HttpStatus.SEE_OTHER).location(URI.create(target)).build()
 
-    private fun safeReturnTo(returnTo: String): String = if (returnTo.startsWith("/") && !returnTo.startsWith("//")) returnTo else "/"
+    private fun safeReturnTo(returnTo: String): String {
+        val safe =
+            returnTo.startsWith("/") &&
+                !returnTo.startsWith("//") &&
+                '\\' !in returnTo &&
+                returnTo.none { it.isISOControl() }
+        return if (safe) returnTo else "/"
+    }
 }

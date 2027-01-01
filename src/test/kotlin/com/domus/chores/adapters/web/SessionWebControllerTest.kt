@@ -72,5 +72,21 @@ class SessionWebControllerTest {
                 .andExpect(status().isSeeOther)
                 .andExpect(header().string("Location", "/"))
         }
+
+        @Test
+        fun `rejects a backslash external returnTo`() {
+            mockMvc
+                .perform(post("/session/user").param("memberId", "david").param("returnTo", "/\\evil.example"))
+                .andExpect(status().isSeeOther)
+                .andExpect(header().string("Location", "/"))
+        }
+
+        @Test
+        fun `rejects a control character in returnTo`() {
+            mockMvc
+                .perform(post("/session/user").param("memberId", "david").param("returnTo", "/\t/evil.example"))
+                .andExpect(status().isSeeOther)
+                .andExpect(header().string("Location", "/"))
+        }
     }
 }
