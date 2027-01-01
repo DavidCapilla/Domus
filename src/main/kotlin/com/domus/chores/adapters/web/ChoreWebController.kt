@@ -16,6 +16,7 @@ import com.domus.chores.application.UpdateChoreUseCase
 import com.domus.chores.core.ChoreAlreadyExistsException
 import com.domus.chores.core.ChoreNotFoundException
 import com.domus.chores.core.UnknownAssigneeException
+import com.domus.chores.core.UnknownHouseholdMemberException
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.stereotype.Controller
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestParam
 import java.time.LocalDate
 import java.util.UUID
 
@@ -195,15 +197,35 @@ class ChoreWebController(
         return "dashboard/list :: chore-list"
     }
 
+    @GetMapping("/chores/{id}/complete")
+    fun completeChoreForm(
+        @PathVariable id: UUID,
+        model: Model,
+    ): String {
+        val chore = getChoreUseCase.getChore(id)
+        if (chore == null) {
+            model.addAttribute("error", "Chore not found")
+            return "fragments/error :: error-message"
+        }
+        model.addAttribute("chore", ChoreResponse.fromDomain(chore, householdMembers))
+        return "dashboard/complete-chore :: complete-form"
+    }
+
     @PostMapping("/chores/{id}/complete")
     fun completeChore(
         @PathVariable id: UUID,
+        @RequestParam(required = false) actorId: String?,
         model: Model,
         request: HttpServletRequest,
         response: HttpServletResponse,
     ): String {
+        val resolvedActorId = if (actorId == null) currentActor(request, response) else actorId
         try {
-            completeChoreUseCase.completeChore(id, currentActor(request, response))
+            completeChoreUseCase.completeChore(id, resolvedActorId)
+        } catch (e: UnknownHouseholdMemberException) {
+            toast(response, "Unknown member")
+            model.addAttribute("dashboard", dashboard())
+            return "dashboard/list :: chore-list"
         } catch (e: ChoreNotFoundException) {
             toast(response, "Chore not found.")
             model.addAttribute("dashboard", dashboard())
