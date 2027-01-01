@@ -4,7 +4,6 @@ import com.domus.chores.adapters.web.dto.AreaDto
 import com.domus.chores.adapters.web.dto.ChoreResponse
 import com.domus.chores.adapters.web.dto.DashboardResponse
 import com.domus.chores.adapters.web.dto.HistoryEventResponse
-import com.domus.chores.adapters.web.dto.HouseholdMemberDto
 import com.domus.chores.adapters.web.dto.toDomain
 import com.domus.chores.application.CompleteChoreUseCase
 import com.domus.chores.application.CreateChoreUseCase
@@ -49,9 +48,6 @@ class ChoreWebController(
 
     @ModelAttribute("areas")
     fun areas(): Array<AreaDto> = AreaDto.entries.toTypedArray()
-
-    @ModelAttribute("members")
-    fun members(): List<HouseholdMemberDto> = householdMembers.all()
 
     @GetMapping("/")
     fun index(): String = "dashboard/page"

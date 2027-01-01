@@ -40,8 +40,9 @@
         </div>
         <div>
             <select name="assigneeId" class="p-2 border rounded w-full text-gray-700">
-                <option value="" selected>Unassigned</option>
+                <option value="" th:selected="${selectedMember == null}">Unassigned</option>
                 <option th:each="m : ${members}" th:value="${m.id}"
+                        th:selected="${selectedMember != null and selectedMember.id == m.id}"
                         th:text="${m.emoji != null ? m.emoji + ' ' + m.displayName : m.displayName}"></option>
             </select>
         </div>

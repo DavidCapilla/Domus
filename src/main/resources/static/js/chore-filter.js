@@ -1,6 +1,7 @@
 var currentArea = 'ALL';
 var currentAssignee = 'ALL';
 var filtersOpen = false;
+var MINE_AND_UNASSIGNED = 'MINE_AND_UNASSIGNED';
 
 function toggleFilters() {
     filtersOpen = !filtersOpen;
@@ -36,9 +37,23 @@ function hasClass(element, className) {
     return (element.getAttribute('class') || '').split(/\s+/).indexOf(className) !== -1;
 }
 
+function selectedMemberId() {
+    var list = document.getElementById('chore-list');
+    return list ? (list.getAttribute('data-selected-member') || '') : '';
+}
+
+function matchesAssignee(assignee) {
+    if (currentAssignee === 'ALL') return true;
+    if (currentAssignee === MINE_AND_UNASSIGNED) {
+        var selected = selectedMemberId();
+        return assignee === 'NONE' || (selected !== '' && assignee === selected);
+    }
+    return assignee === currentAssignee;
+}
+
 function matchesFilters(card) {
     var areaMatches = currentArea === 'ALL' || card.getAttribute('data-area') === currentArea;
-    var assigneeMatches = currentAssignee === 'ALL' || card.getAttribute('data-assignee') === currentAssignee;
+    var assigneeMatches = matchesAssignee(card.getAttribute('data-assignee'));
     return areaMatches && assigneeMatches;
 }
 
@@ -86,6 +101,18 @@ function updateFilterButtons(list, attribute, current) {
         toggleClass(button, 'border-gray-300', !active);
     }
 }
+
+function initAssigneeFilter() {
+    var list = document.getElementById('chore-list');
+    if (!list) return;
+    var defaultFilter = list.getAttribute('data-default-assignee-filter');
+    if (defaultFilter && currentAssignee === 'ALL') {
+        currentAssignee = defaultFilter;
+    }
+    applyFilters();
+}
+
+initAssigneeFilter();
 
 document.addEventListener('htmx:afterSwap', function (e) {
     var target = e.target;

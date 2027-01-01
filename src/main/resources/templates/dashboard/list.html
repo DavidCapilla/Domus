@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<div id="chore-list" th:fragment="chore-list">
+<div id="chore-list" th:fragment="chore-list"
+     th:attr="data-selected-member=${selectedMember != null ? selectedMember.id : ''},data-default-assignee-filter=${selectedMember != null ? 'MINE_AND_UNASSIGNED' : 'ALL'}">
     <div id="chore-filters" class="hidden md:block">
         <div id="area-filter" class="flex flex-wrap gap-2 mb-2">
             <button type="button" data-filter-area="ALL"
@@ -18,6 +19,10 @@
             <button type="button" data-filter-assignee="ALL"
                     class="assignee-filter-button px-3 py-1 rounded-full border text-sm bg-blue-600 text-white border-blue-600"
                     onclick="filterByAssignee('ALL')">Everyone</button>
+            <button th:if="${selectedMember != null}" type="button" data-filter-assignee="MINE_AND_UNASSIGNED"
+                    onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))"
+                    th:text="|${selectedMember.emoji != null ? selectedMember.emoji + ' ' : ''}For me|"
+                    class="assignee-filter-button px-3 py-1 rounded-full border text-sm bg-white text-gray-700 border-gray-300 hover:bg-gray-100">For me</button>
             <button th:each="m : ${members}"
                     type="button" th:attr="data-filter-assignee=${m.id}"
                     onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))"

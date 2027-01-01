@@ -4,11 +4,13 @@ import com.domus.chores.application.GetDashboardUseCase
 import com.domus.chores.core.ChoreRepository
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 
 @TestConfiguration
+@Import(SessionTestConfig::class)
 class DashboardControllerTestConfig {
     @Bean
     fun clock(): Clock =
@@ -19,9 +21,6 @@ class DashboardControllerTestConfig {
 
     @Bean
     fun choreRepository(): ChoreRepository = FakeChoreRepository()
-
-    @Bean
-    fun householdMembersView(): HouseholdMembersView = FakeHouseholdMembersView()
 
     @Bean
     fun getDashboardUseCase(

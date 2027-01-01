@@ -123,6 +123,57 @@ class ChoreFilterScriptTest {
     }
 
     @Test
+    fun `selected member defaults the assignee filter to member plus unassigned`() {
+        withDashboard(selectedMember = "david") { page ->
+            assertFalse(isCardHidden(page, "KITCHEN"))
+            assertTrue(isCardHidden(page, "BATHROOM"))
+            assertFalse(isCardHidden(page, "NONE"))
+            assertFalse(isSectionHidden(page, "kitchen-section"))
+            assertTrue(isSectionHidden(page, "bathroom-section"))
+            assertFalse(isSectionHidden(page, "none-section"))
+            assertTrue(hasClass(assigneeFilterButton(page, "MINE_AND_UNASSIGNED"), "bg-blue-600"))
+            assertFalse(hasClass(assigneeFilterButton(page, "ALL"), "bg-blue-600"))
+        }
+    }
+
+    @Test
+    fun `combined filter can be reselected after switching away`() {
+        withDashboard(selectedMember = "david") { page ->
+            clickAssigneeFilter(page, "ALL")
+            assertFalse(isCardHidden(page, "BATHROOM"))
+
+            clickAssigneeFilter(page, "MINE_AND_UNASSIGNED")
+            assertFalse(isCardHidden(page, "KITCHEN"))
+            assertTrue(isCardHidden(page, "BATHROOM"))
+            assertFalse(isCardHidden(page, "NONE"))
+            assertTrue(hasClass(assigneeFilterButton(page, "MINE_AND_UNASSIGNED"), "bg-blue-600"))
+        }
+    }
+
+    @Test
+    fun `manual member filter overrides the selected default`() {
+        withDashboard(selectedMember = "david") { page ->
+            clickAssigneeFilter(page, "partner")
+
+            assertTrue(isCardHidden(page, "KITCHEN"))
+            assertFalse(isCardHidden(page, "BATHROOM"))
+            assertTrue(isCardHidden(page, "NONE"))
+            assertTrue(hasClass(assigneeFilterButton(page, "partner"), "bg-blue-600"))
+            assertFalse(hasClass(assigneeFilterButton(page, "MINE_AND_UNASSIGNED"), "bg-blue-600"))
+        }
+    }
+
+    @Test
+    fun `without a selected member the default stays everyone`() {
+        withDashboard { page ->
+            assertFalse(isCardHidden(page, "KITCHEN"))
+            assertFalse(isCardHidden(page, "BATHROOM"))
+            assertFalse(isCardHidden(page, "NONE"))
+            assertTrue(hasClass(assigneeFilterButton(page, "ALL"), "bg-blue-600"))
+        }
+    }
+
+    @Test
     fun `filter toggle shows and hides the filters`() {
         withDashboard { page ->
             val toggle: HtmlElement = page.getHtmlElementById("filter-toggle")
@@ -137,11 +188,24 @@ class ChoreFilterScriptTest {
         }
     }
 
-    private fun withDashboard(block: (HtmlPage) -> Unit) {
+    private fun withDashboard(
+        selectedMember: String? = null,
+        block: (HtmlPage) -> Unit,
+    ) {
         val script =
             checkNotNull(javaClass.getResource("/static/js/chore-filter.js")) {
                 "chore-filter.js not found on classpath"
             }.readText()
+        val defaultAssigneeFilter = if (selectedMember != null) "MINE_AND_UNASSIGNED" else "ALL"
+        val combinedChip =
+            if (selectedMember != null) {
+                """
+                <button type="button" data-filter-assignee="MINE_AND_UNASSIGNED"
+                        onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">For me</button>
+                """.trimIndent()
+            } else {
+                ""
+            }
 
         val html =
             """
@@ -150,7 +214,8 @@ class ChoreFilterScriptTest {
             <body>
             <button type="button" id="filter-toggle" aria-controls="chore-filters" aria-expanded="false"
                     onclick="toggleFilters()">Filters</button>
-            <div id="chore-list">
+            <div id="chore-list" data-selected-member="${selectedMember ?: ""}"
+                 data-default-assignee-filter="$defaultAssigneeFilter">
                 <div id="chore-filters">
                     <div id="area-filter">
                         <button type="button" data-filter-area="ALL"
@@ -165,6 +230,7 @@ class ChoreFilterScriptTest {
                     <div id="assignee-filter">
                         <button type="button" data-filter-assignee="ALL"
                                 onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">Everyone</button>
+                        $combinedChip
                         <button type="button" data-filter-assignee="david"
                                 onclick="filterByAssignee(this.getAttribute('data-filter-assignee'))">David</button>
                         <button type="button" data-filter-assignee="partner"

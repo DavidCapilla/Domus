@@ -1,5 +1,6 @@
 package com.domus.shopping.adapters.web
 
+import com.domus.chores.adapters.web.SessionTestConfig
 import com.domus.shopping.FakeShoppingCategories
 import com.domus.shopping.FakeShoppingListRepository
 import com.domus.shopping.application.AddShoppingItemUseCase
@@ -18,8 +19,10 @@ import com.domus.shopping.core.ShoppingCategories
 import com.domus.shopping.core.ShoppingListRepository
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
 
 @TestConfiguration
+@Import(SessionTestConfig::class)
 class ShoppingControllerTestConfig {
     @Bean
     fun shoppingListRepository(): ShoppingListRepository = FakeShoppingListRepository()
